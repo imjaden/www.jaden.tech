@@ -1,11 +1,14 @@
-<!-- generated: 2026-11-30 · source: cache/draft/TODO-20261130.md · sha256:88ae7d3b -->
-> 派生: 待执行 **1** 条 · 最近闭环 **—** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-11-20 · source: cache/draft/TODO-20261120.md · sha256:14bc9cdc -->
+> 派生: 待执行 **4** 条 · 最近闭环 **CL322** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
-## 一、已登记待执行（来源: live draft cache/draft/TODO-20261130.md）
+## 一、已登记待执行（来源: live draft cache/draft/TODO-20261120.md）
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
-| draft | documents/README.md 索引漂移 | 待办 | docs | low | - |
+| draft | 公开面口径（站点面已收口，仓库面待裁） | 待裁 | verify | normal | - |
+| draft | hm draft 轮转丢完成节（工具缺陷） | 待办 | bug | normal | - |
+| draft | 上游三笔未推 | 待他线 | process | high | - |
+| draft | 上游空转 commit（观察项） | 待办 | process | low | - |
 <!-- generated end -->
 
 ## 二、基线（人工维护）
