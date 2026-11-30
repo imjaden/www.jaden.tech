@@ -486,9 +486,12 @@ INTERNAL_PROJECTS_STATIC = frozenset({
 }) - PROJECT_WHITELIST
 # 键面白名单：新增任何携带明细的键都会因未知而被拦下（JT-SEC-042(d)）
 ALLOWED_ANOMALY_KEYS = frozenset({
-    "anomaly_total", "doc_missing", "idle", "ledger_total", "prompt", "prompt_count",
+    "anomaly_total", "doc_missing", "idle", "ledger_total", "pickup", "prompt", "prompt_count",
     "skipped", "timeout", "total", "unknown",
 })
+# 纯计数键：出现即必须是 int（bool 不算），否则 fail-closed —— 防止上游把明细塞进同名键
+ANOMALY_INT_KEYS = ("anomaly_total", "doc_missing", "idle", "ledger_total", "pickup",
+                    "prompt_count", "skipped", "timeout", "total", "unknown")
 
 
 def _deny_hit(text: str, deny):
@@ -504,6 +507,10 @@ def _filter_anomaly_obj(obj: dict, deny) -> dict:
     unknown = set(obj) - ALLOWED_ANOMALY_KEYS
     if unknown:
         raise RuntimeError(f"LIVE_ANOMALY 出现未知键 {sorted(unknown)} — fail-closed（先加进白名单再加过滤规则）")
+    for k in ANOMALY_INT_KEYS:
+        v = obj.get(k)
+        if v is not None and (not isinstance(v, int) or isinstance(v, bool)):
+            raise RuntimeError(f"LIVE_ANOMALY.{k} 类型 {type(v).__name__} 应为 int — fail-closed")
     prompt = obj.get("prompt")
     # 🟡4：非字符串形态（块数组 / 对象）过去被静默跳过 —— 既不过滤也不 raise
     if prompt is not None and not isinstance(prompt, str):
@@ -631,8 +638,8 @@ def _structure_ok() -> list:
     problems = []
     if len(INTERNAL_PROJECTS_STATIC) != 22:
         problems.append(f"INTERNAL_PROJECTS_STATIC={len(INTERNAL_PROJECTS_STATIC)}（期望 22）")
-    if len(ALLOWED_ANOMALY_KEYS) != 10:
-        problems.append(f"ALLOWED_ANOMALY_KEYS={len(ALLOWED_ANOMALY_KEYS)}（期望 10）")
+    if len(ALLOWED_ANOMALY_KEYS) != 11:      # 2026-11-30：+pickup（上游新增计数键）
+        problems.append(f"ALLOWED_ANOMALY_KEYS={len(ALLOWED_ANOMALY_KEYS)}（期望 11）")
     for sym in (ANOMALY_BLOCK, ANOMALY_TASK_HEAD, _deny_hit, _normalize_anomaly,
                 _strip_anomaly_comments, _decode_anomaly_escapes, _filter_anomaly_obj):
         if sym is None:
@@ -693,10 +700,23 @@ MASK_REGEXES = (
 )
 # 掩码后仍出现在产物里即中止（比逐字段断言更可信；也是「新字段带新专名」的兜底）
 # 注意：`(?i)` 只能出现在模式开头（Python 3.12+ 中段会抛 re.error）⇒ 用编译期 flags。
+# 2026-11-30：裸 `hm ` 已从这里删除 —— 它比掩码判据（CLI_CMD_RE，`hm <小写命令>`）宽，
+# 导致「HM 知识库」这类大写缩写文案掩码认不出、守卫却判红 ⇒ 整轮 abort、数据冻结 43h。
+# 需要禁的是「内部 CLI 命令形态」，不是「HM 两个字母 + 空格」；两条判据现由 forbidden_hit() 同源。
 POST_MASK_FORBIDDEN = re.compile(
-    r"state\.db|/Users/|\.hermes[0-9]*(?![A-Za-z0-9_])|~/CodeSpace[0-9]*(?![A-Za-z0-9_])|lib_hist_caliber|\b1acl\b|feishu|(?<![A-Za-z0-9_])hm ",
+    r"state\.db|/Users/|\.hermes[0-9]*(?![A-Za-z0-9_])|~/CodeSpace[0-9]*(?![A-Za-z0-9_])|lib_hist_caliber|\b1acl\b|feishu",
     re.IGNORECASE)
 CLI_CMD_RE = re.compile(r"(?<![A-Za-z0-9_])hm [a-z][a-z0-9 .\-/]{0,60}")
+
+
+def forbidden_hit(text: str):
+    """守卫判据（与 mask_text 同源）：绝对路径/本地标识，或未被掩掉的内部 CLI 命令形态。
+
+    `mask_text()` 用 CLI_CMD_RE 把 `hm <小写命令>` 换成「（本地命令）」；这里用同一条正则判残留，
+    所以「掩码能认、守卫也认」——不再出现「掩码认不出、守卫判红」的冻结点（HM 大写缩写即此例）。
+    """
+    m = POST_MASK_FORBIDDEN.search(text)
+    return m if m else CLI_CMD_RE.search(text)
 WHERE_LINE_RE = re.compile(r"^\s*(Where|Where：)\s*[:：]", re.M)
 
 
@@ -870,6 +890,25 @@ def _dash_selftest():
     except RuntimeError:
         cases.append(("counts 未知键 ⇒ raise", True))
 
+    # 2026-11-30（上游转交件 hm-mask-parity）：掩码判据与守卫判据同源 ——
+    # 裸 `hm ` 曾让「HM 知识库」掩码认不出、守卫判红 ⇒ 整轮 abort、数据冻结 43h。
+    # 注意：desc 要挂在**白名单行**上（位置 0 是 script-miner，会被丢行过滤 ⇒ 判据会假红）
+    _hm_rows = [rows[0], dict(rows[1], desc="**pitfalls 清单进 HM 知识库 group=ops（探讨2-A）**")]
+    _out_hm = transform_dashboard(make(_hm_rows))
+    cases.append(("大写 HM 文案不中止（同源）", forbidden_hit(_out_hm) is None and "HM 知识库" in _out_hm))
+    cases.append(("守卫仍抓未掩码 CLI（负控）", forbidden_hit("hm loop list --done") is not None))
+    cases.append(("守卫仍抓绝对路径（负控）", forbidden_hit("see /Users/jadenli/x") is not None))
+    cases.append(("守卫仍抓 state.db（负控）", forbidden_hit("state.db") is not None))
+    cases.append(("带连字符编号不误报", forbidden_hit("HM-576 / HM-1234 / HM-45") is None))
+    _out_pk = transform_dashboard(make(rows, counts={"anomaly_total": 0, "pickup": 3, "prompt": ""}))
+    cases.append(("pickup 计数键放行", '"pickup": 3' in _out_pk))
+    for _val in ("3", True):
+        try:
+            transform_dashboard(make(rows, counts={"anomaly_total": 0, "pickup": _val, "prompt": ""}))
+            cases.append((f"pickup 非 int ⇒ raise ({_val!r})", False))
+        except RuntimeError:
+            cases.append((f"pickup 非 int ⇒ raise ({_val!r})", True))
+
     # 2026-11-16（用户要求）：品牌文字里的「公开镜像」改成徽章；首页按钮；陈旧阈值 24h
     _nav = ('<nav class="wc-nav"><span class="wc-brand">Hermes 控制台</span>'
             '<a class="active" href="/index.html">Dashboard</a>'
@@ -995,7 +1034,7 @@ def main() -> int:
     if _hit:
         print(f"⚠️ tokens-tracker mirror: 产物仍含内仓名 {_hit!r}（掩码遗漏），aborting")
         return 2
-    _forbidden = POST_MASK_FORBIDDEN.search(new_data)
+    _forbidden = forbidden_hit(new_data)
     if _forbidden:
         print(f"⚠️ tokens-tracker mirror: 产物仍含内部标识 {_forbidden.group(0)!r}（掩码遗漏），aborting")
         return 2

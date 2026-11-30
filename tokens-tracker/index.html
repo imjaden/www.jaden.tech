@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-11-28T20:29:35+08:00 sha256=bcfe3d7313612677 -->
+<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-11-30T19:29:42+08:00 sha256=e024bb6de49bc31b -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -55,7 +55,7 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei",
 .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 10px; margin: 0 0 16px; }
 .dash-card { background: #15151f; border: 1px solid #2a2a3e; border-left-width: 3px;
-  border-radius: 8px; padding: 10px 12px; position: relative; }
+  border-radius: 8px; padding: 10px 12px; position: relative; min-width: 0; }
 .dash-card.lv-critical { border-left-color: #ef4444; }
 .dash-card.lv-warn { border-left-color: #f59e0b; }
 .dash-card.lv-ok { border-left-color: #22c55e; }
@@ -67,7 +67,8 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei",
 .dash-card-badge.is-warn { background: #f59e0b; color: #111; }
 .dash-card-label { display: block; color: #9ca3af; font-size: 0.72rem; margin-bottom: 4px; }
 .dash-card-value { display: block; color: #e5e7eb; font-size: 1.02rem; font-weight: 600; }
-.dash-card-note { display: block; color: #6b7280; font-size: 0.7rem; margin-top: 4px; }
+.dash-card-note { display: block; color: #6b7280; font-size: 0.7rem; margin-top: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-card-fix { margin-top: 8px; background: #1f2937; color: #e5e7eb; border: 1px solid #374151;
   border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; cursor: pointer; }
 .dash-card-fix:hover { background: #374151; }
@@ -275,7 +276,11 @@ body .wc-nav { min-height: 48px; align-items: center; }
       }
       card.appendChild(el("span", "dash-card-label", c.label));
       card.appendChild(el("span", "dash-card-value", c.value));
-      if (c.note) { card.appendChild(el("span", "dash-card-note", c.note)); }
+      if (c.note) {
+        var note = el("span", "dash-card-note", c.note);
+        note.title = c.note;            /* CL449: 单行截断后悬浮看全文 */
+        card.appendChild(note);
+      }
       if (c.copy_cmd && c.level !== "ok" && c.level !== "unknown") {
         /* CL373: 按钮复制的是 5W2H Prompt（AI 能接手），命令只在 Prompt 的 How 段里出现 */
         var text = c.prompt || c.copy_cmd;
