@@ -5,10 +5,10 @@
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
-| 待开（sec-030-handoff-public） | 公开面口径（站点面已收口，仓库面待裁） | 待裁 | verify | normal | - |
-| 待开（hm-rotate-done） | hm draft 轮转丢完成节（工具缺陷） | 待办 | bug | normal | - |
-| 待开（dt-push-3） | 上游三笔未推 | 待他线 | process | high | - |
-| 待开（dt-skip-empty-commit） | 上游空转 commit（观察项） | 待办 | process | low | - |
+| draft | 公开面口径（站点面已收口，仓库面待裁） | 待裁 | verify | normal | - |
+| draft | hm draft 轮转丢完成节（工具缺陷） | 待办 | bug | normal | - |
+| draft | 上游三笔未推 | 待他线 | process | high | - |
+| draft | 上游空转 commit（观察项） | 待办 | process | low | - |
 <!-- generated end -->
 
 ## 二、基线（人工维护）
