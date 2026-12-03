@@ -1,6 +1,6 @@
-<!-- SYNC id=daily-poetry producer=script-miner/daily-poetry/daily-poetry.py v=1 generated=2026-11-21T12:44:00+08:00 sha256=27ee6086395bc43f -->
+<!-- SYNC id=daily-poetry producer=script-miner/daily-poetry/daily-poetry.py v=1 generated=2026-12-03T20:10:58+08:00 sha256=537d021315b95aba -->
 <!--
-版本说明：v1.3.3@2026/09/10
+版本说明：v1.3.4@2026/12/03
 1. 加载预生成的每日诗词数据（today-poetry-{yymm}.js 按月聚合，简体），缺失时回退 today-poetry.json.js
 2. 展示今日信息（公历/农历/节气/事件）+ 推荐诗词（单首轮播展示）
 3. 卡片顺序：诗词赏鉴 → 今日信息（含四季节气网格，移除独立标题）
@@ -11,6 +11,10 @@
 8. 右上角 GitHub 角标（指向 https://github.com/imjaden profile，全站统一）
 9. referrer 策略 strict-origin-when-cross-origin；诗词字段经 escape 渲染（防御纵深）
 10. 移除页面顶部冗余 header，所有信息单页展示，适配移动端
+11. 「今日信息」在「节气」右侧增「时辰」卡（取本机时间；五更只落子/丑/寅/戌/亥；别称括号式），
+    点击弹出原生 <dialog>「十二时辰」面板（时辰 / 地支 / 时间 / 别称 四列，当前时辰行高亮）
+12. favicon 收敛到站点唯一真源 https://www.jaden.tech/static/img/favicon-64.png
+    （旧 ../tools/assets/img/favicon.png 在 www 与 tools.cli 两端均 404）
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -18,8 +22,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <link rel="shortcut icon" href="../tools/assets/img/favicon.png">
-    <title>今日诗词</title>
+    <link rel="shortcut icon" href="https://www.jaden.tech/static/img/favicon-64.png">
+    <title>每日诗词</title>
     <meta name="description" content="每日一首诗：原文、注释与赏析，随构建快照发布。">
     <meta property="og:title" content="每日诗歌">
     <meta property="og:description" content="每日一首诗：原文、注释与赏析，随构建快照发布。">
@@ -156,6 +160,135 @@
             font-size: 1.1rem;
             font-weight: 600;
             color: #333;
+        }
+
+        /* 时辰卡（可点开十二时辰面板） */
+        .info-item--clickable {
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .info-item--clickable:hover,
+        .info-item--clickable:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.25);
+            outline: 2px solid rgba(102, 126, 234, 0.45);
+            outline-offset: 2px;
+        }
+
+        .info-item--clickable .value::after {
+            content: "详情 ›";
+            margin-left: 8px;
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: #667eea;
+            white-space: nowrap;
+        }
+
+        /* 十二时辰面板（原生 dialog，无外部依赖） */
+        #shichenDlg {
+            width: min(560px, 92vw);
+            max-height: 82vh;
+            margin: auto;              /* 页面有全局 *{margin:0} 重置，会顶掉 UA 的居中 auto */
+            padding: 0;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+            color: #333;
+            overflow: hidden;
+        }
+
+        /* 打开时用纵向 flex：表体自滚动，头与尾注不被裁掉（dialog 未 open 时仍走 UA 的 display:none） */
+        #shichenDlg[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #shichenDlg::backdrop {
+            background: rgba(24, 26, 40, 0.55);
+        }
+
+        .shichen-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .shichen-head h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shichen-now {
+            margin-left: auto;
+            font-size: 0.78rem;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 3px 10px;
+            white-space: nowrap;
+        }
+
+        .shichen-close {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 0.95rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .shichen-close:hover { background: rgba(255, 255, 255, 0.32); }
+
+        .shichen-body {
+            padding: 4px 8px 8px;
+            overflow: auto;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        #shichenTable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        #shichenTable th,
+        #shichenTable td {
+            padding: 7px 10px;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        #shichenTable th {
+            position: sticky;
+            top: 0;
+            background: #f7f8fb;
+            color: #555;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        #shichenTable tr.is-now td {
+            background: rgba(102, 126, 234, 0.12);
+            font-weight: 600;
+        }
+
+        .shichen-note {
+            margin: 0;
+            padding: 0 18px 14px;
+            font-size: 0.78rem;
+            color: #8a8f9c;
         }
 
         /* 诗词卡片（单首轮播） */
@@ -473,6 +606,24 @@
         </div>
     </div>
 
+    <!-- 十二时辰面板（点击「时辰」卡打开；原生 dialog，ESC/点遮罩/× 关闭） -->
+    <dialog id="shichenDlg" aria-labelledby="shichenTitle">
+        <div class="shichen-head">
+            <h2 id="shichenTitle">🕰 十二时辰</h2>
+            <span class="shichen-now" id="shichenNow"></span>
+            <button type="button" class="shichen-close" id="shichenClose" aria-label="关闭">✕</button>
+        </div>
+        <div class="shichen-body">
+            <table id="shichenTable">
+                <thead>
+                    <tr><th>时辰</th><th>地支</th><th>时间</th><th>别称</th></tr>
+                </thead>
+                <tbody id="shichenTbody"></tbody>
+            </table>
+        </div>
+        <p class="shichen-note">两小时一换 · 23:00 起为子时 · 一更至五更见「别称」</p>
+    </dialog>
+
     <script>
         // 24 节气数据（月/日）
         const jieqiData = [
@@ -552,6 +703,68 @@
             return lastJieqi || '立春';
         }
 
+        // 十二时辰（CL424）：23:00 起为子时；五更只落 子(三更)/丑(四更)/寅(五更)/戌(一更)/亥(二更)
+        const SHICHEN = [
+            { name: '子时', branch: '子', range: '23:00–01:00', alias: '夜半', geng: '三更', start: 23 },
+            { name: '丑时', branch: '丑', range: '01:00–03:00', alias: '鸡鸣', geng: '四更', start: 1 },
+            { name: '寅时', branch: '寅', range: '03:00–05:00', alias: '平旦', geng: '五更', start: 3 },
+            { name: '卯时', branch: '卯', range: '05:00–07:00', alias: '日出', geng: '', start: 5 },
+            { name: '辰时', branch: '辰', range: '07:00–09:00', alias: '食时', geng: '', start: 7 },
+            { name: '巳时', branch: '巳', range: '09:00–11:00', alias: '隅中', geng: '', start: 9 },
+            { name: '午时', branch: '午', range: '11:00–13:00', alias: '日中', geng: '', start: 11 },
+            { name: '未时', branch: '未', range: '13:00–15:00', alias: '日昳', geng: '', start: 13 },
+            { name: '申时', branch: '申', range: '15:00–17:00', alias: '晡时', geng: '', start: 15 },
+            { name: '酉时', branch: '酉', range: '17:00–19:00', alias: '日入', geng: '', start: 17 },
+            { name: '戌时', branch: '戌', range: '19:00–21:00', alias: '黄昏', geng: '一更', start: 19 },
+            { name: '亥时', branch: '亥', range: '21:00–23:00', alias: '人定', geng: '二更', start: 21 }
+        ];
+
+        // 本机时间的时辰下标：23:00–00:59 → 0(子)，01:00–02:59 → 1(丑) …… 21:00–22:59 → 11(亥)
+        function shichenIndex(date) {
+            const h = (date || new Date()).getHours();
+            return Math.floor(((h + 1) % 24) / 2);
+        }
+
+        // 别称展示：五更用括号式（黄昏（一更）），其余只写别名
+        function shichenLabel(item) {
+            return item.geng ? `${item.alias}（${item.geng}）` : item.alias;
+        }
+
+        function renderShichenDialog() {
+            const tbody = document.getElementById('shichenTbody');
+            if (!tbody) return;
+            const nowIdx = shichenIndex();
+            tbody.innerHTML = SHICHEN.map((it, i) =>
+                `<tr${i === nowIdx ? ' class="is-now"' : ''}>` +
+                `<td>${esc(it.name)}</td><td>${esc(it.branch)}</td>` +
+                `<td>${esc(it.range)}</td><td>${esc(shichenLabel(it))}</td></tr>`
+            ).join('');
+            const now = document.getElementById('shichenNow');
+            if (now) now.textContent = `此刻 ${SHICHEN[nowIdx].name}`;
+        }
+
+        function openShichenDialog() {
+            const dlg = document.getElementById('shichenDlg');
+            if (!dlg) return;
+            renderShichenDialog();
+            if (typeof dlg.showModal === 'function') {
+                if (!dlg.open) dlg.showModal();
+            } else {
+                dlg.setAttribute('open', '');          // 老引擎退化：内联展开（仍可读）
+            }
+        }
+
+        // 跨时辰边界时只改卡片文字（不重绘整卡）；面板开着就同步刷新高亮
+        function refreshShichenCard() {
+            const card = document.getElementById('shichenCard');
+            if (!card) return;
+            const it = SHICHEN[shichenIndex()];
+            const value = card.querySelector('.value');
+            if (value) value.textContent = `${it.name} · ${shichenLabel(it)}`;
+            const dlg = document.getElementById('shichenDlg');
+            if (dlg && dlg.open) renderShichenDialog();
+        }
+
         function generateRealtimeInfo(data) {
             const container = document.getElementById('realtimeInfo');
             container.innerHTML = '';
@@ -568,6 +781,14 @@
                 { label: '农历', value: `${lunar.ganzhi_year}年（${lunar.animal}）${lunar.month}月${lunar.day_cn}` },
                 { label: '节气', value: solarTerm ? `${solarTerm.term} · ${solarTerm.pentad_name}` : '无' }
             ];
+
+            // 时辰卡（CL424）：紧跟「节气」右侧一格；按本机时间取值，别称带五更（括号式）
+            const nowShichen = SHICHEN[shichenIndex()];
+            infoItems.push({
+                label: '时辰',
+                value: `${nowShichen.name} · ${shichenLabel(nowShichen)}`,
+                clickable: true
+            });
 
             if (data.lunar_festival) {
                 infoItems.push({ label: '农历节日', value: data.lunar_festival });
@@ -586,6 +807,20 @@
                     <div class="label">${esc(item.label)}</div>
                     <div class="value">${esc(item.value)}</div>
                 `;
+                if (item.clickable) {
+                    div.className = 'info-item info-item--clickable';
+                    div.id = 'shichenCard';
+                    div.tabIndex = 0;
+                    div.setAttribute('role', 'button');
+                    div.setAttribute('aria-label', '查看十二时辰');
+                    div.addEventListener('click', openShichenDialog);
+                    div.addEventListener('keydown', ev => {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
+                            ev.preventDefault();
+                            openShichenDialog();
+                        }
+                    });
+                }
                 container.appendChild(div);
             });
 
@@ -717,6 +952,20 @@
             generateRealtimeInfo(data);
             renderCurrentPoem(data);
             generateSeasonJieqiGrid(currentDate);
+
+            // 十二时辰面板（CL424）：× / 点遮罩 / ESC 均关闭；每 60s 刷新时辰与高亮
+            const dlg = document.getElementById('shichenDlg');
+            if (dlg) {
+                const closeDlg = () => {
+                    if (typeof dlg.close === 'function') dlg.close();
+                    else dlg.removeAttribute('open');
+                };
+                const closeBtn = document.getElementById('shichenClose');
+                if (closeBtn) closeBtn.addEventListener('click', closeDlg);
+                dlg.addEventListener('click', ev => { if (ev.target === dlg) closeDlg(); });
+                renderShichenDialog();
+            }
+            setInterval(refreshShichenCard, 60000);
         }
     </script>
 <a href="./" class="jt-home" aria-label="返回首页 ｜ Back to home" title="返回首页 ｜ Back to home">
