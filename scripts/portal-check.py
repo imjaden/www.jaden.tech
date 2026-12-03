@@ -571,8 +571,13 @@ def status_page_guard(root=None):
             _jr = _j.get("days_recorded")
             if not isinstance(_jr, int) or isinstance(_jr, bool):
                 problems.append(f"JSON days_recorded 缺失或非整数（{_jr!r}）")   # fail-closed，原为静默放行
-            elif colored != _jr:
-                problems.append(f"JSON days_recorded {_jr} != 彩色格数 {colored}")
+            elif colored != min(_jr, STATUS_DAYS):
+                # 两个口径不同：JSON 的 days_recorded 是 90 天窗口（sync-status-gen.py 的 _window_keys），
+                # 页面彩格只画最近 STATUS_DAYS=15 天 ⇒ 历史攒满 15 天后应比 min(两者)，否则第 16 天起恒红
+                problems.append(f"JSON days_recorded {_jr} 与彩格 {colored} 不同源"
+                                f"（期望 min({_jr},{STATUS_DAYS})={min(_jr, STATUS_DAYS)}）")
+            elif _jr < days_recorded:
+                problems.append(f"JSON days_recorded {_jr} < 15 天窗口记录数 {days_recorded}（90 天窗不可能是子集）")
             want_cls = {0: "ok", 1: "warn", 2: "bad", 3: "warn"}.get(rc)
             if m_banner and want_cls and m_banner.group(1) != want_cls:
                 problems.append(f"横幅类与机器 JSON rc={rc} 不一致")
@@ -866,10 +871,15 @@ def _add_future_day(root):
 
 
 def _bump_days_recorded(root):
-    """机器 JSON 的 days_recorded 与页面彩格不同口径：只该由 JSON 门禁抓到。"""
+    """JSON 的 days_recorded **少报**（小于 15 天窗口）⇒ 只该由 JSON 门禁抓到。
+
+    2026-12-03：原变异是「+1」（多报）。多报属合法 —— JSON 记 90 天窗、页面只画 STATUS_DAYS=15 格，
+    攒满 15 天后前者必然更大，判据已改比 min(days_recorded, STATUS_DAYS)。
+    少报仍然是指标面失真 ⇒ 变异固定成「压到 1」，保证判别力不随时间失效。
+    """
     p = Path(root) / "data/sync-status.json"
     data = json.loads(p.read_text(encoding="utf-8"))
-    data["days_recorded"] = int(data.get("days_recorded") or 0) + 1
+    data["days_recorded"] = 1
     p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 
