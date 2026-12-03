@@ -486,12 +486,13 @@ INTERNAL_PROJECTS_STATIC = frozenset({
 }) - PROJECT_WHITELIST
 # 键面白名单：新增任何携带明细的键都会因未知而被拦下（JT-SEC-042(d)）
 ALLOWED_ANOMALY_KEYS = frozenset({
-    "anomaly_total", "doc_missing", "idle", "ledger_total", "pickup", "prompt", "prompt_count",
-    "skipped", "timeout", "total", "unknown",
+    "anomaly_total", "committed", "doc_hint", "doc_missing", "idle", "ledger_total", "pending",
+    "pickup", "prompt", "prompt_count", "skipped", "timeout", "total", "unknown",
 })
 # 纯计数键：出现即必须是 int（bool 不算），否则 fail-closed —— 防止上游把明细塞进同名键
-ANOMALY_INT_KEYS = ("anomaly_total", "doc_missing", "idle", "ledger_total", "pickup",
-                    "prompt_count", "skipped", "timeout", "total", "unknown")
+# 2026-12-03 上游新增 committed / doc_hint / pending（三个计数，实测 15 / 9 / 23）⇒ 加法审批后放行
+ANOMALY_INT_KEYS = ("anomaly_total", "committed", "doc_hint", "doc_missing", "idle", "ledger_total",
+                    "pending", "pickup", "prompt_count", "skipped", "timeout", "total", "unknown")
 
 
 def _deny_hit(text: str, deny):
@@ -638,7 +639,7 @@ def _structure_ok() -> list:
     problems = []
     if len(INTERNAL_PROJECTS_STATIC) != 22:
         problems.append(f"INTERNAL_PROJECTS_STATIC={len(INTERNAL_PROJECTS_STATIC)}（期望 22）")
-    if len(ALLOWED_ANOMALY_KEYS) != 11:      # 2026-11-30：+pickup（上游新增计数键）
+    if len(ALLOWED_ANOMALY_KEYS) != 14:      # 2026-12-03：+committed/doc_hint/pending（上游新增计数键）
         problems.append(f"ALLOWED_ANOMALY_KEYS={len(ALLOWED_ANOMALY_KEYS)}（期望 11）")
     for sym in (ANOMALY_BLOCK, ANOMALY_TASK_HEAD, _deny_hit, _normalize_anomaly,
                 _strip_anomaly_comments, _decode_anomaly_escapes, _filter_anomaly_obj):

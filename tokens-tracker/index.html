@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-11-30T20:29:40+08:00 sha256=e024bb6de49bc31b -->
+<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-12-03T20:29:46+08:00 sha256=bdc1c8f8d657ae0b -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Dashboard · Hermes 控制台 · hermes-manager · 1.11(20261015)</title>
+<title>Dashboard · HM 控制台 · 1.11(20261015)</title>
 <link rel="icon" href="../static/img/favicon.png" type="image/png">
 <script data-favicon-chain="1">(function(){var q=["/static/img/favicon.png", "https://www.jaden.tech/static/img/favicon.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAI0lEQVR42mPwd3v6nxLMMAwNIAToYwAu544kAwY2FkZgXgAA0G21l0mxILoAAAAASUVORK5CYII="],i=0,l=document.querySelector('link[rel="icon"]'),g=function(){if(i>=q.length)return;var p=new Image();p.onload=function(){l&&(l.href=q[i])};p.onerror=function(){i++;g()};p.src=q[i]};g()})();</script>
 <style>
@@ -33,15 +33,17 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei",
 .dash-stat { background: #101019; border: 1px solid #23233a; border-radius: 8px;
   padding: 8px 10px; }
 .dash-stat-label { display: block; color: #9ca3af; font-size: 0.72rem; }
-.dash-stat-value { display: block; font-size: 1.05rem; font-weight: 700;
-  margin: 2px 0; }
-.dash-stat-note { display: block; color: #6b7280; font-size: 0.68rem; }
+.dash-stat-value { display: block; font-size: 1.05rem; font-weight: 700; margin: 2px 0;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-stat-note { display: block; color: #6b7280; font-size: 0.68rem; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-analysis { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px; margin-top: 12px; }
 .dash-anal { background: #101019; border: 1px solid #23233a; border-radius: 8px;
   padding: 8px 10px; }
 .dash-anal-title { margin: 0 0 6px; font-size: 0.8rem; color: #e0e0e0; }
-.dash-anal-note, .dash-anal-empty { margin: 0 0 6px; color: #6b7280; font-size: 0.68rem; }
+.dash-anal-note, .dash-anal-empty { margin: 0 0 6px; color: #6b7280; font-size: 0.68rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-anal-list { margin: 0; padding: 0; list-style: none; }
 .dash-anal-row { display: flex; justify-content: space-between; gap: 8px;
   font-size: 0.74rem; padding: 2px 0; border-top: 1px solid #1c1c2c; }
@@ -60,7 +62,10 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei",
 .dash-card.lv-warn { border-left-color: #f59e0b; }
 .dash-card.lv-ok { border-left-color: #22c55e; }
 .dash-card.lv-unknown { border-left-color: #6b7280; }
-.dash-card-badge { position: absolute; top: 8px; right: 8px; padding: 1px 6px;
+.dash-card-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dash-card-head .dash-card-label { flex: 1 1 auto; min-width: 0; margin-bottom: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-card-badge { position: static; flex: 0 0 auto; padding: 1px 6px;
   border-radius: 4px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em;
   line-height: 1.5; }
 .dash-card-badge.is-danger { background: #ef4444; color: #fff; }
@@ -69,8 +74,9 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei",
 .dash-card-value { display: block; color: #e5e7eb; font-size: 1.02rem; font-weight: 600; }
 .dash-card-note { display: block; color: #6b7280; font-size: 0.7rem; margin-top: 4px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dash-card-fix { margin-top: 8px; background: #1f2937; color: #e5e7eb; border: 1px solid #374151;
-  border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; cursor: pointer; }
+.dash-card-fix { flex: 0 0 auto; margin: 0; background: #1f2937; color: #e5e7eb;
+  border: 1px solid #374151; border-radius: 6px; padding: 2px 7px; font-size: 0.78rem;
+  line-height: 1.3; cursor: pointer; }
 .dash-card-fix:hover { background: #374151; }
 .dash-toast { position: fixed; right: 16px; bottom: 16px; background: #111827; color: #e5e7eb;
   border: 1px solid #374151; border-radius: 8px; padding: 8px 12px; font-size: 0.75rem;
@@ -125,7 +131,7 @@ body .wc-nav { min-height: 48px; align-items: center; }
 <a href="../" class="jt-home" aria-label="返回首页 ｜ Back to home" title="返回首页 ｜ Back to home"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3.2 2.8 11h2.5v9.2h5.1v-6h3.2v6h5.1V11h2.5z" fill="currentColor"/></svg></a>
 <style>.wc-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:8px max(16px, calc((100% - var(--page-max, 1400px)) / 2 + var(--page-pad, 16px)));background:var(--surface-900,#15151f);border-bottom:1px solid #2a2a3e;font-size:0.8rem;position:sticky;top:0;z-index:50;}.wc-nav .wc-brand{font-weight:700;margin-right:10px;color:#e0e0e0;}.wc-nav a{color:#9ca3af;text-decoration:none;padding:4px 10px;border-radius:6px;white-space:nowrap;}.wc-nav a:hover{background:rgba(79,70,229,.15);color:#e0e0e0;}.wc-nav a.active{background:var(--cobalt-600,#4f46e5);color:#fff;}.wc-nav .wc-pub{margin-left:auto;display:flex;gap:2px;}.wrapper{padding-left:16px;padding-right:16px;}</style>
 <div class="wc-nav">
-<span class="wc-brand">Hermes 控制台</span><span class="wc-tag">公开镜像</span>
+<span class="wc-brand">HM 控制台</span>
 <span class="wc-nav-item is-active" aria-current="page">Dashboard</span>
 <span class="wc-nav-item is-disabled" aria-disabled="true" title="仅本地服务可访问">Task</span>
 <span class="wc-nav-item is-disabled" aria-disabled="true" title="仅本地服务可访问">Session</span>
@@ -179,15 +185,25 @@ body .wc-nav { min-height: 48px; align-items: center; }
   function renderStat(s) {
     var box = el("div", "dash-stat");
     box.appendChild(el("span", "dash-stat-label", s.label));
-    box.appendChild(el("span", "dash-stat-value", s.value));
-    if (s.note) { box.appendChild(el("span", "dash-stat-note", s.note)); }
+    var sv = el("span", "dash-stat-value", s.value);
+    sv.title = s.label + "：" + s.value;        /* CL501: 值单行截断后悬浮看全文 */
+    box.appendChild(sv);
+    if (s.note) {
+      var sn = el("span", "dash-stat-note", s.note);
+      sn.title = s.note;                       /* CL498/CL501: 截断后悬浮看全文 */
+      box.appendChild(sn);
+    }
     return box;
   }
 
   function renderAnalysis(a) {
     var box = el("div", "dash-anal");
     box.appendChild(el("h3", "dash-anal-title", a.title));
-    if (a.note) { box.appendChild(el("p", "dash-anal-note", a.note)); }
+    if (a.note) {
+      var an = el("p", "dash-anal-note", a.note);
+      an.title = a.note;                       /* CL498: 单行截断后悬浮看全文 */
+      box.appendChild(an);
+    }
     var rows = a.rows || [];
     if (!rows.length) {
       box.appendChild(el("p", "dash-anal-empty", "（无数据）"));
@@ -266,27 +282,24 @@ body .wc-nav { min-height: 48px; align-items: center; }
     cards.forEach(function (c) {
       var card = el("div", "dash-card lv-" + (c.level || "unknown"));
       card.setAttribute("data-card", c.key);
+      /* CL498: label / badge / 拷贝图标按钮同一行（badge 不再 absolute 压字） */
+      var head = el("div", "dash-card-head");
+      head.appendChild(el("span", "dash-card-label", c.label));
       if (c.level === "critical" || c.level === "warn") {
         var danger = c.level === "critical";
         var badge = el("span", "dash-card-badge " + (danger ? "is-danger" : "is-warn"),
                        danger ? "DANGER" : "WARN");
         badge.setAttribute("data-level", c.level);
         badge.setAttribute("role", "status");
-        card.appendChild(badge);
+        head.appendChild(badge);
       }
-      card.appendChild(el("span", "dash-card-label", c.label));
-      card.appendChild(el("span", "dash-card-value", c.value));
-      if (c.note) {
-        var note = el("span", "dash-card-note", c.note);
-        note.title = c.note;            /* CL449: 单行截断后悬浮看全文 */
-        card.appendChild(note);
-      }
+      /* CL373/CL498: 拷贝按钮在 head 行右端；图标形态，title 保留 5W2H 说明 */
       if (c.copy_cmd && c.level !== "ok" && c.level !== "unknown") {
-        /* CL373: 按钮复制的是 5W2H Prompt（AI 能接手），命令只在 Prompt 的 How 段里出现 */
         var text = c.prompt || c.copy_cmd;
-        var btn = el("button", "dash-card-fix", "⧉ " + (c.action_label || "复制排查 Prompt"));
+        var btn = el("button", "dash-card-fix", "⧉");
         btn.type = "button";
-        btn.title = "复制 5W2H Prompt（Who/What/When/Where/Why/How/How much）后粘贴给任意 AI";
+        btn.title = (c.action_label || "复制排查 Prompt") +
+          "：复制 5W2H Prompt（Who/What/When/Where/Why/How/How much）后粘贴给任意 AI";
         btn.setAttribute("aria-label", btn.title);
         btn.addEventListener("click", function () {
           copyText(text).then(function (ok) {
@@ -294,7 +307,14 @@ body .wc-nav { min-height: 48px; align-items: center; }
                          : "复制失败：请手动选择 Prompt 文本");
           });
         });
-        card.appendChild(btn);
+        head.appendChild(btn);
+      }
+      card.appendChild(head);
+      card.appendChild(el("span", "dash-card-value", c.value));
+      if (c.note) {
+        var note = el("span", "dash-card-note", c.note);
+        note.title = c.note;            /* CL449: 单行截断后悬浮看全文 */
+        card.appendChild(note);
       }
       grid.appendChild(card);
     });
@@ -350,6 +370,12 @@ body .wc-nav { min-height: 48px; align-items: center; }
       root.appendChild(renderCards(payload.cards));
     }
     (sec.domains || []).forEach(function (d) { root.appendChild(renderDomain(d)); });
+    /* CL489 G4: 台账口径（已提交待核实 / 仅文档笔提示）—— 数据层此前无消费方 */
+    if (payload.board && payload.board.note) {
+      var bn = el("p", "dash-anal-note", "📋 " + payload.board.note);
+      bn.title = payload.board.note;
+      root.appendChild(bn);
+    }
     if (payload.caliber) {
       root.appendChild(el("p", "dash-caliber", payload.caliber));
     }
@@ -447,6 +473,6 @@ body .wc-nav { min-height: 48px; align-items: center; }
 </script>
 </main>
 
-<div class="wc-footer" style="padding:14px;color:#6b7280;font-size:0.72rem;text-align:center;border-top:1px solid #2a2a3e;"><div id="wc-meta-bar" style="padding:6px 16px;color:#6b7280;font-size:0.72rem;border-bottom:1px solid #1f1f2e;">数据生成: <span id="wc-generated">–</span><span id="wc-source"></span><span id="wc-stale" style="display:none;color:#fca5a5;"> ⚠️ 数据偏旧（>30 小时未刷新）</span></div><div class="wc-footer-version">hermes-manager · 1.11(20261015)</div><div class="wc-footer-brand">Hermes 控制台</div></div>
+<div class="wc-footer" style="padding:14px;color:#6b7280;font-size:0.72rem;text-align:center;border-top:1px solid #2a2a3e;"><div id="wc-meta-bar" style="padding:6px 16px;color:#6b7280;font-size:0.72rem;border-bottom:1px solid #1f1f2e;">数据生成: <span id="wc-generated">–</span><span id="wc-source"></span><span id="wc-stale" style="display:none;color:#fca5a5;"> ⚠️ 数据偏旧（>30 小时未刷新）</span></div><div class="wc-footer-version">hermes-manager · 1.11(20261015)</div><div class="wc-footer-brand">HM 控制台</div></div>
 </body>
 </html>
