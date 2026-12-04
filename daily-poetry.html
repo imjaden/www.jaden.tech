@@ -1,6 +1,6 @@
-<!-- SYNC id=daily-poetry producer=script-miner/daily-poetry/daily-poetry.py v=1 generated=2026-12-03T20:10:58+08:00 sha256=537d021315b95aba -->
+<!-- SYNC id=daily-poetry producer=script-miner/daily-poetry/daily-poetry.py v=1 generated=2026-12-04T13:44:05+08:00 sha256=affb59fd741040c0 -->
 <!--
-版本说明：v1.3.4@2026/12/03
+版本说明：v1.3.5@2026/12/04
 1. 加载预生成的每日诗词数据（today-poetry-{yymm}.js 按月聚合，简体），缺失时回退 today-poetry.json.js
 2. 展示今日信息（公历/农历/节气/事件）+ 推荐诗词（单首轮播展示）
 3. 卡片顺序：诗词赏鉴 → 今日信息（含四季节气网格，移除独立标题）
@@ -15,6 +15,9 @@
     点击弹出原生 <dialog>「十二时辰」面板（时辰 / 地支 / 时间 / 别称 四列，当前时辰行高亮）
 12. favicon 收敛到站点唯一真源 https://www.jaden.tech/static/img/favicon-64.png
     （旧 ../tools/assets/img/favicon.png 在 www 与 tools.cli 两端均 404）
+13. 文案语义化（CL427）：「score: X」→「⭐ X」（title 说明＝匹配度得分，命中权重之和，非星级非百分制）；
+    「详情 ›」→「🔍」（去冗余箭头，.75→.9rem + vertical-align）；时辰卡 aria-label 精确为
+    「查看十二时辰对照表」并加 aria-haspopup="dialog"
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -177,12 +180,13 @@
         }
 
         .info-item--clickable .value::after {
-            content: "详情 ›";
+            content: "🔍";
             margin-left: 8px;
-            font-size: 0.75rem;
+            font-size: 0.9rem;          /* emoji 在 .75rem 下细节糊，略放大 */
             font-weight: 400;
             color: #667eea;
             white-space: nowrap;
+            vertical-align: -1px;
         }
 
         /* 十二时辰面板（原生 dialog，无外部依赖） */
@@ -573,6 +577,8 @@
 @media (max-width: 600px) { .jt-home { right: 10px; width: 40px; height: 40px; border-radius: 10px; } }
 @media (prefers-reduced-motion: reduce) { .jt-home { transition: none; } }
     </style>
+    <link rel="canonical" href="https://www.jaden.tech/daily-poetry.html">
+    <meta property="og:url" content="https://www.jaden.tech/daily-poetry.html">
 </head>
 <body>
     <a href="https://github.com/imjaden" class="github-corner" target="_blank" rel="noopener" aria-label="View source on Github">
@@ -812,7 +818,8 @@
                     div.id = 'shichenCard';
                     div.tabIndex = 0;
                     div.setAttribute('role', 'button');
-                    div.setAttribute('aria-label', '查看十二时辰');
+                    div.setAttribute('aria-label', '查看十二时辰对照表');
+                    div.setAttribute('aria-haspopup', 'dialog');
                     div.addEventListener('click', openShichenDialog);
                     div.addEventListener('keydown', ev => {
                         if (ev.key === 'Enter' || ev.key === ' ') {
@@ -865,7 +872,7 @@
             const paragraphs = item.paragraphs.map(p => `<p>${esc(p)}</p>`).join('');
 
             card.innerHTML = `
-                <div class="poem-score">score: ${esc(item.score)}</div>
+                <div class="poem-score" title="匹配度得分（命中权重之和，非星级非百分制）">⭐ ${esc(item.score)}</div>
                 <div class="poem-header">
                     <div class="poem-title">《${esc(item.title)}》</div>
                     <div class="poem-author">—— ${esc(item.author)}</div>
