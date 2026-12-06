@@ -312,6 +312,8 @@ def run(mode, html=None, css=None):
     check_s27()
     # S28 站点外壳一致性（2026-11-17 方案 C）
     check_s28()
+    # S29 daily-poetry 头部自指声明（2026-12-06）
+    check_s29()
 
 
 # S17（JT-CL005）：同步面契约齐备 —— 清单存在、公开面脱敏、校验器不红
@@ -800,6 +802,54 @@ def check_s28(root=None):
     return ok
 
 
+# ── S29 daily-poetry 头部自指声明（2026-12-03 转交件 → 2026-12-06 判据；上游 v1.3.5 已注入）──
+POETRY_HTML = "daily-poetry.html"
+POETRY_CANONICAL = "https://www.jaden.tech/daily-poetry.html"
+
+
+def poetry_head_guard(root=None):
+    """返回 (ok, detail)。两站一对一重复内容，canonical/og:url 必须**自指**本站（互指成环）。"""
+    base = Path(root or ROOT)
+    try:
+        html = (base / POETRY_HTML).read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        return False, f"{POETRY_HTML} 读不到: {exc}"
+    # rel/href 顺序不固定 ⇒ 先抓整条 link/meta 标签再取属性
+    links = re.findall(r"<link\b[^>]*>", html, re.I)
+    metas = re.findall(r"<meta\b[^>]*>", html, re.I)
+    canon = [m.group(1) for tag in links
+             if (m := re.search(r'rel\s*=\s*"canonical"', tag, re.I))
+             and (m := re.search(r'href\s*=\s*"([^"]*)"', tag, re.I))]
+    ogurl = [m.group(1) for tag in metas
+             if (m := re.search(r'property\s*=\s*"og:url"', tag, re.I))
+             and (m := re.search(r'content\s*=\s*"([^"]*)"', tag, re.I))]
+    problems = []
+    if len(canon) != 1:
+        problems.append(f"canonical 条数 {len(canon)}（期望 1）")
+    elif canon[0] != POETRY_CANONICAL:
+        problems.append(f"canonical={canon[0]!r} 非自指本站（期望 {POETRY_CANONICAL}）")
+    if len(ogurl) != 1:
+        problems.append(f"og:url 条数 {len(ogurl)}（期望 1）")
+    elif canon and ogurl[0] != canon[0]:
+        problems.append(f"og:url={ogurl[0]!r} 与 canonical={canon[0]!r} 不同值")
+    detail = f"canonical={canon[0] if canon else '-'} og:url={ogurl[0] if ogurl else '-'}"
+    return (not problems), ("; ".join(problems) if problems else detail)
+
+
+def check_s29(root=None):
+    ok, detail = poetry_head_guard(root)
+    check("S29", f"{POETRY_HTML} 头部自指：canonical 指本站 + og:url 同值（两站重复内容不互指）",
+          ok, detail)
+    return ok
+
+
+def _seed_poetry(root):
+    import shutil
+    dest = Path(root) / POETRY_HTML
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / POETRY_HTML, dest)
+
+
 S25_FILES = ("sync-status.html", "index.html", "data/sync-status.json",
              "config/sync-manifest.json", "data/sync-history.json")
 
@@ -966,6 +1016,15 @@ def status_selftest():
                                      lambda t: t.replace("</body>", '<a href="./" class="jt-home">dup</a></body>', 1))),
         ("S28 角标元素双写", lambda d: _mutate(d, "bmi-tracker.html",
                                      lambda t: t.replace("</body>", '<a href="https://github.com/" class="jt-gh">dup</a></body>', 1))),
+        # ── S29 负控（2026-12-06）：每条对应一条头部声明判据
+        ("S29 canonical 指向对方站", lambda d: _mutate(d, POETRY_HTML,
+                                     lambda t: t.replace(f'href="{POETRY_CANONICAL}"',
+                                                         'href="https://tools.cli.jaden.tech/daily-poetry.html"', 1))),
+        ("S29 canonical 降级为 http", lambda d: _mutate(d, POETRY_HTML,
+                                     lambda t: t.replace(f'href="{POETRY_CANONICAL}"',
+                                                         'href="http://www.jaden.tech/daily-poetry.html"', 1))),
+        ("S29 og:url 缺失", lambda d: _mutate(d, POETRY_HTML,
+                                     lambda t: t.replace(f'<meta property="og:url" content="{POETRY_CANONICAL}">', '', 1))),
         ("S28 站点侧双写布局", lambda d: _mutate(d, "scripts/site_chrome.py",
                                      lambda t: t.replace("GH_CSS = \"\"\"", "GH_CSS = \"\"\"body{--jt-maxw:1200px}", 1))),
     ):
@@ -973,12 +1032,16 @@ def status_selftest():
         try:
             _seed_s25(tmp)
             _seed_s28(tmp)
+            _seed_poetry(tmp)
             breaker(tmp)
             ok25, _ = status_page_guard(tmp)
             ok27, _ = status_docs_guard(tmp)
             ok28, _ = shell_guard(tmp)
+            ok29, _ = poetry_head_guard(tmp)
             # 每条负控必须由自己的判据抓到（不能借别人的红混过去，否则判别力是假的）
-            if name.startswith("S28"):
+            if name.startswith("S29"):
+                caught = not ok29
+            elif name.startswith("S28"):
                 caught = not ok28
             elif name.startswith("S27"):
                 caught = not ok27
@@ -1156,7 +1219,7 @@ def main():
 
         # S25 判别力自证：四种破坏（球色/ favicon / 根绝对 / 少一行）⇒ 判据必红
         _ok26 = status_selftest()
-        check("S26", f"V18 判别力自证：{_MUT_N} 个变异（S25 契约类 + S27 可读性类 + S28 外壳/按钮契约类）⇒ 各自判据必红",
+        check("S26", f"V18 判别力自证：{_MUT_N} 个变异（S25 契约类 + S27 可读性类 + S28 外壳/按钮契约类 + S29 头部声明类）⇒ 各自判据必红",
               _ok26, "")
 
     fails = [r for r in results if not r[2]]
