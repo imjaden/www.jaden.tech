@@ -1,16 +1,13 @@
-<!-- generated: 2026-12-06 · source: cache/draft/TODO-20261206.md · sha256:d688effe -->
-> 派生: 待执行 **6** 条 · 最近闭环 **CL319** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-06 · source: cache/draft/TODO-20261206.md · sha256:b56be02e -->
+> 派生: 待执行 **3** 条 · 最近闭环 **CL319** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
 ## 一、已登记待执行（来源: live draft cache/draft/TODO-20261206.md）
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
 | draft | 夜间全站收工 7 仓交接提交被拦 | 待他线 | process | high | - |
-| draft | http-server/ops 会话未建成 | 待他线 | bug | normal | - |
-| draft | daily-checker/ops 门禁1 未闭 | 待他线 | process | normal | - |
-| draft | 上游三笔未推 | 待他线 | process | high | - |
-| draft | 上游空转 commit（观察项） | 待办 | process | low | - |
 | draft | hm draft 轮转丢完成节（工具缺陷） | 待办 | bug | normal | - |
+| draft | hm 会话命名基名与复核基名不同源 | 待他线 | bug | normal | - |
 <!-- generated end -->
 
 ## 二、基线（人工维护）
