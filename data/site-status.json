@@ -458,6 +458,6 @@
     "degrade_after": 2,
     "scope": "个人站点 8 个 + 宿主层",
     "json_href": "data/site-status.json",
-    "generator": "status-page v1.7"
+    "generator": "status-page v1.8"
   }
 }
