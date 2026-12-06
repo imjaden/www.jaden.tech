@@ -34,22 +34,22 @@
   - ⚠️ 旧口径作废: 历史里写的 `13/13`（10-25）、`9/9`/`10/10` 均为 S9/S10 修复前数字
 - ✅ **2026-11-16 镜像守卫线已冻结**（JT-SEC-042→046 十三轮，全 CLOSED）：
   `LIVE_ANOMALY` 守卫 = 词法近似（形态负控 20 例 + 结构钉，`--selftest` 21/21）；唯一赋值形态由生成侧
-  `hermes-manager/scripts/hm-1acl-board-gen.py:998` 硬编码前缀 + `json.dumps` 保证。
+  内部看板生成器的硬编码前缀 + `json.dumps` 保证。
   计算型键名（`fromCharCode` / `join`）**静默透传、无外层兜底** —— 改生成侧前先读 `AGENTS.md` 同句。
   剩余 🟢（八进制封顶、计算型键名硬化）挂「下次触碰该文件时顺手」，不再开轮。
 - 🆕 **2026-11-16 台账外置（JT-SEC-044）**：`review-log.md` / `.review-level.yaml` / `documents/`
-  移入私有仓 `imjaden/www.jaden.tech.ledger`（历史经 `git filter-repo` 导入 138 提交），本仓 `git rm --cached`
+  移入私有台账仓（历史经 `git filter-repo` 导入 138 提交），本仓 `git rm --cached`
   + `.gitignore` + **S24** 钉（`git ls-files` 断言 0 台账）。本地副本保留为 review 写入缓冲，
   同步用私有仓 `sync.py`（mtime 方向判据）。`AGENTS.md` 留在公开仓（0 敏感路径，会话上下文必需）。
   ⚠️ **历史不回收**：2026-11-16 之前的提交仍匿名可读；外置只保证此后不再新增。
   红线：台账要收敏感材料（凭据/真名/私人联系方式）必须先历史改写再写，另需一次性授权。
 - 🆕 **2026-11-16 导航契约（决策 A1/B1）**：镜像页 `wc-nav` 由「整块替换成品牌条」改为「逐项渲染」——
   本页项 `Task` 为 active 纯文本，其余项禁用态 `<span title="仅本地服务可访问">`（无 href），
-  命中最严档敏感词的项（`飞书`）整项不列；旧 `tab-bar` 双层导航废弃。
+  命中最严档敏感词的项（消息通道）整项不列；旧 `tab-bar` 双层导航废弃。
   钉子：`portal-check` **S22**（8 禁用 + 1 active + 0 href + title 齐）+ **S23** 判别力自证（href/丢 title 必红）；
   manifest `publish.allowlist` 已补导航口径；`perf-check` 新增 `tokens-tracker/index.html`（11500B）与 `data/live.js`（4800B）两档预算
 - 夜间链（时点为快照）: 镜像同步 **20:45** → 数据生成 **21:45** → 评审推送 **21:50**；备份 `jobs.json.bak-20261109` 各仓可回滚
-- 工作树: 台账两本已外置私有仓 `imjaden/www.jaden.tech.ledger`（本仓 `.gitignore` + S24 双钉），本笔只含本文件
+- 工作树: 台账两本已外置私有台账仓（本仓 `.gitignore` + S24 双钉），本笔只含本文件
 
 ## 三、待执行（人工维护）
 
@@ -84,7 +84,7 @@
 - 今日串行序（下一轮）
   ① ✅ 已落（`2fd0f92`）：`D-2` 文档一处（`§十三 时点基线` 去 `09:50`）
   ② 跨仓待办（需点名授权）：`DT-EMIT-WRITE-ONLY`（上游 emit-site 只写不提交）、`DT-SEC-417`（`site_commit` 字段）、`DT-SEC-425/426`（断言鉴别力/命名）—— 均需点名授权
-- 明早首跑（现行基线，2026-11-16 19:20 收口后）：`portal-check --mode post`（**20/20**）+ `--selftest`（**27/27**，内嵌 S25 判别力 14/14）+ `perf-check`（rc=0）+ `sync-check --selftest`（**25/25**）+ `tokens-tracker-mirror --selftest`（**33/33**）+ `sync-check`（**rc=0**，6 条全部带戳自证）+ `raw-pii-probe.py`（rc=0）
+- 明早首跑（现行基线，2026-12-06 09:33 收口后）：`portal-check --mode post`（**23/23**）+ `--selftest`（**30/30**，内嵌 S26 变异 36 条）+ `perf-check`（rc=0）+ `sync-check --selftest`（**28/28**）+ `tokens-tracker-mirror --selftest`（**45/45**）+ `sync-check`（**rc=0**，5 件全部带戳自证）
 - 放行口径：review PASS 后 `git push origin HEAD:main`（ff-only）；routine 不得跑 `sync-run --include-upstream`
 
 ### 其他
@@ -96,7 +96,7 @@
 - 已闭合、无需再动：CL003 门户改版（PASS 100）/ CL063·CL068 站点同步（PASS 95）/ imjaden 转交件（`3f7e246`）/ BWH 数据面由上游闭合
 - 日更口径（2026-11-08 裁定）：`bmi-tracker.html` 头部读今日 ⇒ 每天一笔 `data@archive`；推送节奏 = **每日一次收口**（现与 21:50 L2 同批）
 - 备份现状：**仅存一份干净备份**（16M，clone 验证 PII 对象 0）；含 PII 的 `pre-rewrite` bundle 已于 21:00 删除
-- 快校验口径: `hm check readme .` 在本仓**不适用**（手写索引被判「多余索引」+ 一处归档断链，10-25 存量），本轮复跑仍 `1/1 未通过`，属既有漂移；`hm check handoff .` 0 err 0 warn、`hm check draft .` 1 warn（JT-CL004 一闭环两条目，合法）；本仓无 `tests/` ⇒ pytest 定向不适用
+- 快校验口径: `hm check readme .` **已通过（1/1）** —— 2026-12-03 把 `documents/README.md` 按门禁口径重写成四节（落点规则 / 子目录分类 / 根级 md 索引 / 归档索引），消除了「多余索引 15 项 + 归档断链」存量漂移；`hm check handoff .` 0 err 0 warn、`hm check draft .` 1 warn（JT-CL004 一闭环两条目，合法）；本仓无 `tests/` ⇒ pytest 定向不适用
 
 ### 已登记、未开工（等自然触碰该文件时顺手改，均非阻断）
 
