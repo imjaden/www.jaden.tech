@@ -832,13 +832,26 @@ def poetry_head_guard(root=None):
         problems.append(f"og:url 条数 {len(ogurl)}（期望 1）")
     elif canon and ogurl[0] != canon[0]:
         problems.append(f"og:url={ogurl[0]!r} 与 canonical={canon[0]!r} 不同值")
-    detail = f"canonical={canon[0] if canon else '-'} og:url={ogurl[0] if ogurl else '-'}"
+    # favicon：必须相对路径 + 日粒度戳（绝对域名在本地预览与域名迁移时失效，JT-SEC-018 同族）
+    icons = [m.group(1) for tag in links
+             if (m := re.search(r'rel\s*=\s*"(?:shortcut )?icon"', tag, re.I))
+             and (m := re.search(r'href\s*=\s*"([^"]*)"', tag, re.I))]
+    if len(icons) != 1:
+        problems.append(f"favicon 条数 {len(icons)}（期望 1）")
+    else:
+        _ic = icons[0]
+        if re.match(r"(?:https?:)?//", _ic):
+            problems.append(f"favicon 用绝对域名 {_ic!r}（应相对路径，禁 http(s)://）")
+        elif not re.search(r"\?t=\d+$", _ic):
+            problems.append(f"favicon 缺 ?t=<unix> 戳：{_ic!r}")
+    detail = (f"canonical={canon[0] if canon else '-'} og:url={ogurl[0] if ogurl else '-'}"
+              f" icon={icons[0] if icons else '-'}")
     return (not problems), ("; ".join(problems) if problems else detail)
 
 
 def check_s29(root=None):
     ok, detail = poetry_head_guard(root)
-    check("S29", f"{POETRY_HTML} 头部自指：canonical 指本站 + og:url 同值（两站重复内容不互指）",
+    check("S29", f"{POETRY_HTML} 头部契约：canonical 指本站 + og:url 同值 + favicon 相对带戳",
           ok, detail)
     return ok
 
@@ -1023,6 +1036,12 @@ def status_selftest():
         ("S29 canonical 降级为 http", lambda d: _mutate(d, POETRY_HTML,
                                      lambda t: t.replace(f'href="{POETRY_CANONICAL}"',
                                                          'href="http://www.jaden.tech/daily-poetry.html"', 1))),
+        ("S29 favicon 改绝对域名", lambda d: _mutate(d, POETRY_HTML,
+                                     lambda t: re.sub(r'href="static/img/favicon-64\.png\?t=\d+"',
+                                                      'href="https://www.jaden.tech/static/img/favicon-64.png"', t, count=1))),
+        ("S29 favicon 丢日戳", lambda d: _mutate(d, POETRY_HTML,
+                                     lambda t: re.sub(r'href="(static/img/favicon-64\.png)\?t=\d+"',
+                                                      r'href="\1"', t, count=1))),
         ("S29 og:url 缺失", lambda d: _mutate(d, POETRY_HTML,
                                      lambda t: t.replace(f'<meta property="og:url" content="{POETRY_CANONICAL}">', '', 1))),
         ("S28 站点侧双写布局", lambda d: _mutate(d, "scripts/site_chrome.py",
