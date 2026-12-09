@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-12-08T20:29:18+08:00 sha256=bdc1c8f8d657ae0b -->
+<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-12-09T20:29:47+08:00 sha256=bf1eb4723db48d80 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -326,9 +326,14 @@ body .wc-nav { min-height: 48px; align-items: center; }
     var sec = el("section", "dash-domain");
     sec.setAttribute("data-domain", d.key);
     var head = el("h2", "dash-domain-head");
-    var link = el("a", "dash-domain-link", d.label);
-    link.href = d.href;
-    head.appendChild(link);
+    /* CL749: 无 href 的域（如进度治理 P0，独立页属 P1）渲染成纯文本标签，不链空页 */
+    if (d.href) {
+      var link = el("a", "dash-domain-link", d.label);
+      link.href = d.href;
+      head.appendChild(link);
+    } else {
+      head.appendChild(el("span", "dash-domain-link", d.label));
+    }
     head.appendChild(el("span", "dash-window", d.window || ""));
     sec.appendChild(head);
     if (d.unavailable) {
