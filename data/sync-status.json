@@ -1,7 +1,7 @@
 {
  "rc": 0,
  "verdict": "全部正常",
- "checked_at": "2026-12-08T14:14:07+00:00",
+ "checked_at": "2026-12-09T13:50:23+00:00",
  "artifacts": [
   {
    "id": "bmi-tracker",
@@ -12,11 +12,11 @@
     "id": "bmi-tracker",
     "producer": "daily-tracker/scripts/daily-tracker-update.py",
     "v": "1",
-    "generated": "2026-12-08T00:00:00+08:00",
-    "sha256": "2b181f503b410456"
+    "generated": "2026-12-09T00:00:00+08:00",
+    "sha256": "d8248cd8406da021"
    },
-   "generated": "2026-12-08T00:00:00+08:00",
-   "age_h": 22.2
+   "generated": "2026-12-09T00:00:00+08:00",
+   "age_h": 21.8
   },
   {
    "id": "tokens-board",
@@ -27,11 +27,11 @@
     "id": "tokens-board",
     "producer": "hermes-manager/dashboard-gen",
     "v": "1",
-    "generated": "2026-12-08T20:29:18+08:00",
-    "sha256": "bdc1c8f8d657ae0b"
+    "generated": "2026-12-09T20:29:47+08:00",
+    "sha256": "bf1eb4723db48d80"
    },
-   "generated": "2026-12-08T20:29:18+08:00",
-   "age_h": 1.7
+   "generated": "2026-12-09T20:29:47+08:00",
+   "age_h": 1.3
   },
   {
    "id": "daily-poetry",
@@ -46,7 +46,7 @@
     "sha256": "48f311c270e6d27e"
    },
    "generated": "2026-12-06T12:18:22+08:00",
-   "age_h": 57.9
+   "age_h": 81.5
   },
   {
    "id": "poetry-titles",
@@ -61,7 +61,7 @@
     "sha256": "ef1cb98e57028a6c"
    },
    "generated": "2026-09-09T16:34:17+08:00",
-   "age_h": 2165.7
+   "age_h": 2189.3
   },
   {
    "id": "tokens-live",
@@ -72,19 +72,19 @@
     "id": "tokens-live",
     "producer": "hermes-manager/dashboard-gen",
     "v": "1",
-    "generated": "2026-12-08T20:29:18+08:00",
-    "sha256": "4c37969c20f56d6e"
+    "generated": "2026-12-09T20:29:47+08:00",
+    "sha256": "5f3e5b9c1ad6a766"
    },
-   "generated": "2026-12-08T20:29:18+08:00",
-   "age_h": 1.7
+   "generated": "2026-12-09T20:29:47+08:00",
+   "age_h": 1.3
   }
  ],
  "gates": {
   "portal": "22/23",
-  "perf": "PASS",
+  "perf": "失败",
   "sync": "28/28"
  },
- "days_recorded": 23,
+ "days_recorded": 24,
  "version": 1,
  "service": {
   "name": "www.jaden.tech sync surface",
@@ -97,8 +97,8 @@
    "name": "bmi-tracker.html",
    "group": "page",
    "status": "ok",
-   "stamped_at": "2026-12-08T00:00:00+08:00",
-   "age_h": 22.2,
+   "stamped_at": "2026-12-09T00:00:00+08:00",
+   "age_h": 21.8,
    "visible": true
   },
   {
@@ -106,8 +106,8 @@
    "name": "tokens-tracker/index.html",
    "group": "data",
    "status": "ok",
-   "stamped_at": "2026-12-08T20:29:18+08:00",
-   "age_h": 1.7,
+   "stamped_at": "2026-12-09T20:29:47+08:00",
+   "age_h": 1.3,
    "visible": true
   },
   {
@@ -116,7 +116,7 @@
    "group": "page",
    "status": "ok",
    "stamped_at": "2026-12-06T12:18:22+08:00",
-   "age_h": 57.9,
+   "age_h": 81.5,
    "visible": true
   },
   {
@@ -125,7 +125,7 @@
    "group": "asset",
    "status": "ok",
    "stamped_at": "2026-09-09T16:34:17+08:00",
-   "age_h": 2165.7,
+   "age_h": 2189.3,
    "visible": false
   },
   {
@@ -133,8 +133,8 @@
    "name": "tokens-tracker/data/dashboard.js",
    "group": "data",
    "status": "ok",
-   "stamped_at": "2026-12-08T20:29:18+08:00",
-   "age_h": 1.7,
+   "stamped_at": "2026-12-09T20:29:47+08:00",
+   "age_h": 1.3,
    "visible": false
   }
  ],
@@ -174,13 +174,13 @@
    "postmortem_url": null
   }
  ],
- "updated_at": "2026-12-08T14:14:07+00:00",
+ "updated_at": "2026-12-09T13:50:23+00:00",
  "schema_version": "1.1",
  "meta": {
   "slots": [
    "21:45"
   ],
-  "next_run": "2026-12-09T21:45:00+08:00",
+  "next_run": "2026-12-10T21:45:00+08:00",
   "timezone": "CST",
   "page_version": "1.3",
   "generated_by": "scripts/sync-status-gen.py"
