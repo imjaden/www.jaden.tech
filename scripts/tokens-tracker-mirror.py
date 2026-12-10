@@ -39,6 +39,8 @@ Never edits hermes-manager sources. Deterministic output → git clean when data
 """
 import argparse
 import json
+import os
+import time
 
 sys_path_dir = __import__('os').path.dirname(__import__('os').path.abspath(__file__))
 import sys as _sys
@@ -611,6 +613,56 @@ def guard_ok(text: str, what: str, pattern=SENSITIVE_LEAK) -> bool:
     return True
 
 
+def _git(repo, *argv, timeout=25):
+    """git 调用唯一入口：禁凭据提示、禁交互、异常折成 rc=1 + 一行原因（评审 SEC-3）。"""
+    try:
+        return subprocess.run(["git", *argv], cwd=str(repo), capture_output=True,
+                              text=True, timeout=timeout,
+                              env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+    except (OSError, subprocess.SubprocessError) as exc:
+        return subprocess.CompletedProcess(argv, 1, "", f"{type(exc).__name__}: {exc}")
+
+
+def _first_line(*runs):
+    """git 的错误常是多行 ⇒ 取首条非空行（stderr 优先，且跳过纯空白行）。"""
+    for r in runs:
+        if r is None:
+            continue
+        for src in (r.stderr, r.stdout):
+            for ln in (src or "").splitlines():
+                if ln.strip():
+                    return ln.strip()[:160]
+    return ""
+
+
+def _collect_range(repo, base, head):
+    """逐笔取 `(subject, [paths])`，返回 `(commits, err)`。
+
+    两个必须钉死的取数开关（评审 JT-SEC-080/081，都在**取数层**、纯函数用例盖不住）：
+      · `--no-renames`：默认 rename 检测对 `git mv a tokens-tracker/b` 只打印**目标侧**，
+        于是「把域外文件搬进域内」的笔会被判成只动 tokens-tracker/ ⇒ 远端旧路径被删。
+        关掉后 rename 展开成 delete(a) + add(b)，两侧都进 paths，域外那侧立刻判红。
+      · `-c core.quotePath=false`：默认为真时非 ASCII 路径带引号与八进制转义，
+        `startswith("tokens-tracker/")` 会假红（换台机器功能就静默关闭）。
+    """
+    rev = _git(repo, "rev-list", f"{base}..{head}")
+    if rev.returncode != 0:
+        return [], f"rev-list 失败 {_first_line(rev)}"
+    shas = [ln.strip() for ln in (rev.stdout or "").splitlines() if ln.strip()]
+    commits = []
+    for sha in shas:
+        sub = _git(repo, "-c", "core.quotePath=false", "show", "-s", "--format=%s", sha)
+        if sub.returncode != 0:
+            return [], f"取 subject 失败 {_first_line(sub)}"
+        files = _git(repo, "-c", "core.quotePath=false", "show", "--no-renames",
+                     "--name-only", "--format=", sha)
+        if files.returncode != 0:
+            return [], f"取文件清单失败 {_first_line(files)}"
+        paths = [q.strip() for q in (files.stdout or "").splitlines() if q.strip()]
+        commits.append(((sub.stdout or "").rstrip("\n"), paths))
+    return commits, None
+
+
 def push_decision(branch, remote_sha, head_sha, range_commits):
     """纯函数：不触网、不落盘、不读环境。返回 (should_push: bool, reason: str)。
 
@@ -665,7 +717,51 @@ def _push_selftest() -> tuple:
         passed += 1 if ok else 0
         print(f"{'PASS ' if ok else 'FAIL '} push: {name}: {got}"
               + ("" if ok else f"（期望 {want}；{reason}）"))
-    return passed, len(cases)
+    ok_k = _k_rename_case()
+    passed += 1 if ok_k else 0
+    print(f"{'PASS ' if ok_k else 'FAIL '} push: K rename 进域须露出域外路径: {ok_k}")
+    return passed, len(cases) + 1
+
+
+def _k_rename_case() -> bool:
+    """取数层钉子（评审 JT-SEC-080 / 用例 K）：纯函数用例盖不住 rename 折叠。
+
+    造一个真仓：域外 `wechat.html` 被 `git mv` 进 `tokens-tracker/`。默认 rename 检测只报
+    目标侧 ⇒ 该笔看着「只动 tokens-tracker/」；`--no-renames` 后两侧都进 paths，域外那侧判红。
+    """
+    import tempfile
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+
+            def _g(*argv):
+                return subprocess.run(
+                    ["git", "-c", "user.name=t", "-c", "user.email=t@t", *argv],
+                    cwd=td, capture_output=True, text=True)
+
+            _g("init", "-q")
+            # 复刻「换台机器」：本机 global core.quotepath 恰好是 false，不显式钉就测不出来
+            _g("config", "core.quotePath", "true")
+            (repo / "wechat.html").write_text("x", encoding="utf-8")
+            (repo / "tokens-tracker").mkdir()
+            (repo / "tokens-tracker" / "index.html").write_text("y", encoding="utf-8")
+            _g("add", "-A")
+            _g("commit", "-q", "-m", "base")
+            base = (_g("rev-parse", "HEAD").stdout or "").strip()
+            _g("mv", "wechat.html", "tokens-tracker/wechat.html")
+            (repo / "tokens-tracker" / "数据 文件.js").write_text("z", encoding="utf-8")
+            _g("add", "-A")
+            _g("commit", "-q", "-m", MIRROR_SUBJECT)
+            head = (_g("rev-parse", "HEAD").stdout or "").strip()
+            commits, err = _collect_range(repo, base, head)
+            if err or not commits:
+                return False
+            paths = commits[0][1]
+            # ① rename 两侧都要在（--no-renames） ② 非 ASCII 路径不许被引号/八进制转义（quotePath）
+            return ("wechat.html" in paths and "tokens-tracker/wechat.html" in paths
+                    and "tokens-tracker/数据 文件.js" in paths)
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 ANOMALY_SELFTEST = (
@@ -1016,45 +1112,27 @@ def _self_push(head_sha: str) -> int:
     """design §3.2 九步：只在「独家待推」时自推；任何不确定都留给 review 链（rc=0）。
 
     判据贴着产物与提交面（本文件），不放到 wrapper：wrapper 只透传 rc 与单行输出。
-    失败处置遵循 §四 矩阵 —— 网络/认证/取数失败 = rc=1 单行、不重试、绝不降级成裸 push；
-    超时预算压到总和 < wrapper 的 120s（4×25s=100s），凭据提示一律禁（GIT_TERMINAL_PROMPT=0）。
+    失败处置遵循 §四 矩阵 —— 网络/认证/取数失败 = rc=1 单行、不重试、绝不降级成裸 push。
+    超时用**总预算**（`_DEADLINE_BUDGET_S`）而不是「次数 × 单次」：git 调用是 10+2N 次，
+    按次数乘出来的最坏值会超过 wrapper 的 120s（评审 SEC-6/082）。
     """
-    import os
+    deadline_s = 100.0
+    t0 = time.monotonic()
 
-    def _g(*argv, timeout=25):
-        return subprocess.run(["git", *argv], cwd=WWW_REPO, capture_output=True,
-                              text=True, timeout=timeout,
-                              env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+    def _left():
+        return max(1.0, deadline_s - (time.monotonic() - t0))
 
-    def _rc(*argv, timeout=25):
-        """取数调用统一入口：异常折成 (1, "", <原因>)，绝不抛裸栈（评审 SEC-3）。"""
-        try:
-            return _g(*argv, timeout=timeout)
-        except (OSError, subprocess.SubprocessError) as exc:
-            return subprocess.CompletedProcess(argv, 1, "", f"{type(exc).__name__}: {exc}")
-
-    def _first_line(*runs):
-        """git 的错误常是多行（fatal + 提示）⇒ 只取首条非空行（评审 SEC-4：别被空白行绊住）。"""
-        for r in runs:
-            if r is None:
-                continue
-            for src in (r.stderr, r.stdout):
-                for ln in (src or "").splitlines():
-                    if ln.strip():
-                        return ln.strip()[:160]
-        return ""
+    def _g(*argv):
+        return _git(WWW_REPO, *argv, timeout=min(25.0, _left()))
 
     # 1 分支名（detached ⇒ 空）
-    sym = _rc("symbolic-ref", "--short", "HEAD")
-    if sym.returncode != 0:
-        branch = ""
-    else:
-        branch = (sym.stdout or "").strip()
+    sym = _g("symbolic-ref", "--short", "HEAD")
+    branch = "" if sym.returncode != 0 else (sym.stdout or "").strip()
 
     # 2 远端真值：ls-remote（**不用**本地 origin/<b>，防过期 ref）
     remote_sha = ""
     if branch:
-        ls = _rc("ls-remote", "origin", f"refs/heads/{branch}")
+        ls = _g("ls-remote", "origin", f"refs/heads/{branch}")
         if ls.returncode != 0:
             print(f"⚠️ tokens-tracker mirror: ls-remote 失败 {_first_line(ls)}", file=sys.stderr)
             return 1
@@ -1067,19 +1145,19 @@ def _self_push(head_sha: str) -> int:
         return 0
 
     # 3 远端 sha 本地不存在 ⇒ fetch 一次再验（不做 rebase、不 force）
-    if _rc("cat-file", "-e", f"{remote_sha}^{{commit}}").returncode != 0:
-        fetch = _rc("fetch", "-q", "origin", branch, timeout=25)
+    if _g("cat-file", "-e", f"{remote_sha}^{{commit}}").returncode != 0:
+        fetch = _g("fetch", "-q", "origin", branch)
         if fetch.returncode != 0:
-            # 评审 SEC-2：fetch 失败是**网络/远端异常**，不是「远端没有这笔」——
+            # 评审 SEC-2：fetch 失败是网络/远端异常，不是「远端没有这笔」——
             # 吞成 rc=0 会让夜间链看不见断网。只有 fetch 成功且对象仍缺，才判 ⏭。
             print(f"⚠️ tokens-tracker mirror: fetch 失败 {_first_line(fetch)}", file=sys.stderr)
             return 1
-        if _rc("cat-file", "-e", f"{remote_sha}^{{commit}}").returncode != 0:
+        if _g("cat-file", "-e", f"{remote_sha}^{{commit}}").returncode != 0:
             print("⏭ tokens-tracker mirror: reserved for review chain — 远端提交本地不存在（fetch 成功但对象仍缺）")
             return 0
 
     # 4 非快进（本地未含远端）⇒ 不推
-    anc = _rc("merge-base", "--is-ancestor", remote_sha, head_sha)
+    anc = _g("merge-base", "--is-ancestor", remote_sha, head_sha)
     if anc.returncode != 0:
         if anc.returncode == 1 and not (anc.stderr or "").strip():
             print("⏭ tokens-tracker mirror: reserved for review chain — 本地未含远端提交（非快进）")
@@ -1087,26 +1165,10 @@ def _self_push(head_sha: str) -> int:
         print(f"⚠️ tokens-tracker mirror: merge-base 失败 {_first_line(anc)}", file=sys.stderr)
         return 1
 
-    # 5 逐笔取 subject + 改动路径（**不筛不 strip**：笔数必须与 rev-list 对齐）
-    rev = _rc("rev-list", f"{remote_sha}..{head_sha}")
-    if rev.returncode != 0:
-        print(f"⚠️ tokens-tracker mirror: rev-list 失败 {_first_line(rev)}", file=sys.stderr)
-        return 1
-    shas = [ln.strip() for ln in (rev.stdout or "").splitlines() if ln.strip()]
-    range_commits = []
-    for sha in shas:
-        sub = _rc("show", "-s", "--format=%s", sha)
-        if sub.returncode != 0:
-            print(f"⚠️ tokens-tracker mirror: 取 subject 失败 {_first_line(sub)}", file=sys.stderr)
-            return 1
-        files = _rc("show", "--name-only", "--format=", sha)
-        if files.returncode != 0:
-            print(f"⚠️ tokens-tracker mirror: 取文件清单失败 {_first_line(files)}", file=sys.stderr)
-            return 1
-        paths = [q.strip() for q in (files.stdout or "").splitlines() if q.strip()]
-        range_commits.append(((sub.stdout or "").rstrip("\n"), paths))
-    if len(range_commits) != len(shas):
-        print("⚠️ tokens-tracker mirror: 笔数取数与 rev-list 不一致，拒绝判据", file=sys.stderr)
+    # 5 逐笔取 subject + 改动路径（取数开关见 `_collect_range`：--no-renames + quotePath=false）
+    range_commits, err = _collect_range(WWW_REPO, remote_sha, head_sha)
+    if err:
+        print(f"⚠️ tokens-tracker mirror: {err}", file=sys.stderr)
         return 1
 
     # 6 独家判据
@@ -1116,11 +1178,11 @@ def _self_push(head_sha: str) -> int:
         return 0
 
     # 7 显式 refspec：`push origin <sha>:refs/heads/<b>`（禁 force、禁裸推分支）⇒ 只推这一笔
-    pr = _rc("push", "origin", f"{head_sha}:refs/heads/{branch}", timeout=25)
+    pr = _g("push", "origin", f"{head_sha}:refs/heads/{branch}")
     if pr.returncode != 0:
         # 评审 SEC-5：判真到 push 之间远端可能被别人推过 ⇒ 先回看一眼再报失败，
         # 避免把「已经推上去了」记成红的假失败（不重试 push、不改判据）。
-        seen = _rc("ls-remote", "origin", f"refs/heads/{branch}")
+        seen = _g("ls-remote", "origin", f"refs/heads/{branch}")
         now = (seen.stdout or "").strip().split()[0] if (seen.stdout or "").strip() else ""
         if seen.returncode == 0 and now == head_sha:
             print(f"✅ tokens-tracker mirrored, committed & pushed {head_sha[:8]}"
@@ -1130,7 +1192,7 @@ def _self_push(head_sha: str) -> int:
         return 1
 
     # 8 回验（不信 push 的本地判断）
-    again = _rc("ls-remote", "origin", f"refs/heads/{branch}")
+    again = _g("ls-remote", "origin", f"refs/heads/{branch}")
     if again.returncode != 0:
         print(f"⚠️ tokens-tracker mirror: push 回验失败 {_first_line(again)}", file=sys.stderr)
         return 1
