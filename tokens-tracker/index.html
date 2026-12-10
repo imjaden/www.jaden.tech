@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-12-09T20:29:47+08:00 sha256=bf1eb4723db48d80 -->
+<!-- SYNC id=tokens-board producer=hermes-manager/dashboard-gen v=1 generated=2026-12-10T20:30:10+08:00 sha256=7f267ccc777a661d -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -27,6 +27,9 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei",
 .dash-domain-head { margin: 0 0 10px; font-size: 1rem; }
 .dash-domain-head a { color: #e0e0e0; text-decoration: none; }
 .dash-domain-head a:hover { color: #a5b4fc; }
+/* CL750 评审 N6: 无 href 的域标题用 span 渲染（进度治理 P0），样式按同一规则给 */
+.dash-domain-head .dash-domain-link { color: #e0e0e0; text-decoration: none; }
+.dash-domain-head a.dash-domain-link:hover { color: #a5b4fc; }
 .dash-window { margin-left: 8px; color: #6b7280; font-size: 0.72rem; font-weight: 400; }
 .dash-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px; }
