@@ -27,7 +27,8 @@ Contract (since hermes-manager CL039/CL058 — shell + data js split):
      index.html additionally must contain NO inline data block (INLINE_DATA): if upstream inlines
      LIVE_ITEMS/META/STATS back into the shell (CL039/CL058 contract regression) we abort rather
      than silently downgrading the guard — the strict tier would be required again at that point.
-  6. Commit only if content changed (no push; review profile pushes)
+  6. Commit, then self-push only when the unpushed range is exclusively this mirror's commits
+     (design tokens-mirror-self-push v1.0 §3.2; `--no-push` keeps the old commit-only behaviour)
 
 Nav / cache-bust are handled by the shell contract (async loader with Date.now() cache-bust);
 the mirror only neutralises links to pages it does not publish.
@@ -60,6 +61,9 @@ WWW_REPO = Path("/Users/jadenli/CodeSpace/www.jaden.tech")
 SRC_DIR = Path("/Users/jadenli/CodeSpace/hermes-manager/web")
 SRC_INDEX = SRC_DIR / "index.html"
 SRC_DATA = SRC_DIR / "data" / "dashboard.js"
+# CL/TokensMirror 2026-12-10：镜像提交的 subject 单源。自推判据按 subject 逐字比对
+# 待推批次（design §3.1）⇒ 两处字面量必须同源，否则判据永远认不出自己的笔。
+MIRROR_SUBJECT = "data@update: tokens-tracker - auto sync"
 # 旧源（1ACL Task 板）：保留常量供回滚/对照，主流程不再读取。
 SRC_LIVE = SRC_DIR / "1acl" / "data" / "live.js"
 SRC_ASSETS = SRC_DIR / "1acl" / "assets"
@@ -607,6 +611,48 @@ def guard_ok(text: str, what: str, pattern=SENSITIVE_LEAK) -> bool:
     return True
 
 
+def push_decision(branch, remote_sha, head_sha, range_subjects):
+    """纯函数：不触网、不落盘、不读环境。返回 (should_push: bool, reason: str)。
+
+    「独家待推」判据（design §3.1）：只有待推区间**全为镜像笔**才自推。
+    他线笔一律不裹带 —— 否则镜像作业会替别人把没评审过的笔推上公开面。
+    """
+    if not branch:
+        return False, "detached HEAD"
+    if not remote_sha:
+        return False, "远端无该分支引用"
+    if remote_sha == head_sha:
+        return False, "已推（远端 = HEAD）"
+    if not range_subjects:
+        return False, "ahead=0"
+    foreign = [s for s in range_subjects if s != MIRROR_SUBJECT]
+    if foreign:
+        return False, f"待推批次含非镜像笔 {len(foreign)} 笔"
+    return True, f"独家待推 {len(range_subjects)} 笔，全为镜像产物"
+
+
+def _push_selftest() -> tuple:
+    """决策表 7 例（design §7.1）。返回 (passed, total)；行前缀带 `push:` 供门禁计数。"""
+    cases = (
+        ("独家 1 笔", ("main", "a" * 40, "b" * 40, [MIRROR_SUBJECT]), True),
+        ("独家 2 笔", ("main", "a" * 40, "b" * 40, [MIRROR_SUBJECT, MIRROR_SUBJECT]), True),
+        ("含他线笔", ("main", "a" * 40, "b" * 40,
+                    [MIRROR_SUBJECT, "data@update: daily-tracker 12-10 - auto sync"]), False),
+        ("已推", ("main", "b" * 40, "b" * 40, [MIRROR_SUBJECT]), False),
+        ("远端无分支", ("main", "", "b" * 40, [MIRROR_SUBJECT]), False),
+        ("detached", ("", "a" * 40, "b" * 40, [MIRROR_SUBJECT]), False),
+        ("ahead=0", ("main", "a" * 40, "b" * 40, []), False),
+    )
+    passed = 0
+    for name, argv, want in cases:
+        got, reason = push_decision(*argv)
+        ok = got is want
+        passed += 1 if ok else 0
+        print(f"{'PASS ' if ok else 'FAIL '} push: {name}: {got}"
+              + ("" if ok else f"（期望 {want}；{reason}）"))
+    return passed, len(cases)
+
+
 ANOMALY_SELFTEST = (
     # want: pass（不丢块）/ pass_dropped（须丢块且留【已过滤】标记）/ raise（fail-closed）
     ("a1 var 形态", r'var LIVE_ANOMALY = {"anomaly_total":1,"prompt":"【任务】script-miner · X"};', "pass_dropped"),
@@ -677,8 +723,10 @@ def _selftest() -> int:
         print("PASS  结构钉: 静态表 22 / 键白名单 10 / 7 个关键符号齐")
     dash_pass, dash_total = _dash_selftest()
     fails += dash_total - dash_pass
-    total = len(ANOMALY_SELFTEST) + 1 + dash_total
-    print(f"\n{total - fails}/{total} 通过（LIVE_ANOMALY 形态负控 + 结构钉 + Dashboard 投影）")
+    push_pass, push_total = _push_selftest()
+    fails += push_total - push_pass
+    total = len(ANOMALY_SELFTEST) + 1 + dash_total + push_total
+    print(f"\n{total - fails}/{total} 通过（LIVE_ANOMALY 形态负控 + 结构钉 + Dashboard 投影 + 自推决策表）")
     return 0 if fails == 0 else 1
 
 
@@ -949,6 +997,108 @@ def _dash_selftest():
     return passed, len(cases)
 
 
+def _self_push(head_sha: str) -> int:
+    """design §3.2 九步：只在「独家待推」时自推；任何不确定都留给 review 链（rc=0）。
+
+    判据贴着产物与提交面（本文件），不放到 wrapper：wrapper 只透传 rc 与单行输出。
+    失败处置遵循 §四 矩阵 —— 网络/认证失败 = rc=1 单行、不重试、绝不降级成裸 push。
+    """
+    def _g(*argv, timeout=30):
+        return subprocess.run(["git", *argv], cwd=WWW_REPO,
+                              capture_output=True, text=True, timeout=timeout)
+
+    def _first_line(*runs):
+        """git 的错误常是多行（fatal + 提示）⇒ 只取首行，cron 侧才是一行原因。"""
+        for r in runs:
+            for ln in ((r.stderr or "") + ("" if r.stderr else (r.stdout or ""))).splitlines():
+                if ln.strip():
+                    return ln.strip()[:160]
+        return ""
+
+    # 1 分支名（detached ⇒ 空）
+    try:
+        sym = _g("symbolic-ref", "--short", "HEAD")
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"⚠️ tokens-tracker mirror: 取分支失败 {exc}", file=sys.stderr)
+        return 1
+    branch = (sym.stdout or "").strip() if sym.returncode == 0 else ""
+
+    # 2 远端真值：ls-remote（**不用**本地 origin/<b>，防过期 ref）
+    remote_sha = ""
+    if branch:
+        try:
+            ls = _g("ls-remote", "origin", f"refs/heads/{branch}")
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"⚠️ tokens-tracker mirror: ls-remote 失败 {exc}", file=sys.stderr)
+            return 1
+        if ls.returncode != 0:
+            print(f"⚠️ tokens-tracker mirror: ls-remote 失败 {_first_line(ls)}", file=sys.stderr)
+            return 1
+        line = (ls.stdout or "").strip()
+        remote_sha = line.split()[0] if line else ""
+
+    if not branch or not remote_sha:
+        _, reason = push_decision(branch, remote_sha, head_sha, [])
+        print(f"⏭ tokens-tracker mirror: reserved for review chain — {reason}")
+        return 0
+
+    # 3 远端 sha 本地不存在 ⇒ fetch 一次再验（不做 rebase、不 force）
+    have = _g("cat-file", "-e", f"{remote_sha}^{{commit}}").returncode == 0
+    if not have:
+        try:
+            _g("fetch", "-q", "origin", branch, timeout=60)
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"⚠️ tokens-tracker mirror: fetch 失败 {exc}", file=sys.stderr)
+            return 1
+        if _g("cat-file", "-e", f"{remote_sha}^{{commit}}").returncode != 0:
+            print("⏭ tokens-tracker mirror: reserved for review chain — 远端提交本地不存在（fetch 后仍无）")
+            return 0
+
+    # 4 非快进（本地未含远端）⇒ 不推
+    if _g("merge-base", "--is-ancestor", remote_sha, head_sha).returncode != 0:
+        print("⏭ tokens-tracker mirror: reserved for review chain — 本地未含远端提交（非快进）")
+        return 0
+
+    # 5 待推 subject 列表
+    log = _g("log", "--format=%s", f"{remote_sha}..{head_sha}")
+    if log.returncode != 0:
+        print(f"⚠️ tokens-tracker mirror: git log 失败 {_first_line(log)}", file=sys.stderr)
+        return 1
+    subjects = [s for s in (log.stdout or "").splitlines() if s.strip()]
+
+    # 6 独家判据
+    should, reason = push_decision(branch, remote_sha, head_sha, subjects)
+    if not should:
+        print(f"⏭ tokens-tracker mirror: reserved for review chain — {reason}")
+        return 0
+
+    # 7 显式 refspec：`push origin <sha>:refs/heads/<b>`（禁 force、禁裸推分支）⇒ 只推这一笔
+    try:
+        pr = _g("push", "origin", f"{head_sha}:refs/heads/{branch}", timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"⚠️ tokens-tracker mirror: push 失败 {exc}", file=sys.stderr)
+        return 1
+    if pr.returncode != 0:
+        print(f"⚠️ tokens-tracker mirror: push 失败 {_first_line(pr)}", file=sys.stderr)
+        return 1
+
+    # 8 回验（不信 push 的本地判断）
+    try:
+        again = _g("ls-remote", "origin", f"refs/heads/{branch}")
+        after = (again.stdout or "").strip().split()[0] if (again.stdout or "").strip() else ""
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"⚠️ tokens-tracker mirror: push 回验失败 {exc}", file=sys.stderr)
+        return 1
+    if after != head_sha:
+        print(f"⚠️ tokens-tracker mirror: push 回验不一致（远端 {after[:8] or '—'} ≠ 本地 {head_sha[:8]}）",
+              file=sys.stderr)
+        return 1
+
+    # 9 成功
+    print(f"✅ tokens-tracker mirrored, committed & pushed {head_sha[:8]}（{reason}）")
+    return 0
+
+
 def main() -> int:
     global WWW_REPO, DST_DIR, DST_INDEX, DST_DATA, DST_LIVE, DST_ASSETS
     ap = argparse.ArgumentParser()
@@ -956,6 +1106,9 @@ def main() -> int:
     # F-3′：允许把目标仓指到别处（隔离克隆 / 预览），默认仍是生产检出 ⇒ cron 行为不变
     ap.add_argument("--site", default=str(WWW_REPO), help="目标站点仓根（默认生产检出）")
     ap.add_argument("--selftest", action="store_true", help="只跑 LIVE_ANOMALY 形态负控，不写盘")
+    # design §3.3：软回退开关 —— 跳过 §3.2 全段，回到 commit-only（不改代码即可降级）
+    ap.add_argument("--no-push", action="store_true",
+                    help="commit 后不自推（保持 commit-only，留给 review 链）")
     args = ap.parse_args()
     if getattr(args, "selftest", False):
         return _selftest()
@@ -1098,14 +1251,24 @@ def main() -> int:
     # O-23：裸 `git commit` 会把索引里**他人已 staged** 的改动一起裹进 data@update（已实测复现）；
     # 一律 path-scoped，只提交本镜像的产物面。
     r = subprocess.run(
-        ["git", "commit", "-m", "data@update: tokens-tracker - auto sync", "--"] + _rel,
+        ["git", "commit", "-m", MIRROR_SUBJECT, "--"] + _rel,
         capture_output=True, text=True, cwd=WWW_REPO,
     )
     if r.returncode:
         # B4：提交失败不得把索引留在“已暂存”态（脏索引会污染下一轮）
         subprocess.run(["git", "reset", "-q", "--"] + _rel, cwd=WWW_REPO, capture_output=True)
     if r.returncode == 0:
-        print("✅ tokens-tracker mirrored & committed (waiting review push)")
+        if getattr(args, "no_push", False):
+            print("✅ tokens-tracker mirrored & committed (waiting review push)")
+            return 0
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=WWW_REPO,
+                              capture_output=True, text=True)
+        head_sha = (head.stdout or "").strip()
+        if not head_sha:
+            print("⚠️ tokens-tracker mirror: 取 HEAD 失败，已提交未推（留给 review 链）",
+                  file=sys.stderr)
+            return 1
+        return _self_push(head_sha)
     else:
         out = (r.stdout or "") + (r.stderr or "")
         if "nothing to commit" in out:
