@@ -84,3 +84,21 @@ python3 scripts/sync-status-gen.py --selftest    # 19/19
 - Python 脚本是开发工具，不随站点发布。
 - 跨仓协同锚点：daily-tracker（bmi 产物）、script-miner（诗词 + 状态页）、hermes-manager（镜像数据源与 hm 工具链），
   转交件在 `cache/forwarded/` 与 `documents/handoff/`。
+
+## 九 状态页语义（易误读）
+
+`data/site-status.json` 的顶层 `status` 是**聚合值**：任一 component 降级 ⇒ 整体 `degraded`。
+判断本站是否可用，要看 `components` 里的 `GitHub Pages` 与 `个人主页` 两项，不要只看顶层。
+2026-12-11 09:06 快照即 `degraded`，成因是 `Agent Loop 实验室` 组分，与本站页面无关。
+
+## 十 2026-12-11 裁定与红线
+
+| 编号 | 议题 | 结论 | 依据 |
+|---|---|---|---|
+| D1 | draft 日切 cron | **落**：23:58 执行 `draft-rotate.py`，`--selftest` 作前置一票否决 | 12-06→12-10 四天未轮转的实测缺口；selftest 3/3；旧档留档可回滚 |
+| D2 | selftest 并入夜间链 / portal 门禁 | **驳回** | 夜间链是发布链，台账工具失败会污染发布判定；selftest 价值窗口只在改脚本时 |
+| D3 | 预算继续抬高 | **驳回** | 已写死判据：`gz > 11,400`（余量 <5%）先查上游键面增长 |
+| D4 | 代改 / 代推他仓 | **驳回（红线）** | 跨仓只登记 + 打印转交 prompt，落地归责任仓 |
+| D5 | 给 draft 待办补 CL 编号 | **不做** | 上游 `(auto)` 豁免已使编号非阻断；当前待办 0 |
+| D6 | 夜间核对缺 perf 断言 | **待实施**：夜间核对补 `perf-check rc=0` | 12-09 击穿后静默两天，夜间链 6 步不含 perf |
+
