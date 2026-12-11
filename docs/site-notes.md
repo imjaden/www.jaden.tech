@@ -95,7 +95,7 @@ python3 scripts/sync-status-gen.py --selftest    # 19/19
 
 | 编号 | 议题 | 结论 | 依据 |
 |---|---|---|---|
-| D1 | draft 日切 cron | **落**：23:58 执行 `draft-rotate.py`，`--selftest` 作前置一票否决 | 12-06→12-10 四天未轮转的实测缺口；selftest 3/3；旧档留档可回滚 |
+| D1 | draft 日切 cron | **已落地**：`*/30 7-23`（no_agent，cron `a26924c324a4`）跑 `scripts/draft-rotate-site.py` → 委托全局 `draft current`，幂等、只在轮转或失败时出声 | 22:00 收工合盖 ⇒ 夜间单点不可靠；34 拍任一成功即完成；语义与全局 CLI 同源（旧档整文件归档 + 合并标记 + 表头只算当日） |
 | D2 | selftest 并入夜间链 / portal 门禁 | **驳回** | 夜间链是发布链，台账工具失败会污染发布判定；selftest 价值窗口只在改脚本时 |
 | D3 | 预算继续抬高 | **驳回** | 已写死判据：`gz > 11,400`（余量 <5%）先查上游键面增长 |
 | D4 | 代改 / 代推他仓 | **驳回（红线）** | 跨仓只登记 + 打印转交 prompt，落地归责任仓 |
