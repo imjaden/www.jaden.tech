@@ -45,8 +45,11 @@ BUDGETS = {
     # 之前完全不在预算内 ⇒ 一次上游壳膨胀可以静默上线。按实测 +30% 余量定档。
     # 2026-11-16（A 方案：镜像切 Dashboard 页）：壳自包含（无 assets），数据从 live.js 换成 dashboard.js。
     # 实测 gz 8,057 / 6,492，按 +30~40% 留余量（review SEC-5：数据会自己长大）。
+    # 2026-12-11 重定档：数据面按预期长大（raw 12-05 46K → 12-10 115K，日均 +14K），
+    # 实测 gz 10,935 ⇒ 原 9,800 于 12-09 击穿（夜间链不含 perf，静默转红）。按 +10% 抬到 12,000；
+    # 若再次逼近（gz > 11,400，即余量 <5%），应先查上游 dashboard 键面增长，而不是继续抬预算。
     "tokens-tracker/index.html": 11_600,
-    "tokens-tracker/data/dashboard.js": 9_800,
+    "tokens-tracker/data/dashboard.js": 12_000,
 }
 
 
