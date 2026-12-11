@@ -1,0 +1,86 @@
+# jaden.tech · 站点事实与操作细则
+
+> 由根 `AGENTS.md` 外移（2026-12-11，hermes-manager A3 件）。`AGENTS.md` 只留三档边界与一屏速查，
+> 细节、页面清单与运维步骤放在这里。两者冲突时以 `AGENTS.md` 的边界为准。
+
+## 一 页面清单
+
+| 文件 | 说明 | 所有权 |
+|---|---|---|
+| `index.html` | 主页（zh/en 自动 i18n；一条 icon band：Intfocus / Cloudwise / BMI-Tracker / Tokens-Tracker / 今日诗词） | 本仓 |
+| `wechat.html` | 朋友圈背景生成器（3:5，1080×1800px，5 套配色） | 本仓 |
+| `bmi-tracker.html` | DailyTracker 看板（2026-09-06 由 `daily-tracker.html` 改名，历史引用已收敛） | **daily-tracker 整页覆盖** |
+| `daily-poetry.html` | 每日诗词页 | **script-miner 整页覆盖** |
+| `status.html` + `data/site-status.json` | 可访问性与更新时效状态页（每日两次探测快照） | **script-miner `projects/status-page`** |
+| `tokens-tracker/index.html` + `data/dashboard.js` | 内部看板镜像（投影 + 去敏 + 掩码） | 本仓 `scripts/tokens-tracker-mirror.py` |
+| `sync-status.html` + `data/sync-status.json` | 同步面状态页 | 本仓 `scripts/sync-status-gen.py` |
+| `config/sync-manifest.json` | 同步面契约清单（5 件产物，唯一真值） | 本仓 |
+
+`daily-tracker-archive-*.html` 已于 2026-11-20/21 退役：manifest / `site_chrome` / 状态页去除，上游停发并撤卡片，文件本体已删（线上 404）。
+
+## 二 部署与缓存
+
+- push `main` → GitHub Pages 自动发布到 `www.jaden.tech`；自定义域名由 `CNAME` 承载。
+- 静态资源全部带 `?t=<unix>` 戳；改任一资产后跑 `python3 scripts/timestamp-manager.py force`，
+  `index.html` 与 `wechat.html` 必须同戳。URL `?t=` 刷新用 `history.replaceState`，不重载页面。
+- gitee 镜像仓同步范式（既有授权动作）：`git fetch gh main && git reset --hard gh/main && git push --force origin HEAD:master`。
+
+## 三 站点外壳（`.jt-home` / `.jt-gh`）
+
+- 2026-11-21 起两个上游都**原生输出**外壳：daily-tracker 对 `bmi-tracker.html`，script-miner 对 `daily-poetry.html`。
+- 因此本仓零注入，原 `site-chrome-refresh` cron 已删除；`scripts/site_chrome.py` 退为手工抢修工具
+  （已含 `.jt-home` / `.jt-gh` 的页面直接跳过；上游拥有的页面保持逐字节不变）。
+- `--paths` 是受管清单的唯一来源；任一面板丢按钮，夜间链仍会转红。
+- 首页按钮来自 `scripts/chrome_assets.py`（40×40、`right:10px`、`box-sizing:border-box`，`#fff`）。
+
+## 四 SSL
+
+```bash
+python3 scripts/ssl-manager.py --dns          # 签发（certbot 手动 DNS 挑战）
+python3 scripts/ssl-manager.py --check-remote # 查线上到期
+python3 scripts/ssl-manager.py --list         # 列本地证书
+```
+
+证书落本地 `certs/YYYYMMDD/`（仓外，不发布）；fullchain + privkey 上传到注册商 SSL 控制台（人工步骤，细节留仓外）。
+域名：`www.jaden.tech`、`cloudwise.archived.jaden.tech`、`intfocus.archived.jaden.tech`。
+
+## 五 首屏与站点特性
+
+- 首屏 hero 走 `<picture>`：avif → webp → jpg；body 预设底色 `#b0b2b8`。
+- 诗词只拉当日标题索引 `static/js/poetry-titles-YYYYMM.js`（月包留给 `daily-poetry.html`）；
+  `scripts/poetry-titles-gen.py` 从月包派生，新月包落地后须重跑（`--check` 判同步）。
+- Logo：八边形（webp 130px），点击切微信二维码，60s 自动回退。
+- GitHub 角标：固定右上，SVG octocat + hover 挥手动画。
+- Footer：ICP 备案链接 沪ICP备20021619号-1。
+- `wechat.html`：html2canvas 改为点击导出时才注入 CDN。
+
+## 六 门禁口径
+
+```bash
+python3 scripts/perf-check.py                    # 体积预算 + 首屏请求集 + ?t= 一致
+python3 scripts/portal-check.py --mode post      # 23/23（S1–S29）
+python3 scripts/portal-check.py --selftest       # 30/30（内嵌变异 38 条）
+python3 scripts/sync-check.py                    # rc=0 全绿 / rc=1 过渡态
+python3 scripts/sync-check.py --selftest         # 28/28
+python3 scripts/tokens-tracker-mirror.py --selftest  # 45/45
+python3 scripts/sync-status-gen.py --selftest    # 19/19
+```
+
+`LIVE_ANOMALY` 守卫是**词法近似**、不是 JS 解析器：唯一赋值形态由生成侧（内部看板生成器的硬编码前缀）
++ `_serialize`(=json.dumps) 保证；计算型键名（`fromCharCode` / `["LIVE","_","ANOMALY"].join("")`）不在判据内，
+会静默透传且无外层兜底。改生成侧写法前先读这一段。
+
+## 七 台账归属
+
+- `review-log.md`、`.review-level.yaml`、`documents/` 外置到私有台账仓；本仓工作树保留副本作为 review 写入缓冲，
+  但**不再被 git 跟踪**（`.gitignore` + `portal-check` **S24** 双钉）。同步用该私有仓自己的 `sync.py`。
+- 边界：外置只做到「不再新增公开」，**不回收历史** —— 2026-11-16 前的提交仍可匿名读取（含台账原文），已流出副本不可回收。
+- 红线：台账若要写入凭据 / 真实姓名 / 私人联系方式，必须先做历史改写再写（另需一次性授权）。
+- 本地台账 = `cache/draft/TODO-<date>.md`；轮转用 `scripts/draft-rotate.py`（旧档进 `cache/archived/draft/`，完成节不丢）。
+
+## 八 其他
+
+- 静态资产在 `static/css/`、`static/js/`、`static/img/`。
+- Python 脚本是开发工具，不随站点发布。
+- 跨仓协同锚点：daily-tracker（bmi 产物）、script-miner（诗词 + 状态页）、hermes-manager（镜像数据源与 hm 工具链），
+  转交件在 `cache/forwarded/` 与 `documents/handoff/`。
