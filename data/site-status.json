@@ -3,12 +3,12 @@
   "service": "jaden-sites",
   "sample_health": {
     "day": "2026-12-12",
-    "total": 2,
+    "total": 3,
     "valid": 2,
-    "excluded": 0
+    "excluded": 1
   },
   "status": "degraded",
-  "updated_at": "2026-12-12T21:48:31+08:00",
+  "updated_at": "2026-12-12T23:05:13+08:00",
   "components": [
     {
       "id": "gh-pages",
@@ -44,23 +44,23 @@
       "samples": 77,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 8329,
-          "bytes": 10881,
+          "http": 0,
+          "ttfb_ms": 3185,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "4bf764aec18d7c07",
+          "server": "",
+          "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>",
+          "sha256_16": "",
           "tls_days": 55,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 8329ms"
+          "attempt": 2,
+          "state": "outage",
+          "note": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "845a581",
-          "at": "2026-12-12T21:05:25+08:00",
-          "age_h": 0.7,
+          "sha": "55aedf8",
+          "at": "2026-12-12T21:50:24+08:00",
+          "age_h": 1.2,
           "budget_d": 30,
           "state": "operational"
         }
@@ -79,7 +79,7 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2953,
+          "ttfb_ms": 7086,
           "bytes": 28393,
           "location": "",
           "server": "GitHub.com",
@@ -87,13 +87,14 @@
           "sha256_16": "c1ef48c4e7dc959f",
           "tls_days": 37,
           "attempt": 1,
-          "state": "operational"
+          "state": "degraded",
+          "note": "响应偏慢 7086ms"
         },
         "freshness": {
           "anchor": "git",
           "sha": "558bd9f",
           "at": "2026-11-09T18:19:39+08:00",
-          "age_h": 795.4,
+          "age_h": 796.7,
           "budget_d": 30,
           "state": "degraded"
         }
@@ -111,23 +112,23 @@
       "samples": 77,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 6942,
-          "bytes": 72542,
+          "http": 0,
+          "ttfb_ms": 3180,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "000f235a9c842633",
+          "server": "",
+          "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>",
+          "sha256_16": "",
           "tls_days": 42,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 6942ms"
+          "attempt": 2,
+          "state": "outage",
+          "note": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "anchor": "git",
           "sha": "94c498b",
           "at": "2026-12-12T21:42:48+08:00",
-          "age_h": 0.1,
+          "age_h": 1.3,
           "budget_d": 2,
           "state": "operational"
         }
@@ -146,22 +147,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 5797,
+          "ttfb_ms": 2183,
           "bytes": 29387,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "eb32d77e3f4c06d6",
           "tls_days": 40,
-          "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 5797ms（未超阈值）"
+          "attempt": 2,
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "sha": "6b1eb63",
           "at": "2026-12-12T20:08:09+08:00",
-          "age_h": 1.6,
+          "age_h": 2.9,
           "budget_d": 30,
           "state": "operational"
         }
@@ -180,7 +180,7 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 5129,
+          "ttfb_ms": 2279,
           "bytes": 31601,
           "location": "",
           "server": "GitHub.com",
@@ -188,14 +188,13 @@
           "sha256_16": "5211dc83f104182f",
           "tls_days": 42,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 5129ms（未超阈值）"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
           "sha": "ae0ebcc",
           "at": "2026-12-11T17:34:18+08:00",
-          "age_h": 28.2,
+          "age_h": 29.5,
           "budget_d": 30,
           "state": "operational"
         }
@@ -205,7 +204,7 @@
       "id": "tools",
       "name": "tools.cli 工具集",
       "group": "工具站",
-      "status": "operational",
+      "status": "unknown",
       "desc": "9 个工具页的公开门户（构建水印即更新锚）",
       "url": "https://tools.cli.jaden.tech",
       "uptime_30d": 0.9221,
@@ -214,24 +213,22 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 3235,
+          "ttfb_ms": 11336,
           "bytes": 58944,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "305ea32f0d30bcb4",
+          "sha256_16": "69b08c2f9f8baf9c",
           "tls_days": 62,
           "attempt": 1,
-          "state": "operational",
-          "note": "响应偏慢 3235ms（未超阈值）"
+          "state": "degraded",
+          "note": "响应偏慢 11336ms"
         },
         "freshness": {
           "anchor": "stamp",
-          "sha": "90862e06",
-          "at": "2026-12-12T09:19:33+08:00",
-          "age_h": 12.4,
-          "budget_d": 30,
-          "state": "operational"
+          "state": "unknown",
+          "note": "取水印失败：TimeoutError",
+          "budget_d": 30
         }
       }
     },
@@ -248,7 +245,7 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 4674,
+          "ttfb_ms": 3661,
           "bytes": 47059,
           "location": "",
           "server": "GitHub.com",
@@ -257,7 +254,7 @@
           "tls_days": 82,
           "attempt": 1,
           "state": "operational",
-          "note": "响应偏慢 4674ms（未超阈值）"
+          "note": "响应偏慢 3661ms（未超阈值）"
         },
         "freshness": {
           "state": "exempt",
@@ -278,7 +275,7 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 5834,
+          "ttfb_ms": 3290,
           "bytes": 28718,
           "location": "",
           "server": "GitHub.com",
@@ -287,7 +284,7 @@
           "tls_days": 33,
           "attempt": 1,
           "state": "operational",
-          "note": "响应偏慢 5834ms（未超阈值）"
+          "note": "响应偏慢 3290ms（未超阈值）"
         },
         "freshness": {
           "state": "exempt",
