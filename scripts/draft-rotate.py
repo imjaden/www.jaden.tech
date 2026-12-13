@@ -71,8 +71,12 @@ def check(root: Path) -> tuple[bool, list[str]]:
         done_claimed = int(m.group(2))
     merge_at = next((i for i, l in enumerate(lines) if DONE_MARK.match(l.strip())), None)
     if merge_at is None and done_claimed:
-        # CLI 每次合并都会写标记；有完成条目却没有标记 ⇒ 旧实现写入/手工拼装，口径不可信
-        problems.append(f"有 {done_claimed} 条完成但无「归档合并完成自」标记（口径未知）")
+        # 无合并标记合法（当日完成的条目本就不带标记）；只有「非当日完成的条目」缺标记才说明口径未知
+        today = _dt.date.today().isoformat()
+        foreign = [l for l in lines
+                   if l.strip().startswith("- [x] ") and f"完成: {today}" not in l]
+        if foreign:
+            problems.append(f"有 {len(foreign)} 条非当日完成却无「归档合并完成自」标记（口径未知）")
     if merge_at is not None and done_claimed is not None:
         today_done = sum(1 for l in lines[:merge_at] if l.strip().startswith("- [x] "))
         if done_claimed != today_done:
@@ -111,6 +115,17 @@ def _selftest() -> int:
         ok, probs = check(root)
         assert ok, f"口径判据误报: {probs}"
 
+    def c3():  # 当日完成条目（无合并标记）必须通过 —— 合法形态，不许误报
+        root = Path(tempfile.mkdtemp())
+        (root / DRAFT).mkdir(parents=True)
+        (root / DRAFT / f"TODO-{_today()}.md").write_text(
+            "# TODO\n\n> 杂思备忘 · 完成: 2/2\n\n## 待办\n\n- （空）\n\n## 完成\n\n"
+            f"- [x] 今日甲（分类: 工具; 状态: 完成; 完成: {_dt.date.today().isoformat()}）\n"
+            f"- [x] 今日乙（分类: 工具; 状态: 完成; 完成: {_dt.date.today().isoformat()}）\n",
+            encoding="utf-8")
+        ok, probs = check(root)
+        assert ok, f"当日完成被误判: {probs}"
+
     def c2():  # 旧实现形态（完成计入表头）必须被 --check 抓到
         root = Path(tempfile.mkdtemp())
         (root / DRAFT).mkdir(parents=True)
@@ -123,7 +138,8 @@ def _selftest() -> int:
     print("draft-rotate（薄包装）selftest")
     case("委托 draft current：待办/完成迁入 + 标记 + 整文件归档", c1)
     case("负控：完成数被合并段污染 ⇒ --check 必红", c2)
-    print(f"\n结果: {'FAIL' if fails else 'PASS'} ({2 - len(fails)}/2)")
+    case("正控：当日完成条目（无合并标记）不误报", c3)
+    print(f"\n结果: {'FAIL' if fails else 'PASS'} ({3 - len(fails)}/3)")
     return 1 if fails else 0
 
 
