@@ -13,3 +13,7 @@ documents/
 
 # 原子写的半成品（sync-check/sync-status-gen 的 *.tmp）
 data/*.tmp
+
+# 知识库生成物（2026-12-14 KB 接入，对齐 HM 设计 D3：web/*/data/ 不入库）
+# taxonomy.json / manifest.json / pages/ / index.html 入库；data/ 由生成器重建
+web/knowledge/data/

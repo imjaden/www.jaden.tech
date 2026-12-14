@@ -18,3 +18,11 @@ handoff:
   enabled: true
   doc: documents/handoff/handoff-www.jaden.tech-ops.md
   updated_at: '2026-09-06'
+# 治理契约 v1.5 · 知识库模式 A（2026-12-14 接入）
+# 真源 = web/knowledge/taxonomy.json（md ↔ 页单源映射），产物由 HM 单源生成器重建：
+#   python3 ~/CodeSpace/hermes-manager/scripts/hm-docs-site-gen.py all --root /Users/jadenli/CodeSpace/www.jaden.tech
+# 本仓无 config/feature-modules.yaml ⇒ 不写 modules；生成器与 HM 单源同源 ⇒ 不写 generator。
+governance:
+  knowledge:
+    taxonomy: web/knowledge/taxonomy.json
+    site: web/knowledge
