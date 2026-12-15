@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  ============================================================
+  shortcut-gather-view v1.3 · 20261214
+  汇总视图「拓扑导航页」：左侧 = Shortcut / 模板 / 产出 依赖拓扑，右侧 = iframe 预览。
+  ------------------------------------------------------------
+  职责边界（重要）：
+    1. 本页只负责【拓扑陈列 + 路径预览】，不生成任何数据视图文件。
+    2. 下列 html 由 shortcut 实例生成，与本页位于同一目录，预览时直接用相对路径：
+         daily-report.html   身体健康报告
+         bwh-report.html     BWH 记录卡
+         checkin-report.html 每日打卡
+         sleep-report.html   睡眠报告
+         weight-report.html  体重报告
+         gather-view.html    汇总视图（本模板被 Gather view 实例加载后产出）
+    3. 【严禁】把任何子模板源码写进本页；本页只存节点/连线配置与路径，
+       子模板一律通过 iframe 按路径加载，保证各文件独立、源码简洁。
+  ------------------------------------------------------------
+  本仓副本（web/shortcut/index.html）· 目录布局：
+    templates/  HTML 源模板（col=1，6 个）
+    render/     Shortcut 产出 HTML（col=2，6 个）
+    img/        体型图 sprite（2 张 PNG，懒加载）
+  与桌面源（Desktop/22-正在阅读/ShortcutViewer/）差异：仅 NODES 目录前缀改写。
+  ------------------------------------------------------------
+  v1.3 修复
+     · 关闭默认「同源可读校验」：file:// 与本地预览环境下浏览器把每个文件当作独立源，
+       contentDocument 读取会被拦截，导致正常文件被误判为「页面不可读」。
+       现在默认只以 load 事件 + 超时看门狗判断，不再误报。
+     · 错误面板新增「忽略并显示」：万一其它环境误判，可一键直接显示 iframe。
+  ------------------------------------------------------------
+  v1.2 变更
+     · 新增左侧依赖拓扑（HTML 节点 + SVG 连线，原生实现，无第三方图库）
+     · 右侧 iframe 预览面板：模板 / 产出 节点加载自身；点击 Shortcut 实例加载其匹配到的第 1 个 HTML 产出（NODES.outs[0]）
+     · 选中节点后链路高亮、无关节点淡化，连线标签（加载 / 生成）随选中显示
+     · 平移缩放、左右分栏比例、图谱折叠、上次选中项全部写入 localStorage，刷新还原
+     · PC 左右分栏 / 移动端上下布局，双端同一份配置
+     · 预览失败兜底面板（加载超时 / 手动触发）
+  ------------------------------------------------------------
+  手工调整入口：文件顶部第一个 script 块（配置区 CFG / NODES / EDGES），只改那里即可。
+  ============================================================
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gather View · 依赖拓扑导航</title>
+<link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
+
+<script>
+/* ============================================================
+   【配置区 · 唯一手工入口】
+   1) 变量全部集中在本块，改完刷新即可生效，无需改动下方渲染逻辑。
+   2) 文件路径 = CFG.BASE + 节点 file，默认与本页同目录（""./""）。
+ ============================================================ */
+var CFG = {
+  VERSION: "v1.3",
+  BUILD: "20261214",
+  STORAGE_KEY: "gather-view:v1.3",   /* localStorage 键；换版本号可让旧缓存自然失效 */
+
+  BASE: "./",                        /* 资源根目录：本地同目录用 "./"；托管时改成 "https://xxx/" */
+  CHECK_SAME_ORIGIN: false,          /* 同源可读校验。默认 false：
+                                        file:// 及本地预览下浏览器把每个 html 视为独立源，
+                                        读取 iframe.contentDocument 会被拦截，
+                                        开启会把「正常文件」误判成「文件缺失」。
+                                        仅在 http 同源部署、且确认可读时才设 true。 */
+  LOAD_TIMEOUT: 8000,                /* 预览看门狗超时（ms），超时视为文件缺失 */
+
+  DEFAULT_SPLIT: 0.46,               /* PC 端左栏宽度占比（0.30 ~ 0.72） */
+  MOBILE_MAX: 900,                   /* 视口宽度 ≤ 此值切换移动端上下布局 */
+  MOBILE_MIN_ZOOM: 0.72,             /* 窄屏自适应时的最小缩放，保证节点标题可读 */
+  COLLAPSE_MOBILE: false,            /* 移动端默认是否收起图谱 */
+
+  LAYOUT: {                          /* 拓扑几何：节点尺寸 / 列间距 / 行间距 / 内边距 / 列标题高度 */
+    NODE_W: 176, NODE_H: 56, GAP_Y: 27, COL_GAP: 74, PAD: 22, HEAD_H: 34
+  },
+  ZOOM: { MIN: 0.35, MAX: 2.2, FIT_MAX: 1.0, STEP: 1.18, WHEEL: 0.0016 },
+
+  /* 三类节点配色：shortcut=琥珀 / template=蓝 / output=绿 */
+  TYPE_COLOR: { shortcut: "#fb923c", template: "#93c5fd", output: "#34d399" },
+  TYPE_LABEL: { shortcut: "SHORTCUT 实例", template: "HTML 模板", output: "HTML 产出" },
+  TYPE_TAG:   { shortcut: "SC", template: "TPL", output: "OUT" }
+};
+
+/* ------------------------------------------------------------
+   节点表：id / type / col(0=Shortcut 1=模板 2=产出) / name / file 或 sub
+   · file 有值 => 可点击在右侧 iframe 预览
+   · Shortcut 节点用 outs 声明匹配到的 HTML 产出列表（按优先级），点击加载第 1 个
+ ------------------------------------------------------------ */
+var NODES = [
+  /* ---------- 第一列：Shortcut 实例（outs = 匹配到的 HTML 产出列表，点击加载第 1 个） ---------- */
+  { id: "sc-daily-report",  type: "shortcut", col: 0, name: "Daily Report",   sub: "健康报告入口",         outs: ["out-daily"] },
+  { id: "sc-daily-tracker", type: "shortcut", col: 0, name: "Daily Tracker",  sub: "依赖 体脂秤 · iWatch", outs: ["out-daily"] },
+  { id: "sc-body-record",   type: "shortcut", col: 0, name: "Body Record",    sub: "身体数据记录",         outs: [] },
+  { id: "sc-daily-checkin", type: "shortcut", col: 0, name: "Daily Checkin",  sub: "每日打卡",             outs: ["out-checkin"] },
+  { id: "sc-bwh",           type: "shortcut", col: 0, name: "BWH Tracker",    sub: "围度记录",             outs: ["out-bwh"] },
+  { id: "sc-weight",        type: "shortcut", col: 0, name: "Weight Tracker", sub: "依赖 体脂秤",          outs: ["out-weight"] },
+  { id: "sc-sleep",         type: "shortcut", col: 0, name: "Sleep Tracker",  sub: "依赖 iWatch",          outs: ["out-sleep"] },
+  { id: "sc-gather",        type: "shortcut", col: 0, name: "Gather View",    sub: "汇总入口",             outs: ["out-gather"] },
+
+  /* ---------- 第二列：HTML 模板 ---------- */
+  { id: "tpl-multi",        type: "template", col: 1, name: "多视图报告模板",     file: "templates/shortcut-multi-viewer-v3.2-20261213.html" },
+  { id: "tpl-daily-tracker",type: "template", col: 1, name: "日常追踪模板",       file: "templates/shortcut-daily-tracker-v1.9-20261213.html" },
+  { id: "tpl-body-male",    type: "template", col: 1, name: "身体记录模板 · 男",  file: "templates/shortcut-body-record-male-v2.4-20261213.html" },
+  { id: "tpl-body-female",  type: "template", col: 1, name: "身体记录模板 · 女",  file: "templates/shortcut-body-record-female-v2.4-20261213.html" },
+  { id: "tpl-body-figure",  type: "template", col: 1, name: "体脂率形象图模板",    file: "templates/body-fat-percentage-figure-v1.4-20261213.html" },
+  { id: "tpl-gather",       type: "template", col: 1, name: "汇总视图模板（本页上一版）", file: "templates/shortcut-gather-view-v1.1-20261209.html" },
+
+  /* ---------- 第三列：shortcut 生成的 html 产出 ---------- */
+  { id: "out-daily",   type: "output", col: 2, name: "身体健康报告", file: "render/daily-report.html" },
+  { id: "out-checkin", type: "output", col: 2, name: "每日打卡",     file: "render/checkin-report.html" },
+  { id: "out-bwh",     type: "output", col: 2, name: "BWH 记录卡",  file: "render/bwh-report.html" },
+  { id: "out-weight",  type: "output", col: 2, name: "体重报告",     file: "render/weight-report.html" },
+  { id: "out-sleep",   type: "output", col: 2, name: "睡眠报告",     file: "render/sleep-report.html" },
+  { id: "out-gather",  type: "output", col: 2, name: "汇总视图",     file: "render/gather-view.html" }
+];
+
+/* ------------------------------------------------------------
+   连线表：from → to / kind：load=加载（实线） gen=生成（虚线）
+ ------------------------------------------------------------ */
+var EDGES = [
+  /* 日常追踪链路：Daily Tracker → 追踪模板 → daily-report */
+  { from: "sc-daily-tracker",  to: "tpl-daily-tracker", kind: "load" },
+  { from: "tpl-daily-tracker", to: "out-daily",         kind: "gen" },
+  { from: "sc-daily-report",   to: "out-daily",         kind: "load" },
+
+  /* 身体记录链路：Body Record → 男女模板 + 体脂形象图 */
+  { from: "sc-body-record", to: "tpl-body-male",   kind: "load" },
+  { from: "sc-body-record", to: "tpl-body-female", kind: "load" },
+  { from: "sc-body-record", to: "tpl-body-figure", kind: "load" },
+
+  /* 四类报告共用多视图模板 */
+  { from: "sc-daily-checkin", to: "tpl-multi", kind: "load" },
+  { from: "sc-bwh",           to: "tpl-multi", kind: "load" },
+  { from: "sc-weight",        to: "tpl-multi", kind: "load" },
+  { from: "sc-sleep",         to: "tpl-multi", kind: "load" },
+  { from: "tpl-multi", to: "out-checkin", kind: "gen" },
+  { from: "tpl-multi", to: "out-bwh",     kind: "gen" },
+  { from: "tpl-multi", to: "out-weight",  kind: "gen" },
+  { from: "tpl-multi", to: "out-sleep",   kind: "gen" },
+
+  /* 汇总链路：Gather view → 汇总模板 → gather-view.html */
+  { from: "sc-gather", to: "tpl-gather", kind: "load" },
+  { from: "tpl-gather", to: "out-gather", kind: "gen" }
+];
+</script>
+
+<style>
+  :root {
+    --bg: #0b0e1a; --bg2: #111827; --bg3: #1a1f35;
+    --text: #e0e6f0; --muted: #5a6380; --sub: #8b95b5; --border: #2a3050;
+    --sc: #fb923c; --tpl: #93c5fd; --out: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶部栏（吸顶） ===== */
+  .hdr {
+    position: sticky; top: 0; z-index: 30; flex: 0 0 auto;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px;
+    background: rgba(11,14,26,.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .hdr h1 {
+    font-size: 15px; font-weight: 700; letter-spacing: .3px;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hdr .ver {
+    font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 10px; color: var(--muted); border: 1px solid var(--border);
+    border-radius: 5px; padding: 2px 6px; white-space: nowrap;
+  }
+  .hdr .spacer { flex: 1 1 auto; }
+  .is-hidden { display: none !important; }
+  .btn {
+    font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--sub);
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; cursor: pointer; white-space: nowrap;
+    transition: all .18s;
+  }
+  .btn:hover { color: var(--text); border-color: #3d4a75; background: #222949; }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn.ghost { background: transparent; }
+
+  /* ===== 主区：左右分栏 ===== */
+  main {
+    flex: 1 1 auto; min-height: 0; display: flex; gap: 0; padding: 10px;
+  }
+  .left {
+    flex: 0 0 auto; width: 46%; min-width: 260px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .right {
+    flex: 1 1 auto; min-width: 0; margin-left: 10px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .splitter {
+    flex: 0 0 10px; cursor: col-resize; position: relative;
+    background: transparent;
+  }
+  .splitter::after {
+    content: ""; position: absolute; top: 12%; bottom: 12%; left: 4px; width: 2px;
+    background: var(--border); border-radius: 2px; transition: background .18s;
+  }
+  .splitter:hover::after { background: #4b5a8e; }
+  main.collapsed .left, main.collapsed .splitter { display: none; }
+  main.collapsed .right { margin-left: 0; }
+
+  /* ===== 左：工具栏 + 图例 ===== */
+  .lbar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; border-bottom: 1px solid var(--border);
+  }
+  .legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lg {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; color: var(--sub); white-space: nowrap;
+  }
+  .lg i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .lg i.i-sc { background: var(--sc); }
+  .lg i.i-tpl { background: var(--tpl); }
+  .lg i.i-out { background: var(--out); }
+  .zoombox { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .zb {
+    width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--sub); font-size: 13px; line-height: 1;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .zb:hover { color: var(--text); border-color: #3d4a75; }
+  .zb.on { color: #f0f6fc; border-color: #4b5a8e; background: #222949; }
+  .zb .lk-open { display: none; }
+  .zb.on .lk-open { display: none; }
+  .zb:not(.on) .lk-closed { display: none; }
+  .zb:not(.on) .lk-open { display: block; }
+  .zk {
+    font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 10px; color: var(--muted); min-width: 34px; text-align: center;
+  }
+
+  /* ===== 左：画布视口 ===== */
+  .viewport {
+    flex: 1 1 auto; position: relative; overflow: hidden; min-height: 0;
+    background-color: #0d1120;
+    background-image: radial-gradient(rgba(147,197,253,.10) 1px, transparent 1px);
+    background-size: 18px 18px;
+    cursor: grab; touch-action: none;
+  }
+  .viewport.grabbing { cursor: grabbing; }
+  .canvas {
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
+  }
+  #edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+
+  /* 列标题 */
+  .col-head {
+    position: absolute; font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 9.5px; letter-spacing: 1px; color: var(--muted); white-space: nowrap;
+  }
+  .col-head b { font-weight: 600; letter-spacing: 1px; }
+  .col-head span { color: #46506f; margin-left: 5px; }
+
+  /* 节点卡片 */
+  .node {
+    position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    border-radius: 11px; padding: 7px 10px 7px 12px; cursor: pointer; overflow: hidden;
+    border: 1px solid transparent; user-select: none;
+    background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
+    transition: opacity .18s, box-shadow .18s, border-color .18s, transform .18s;
+  }
+  .node::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--muted); opacity: .9;
+  }
+  .node:hover { transform: translateY(-1px); }
+  .node.t-shortcut {
+    border-color: rgba(251,146,60,.22);
+    background: linear-gradient(135deg, rgba(251,146,60,.09), rgba(251,146,60,.015));
+  }
+  .node.t-shortcut::before { background: var(--sc); }
+  .node.t-template {
+    border-color: rgba(147,197,253,.22);
+    background: linear-gradient(135deg, rgba(147,197,253,.09), rgba(147,197,253,.015));
+  }
+  .node.t-template::before { background: var(--tpl); }
+  .node.t-output {
+    border-color: rgba(52,211,153,.22);
+    background: linear-gradient(135deg, rgba(52,211,153,.09), rgba(52,211,153,.015));
+  }
+  .node.t-output::before { background: var(--out); }
+
+  .node-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node-sub {
+    font-size: 10px; color: var(--sub); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .node-sub.mono { font-family: "SF Mono", "JetBrains Mono", monospace; letter-spacing: -.2px; }
+
+  .node.on { transform: translateY(-1px) scale(1.02); }
+  .node.on.t-shortcut  { border-color: rgba(251,146,60,.85); box-shadow: 0 0 0 1px rgba(251,146,60,.35), 0 0 20px rgba(251,146,60,.28); }
+  .node.on.t-template  { border-color: rgba(147,197,253,.85); box-shadow: 0 0 0 1px rgba(147,197,253,.35), 0 0 20px rgba(147,197,253,.28); }
+  .node.on.t-output    { border-color: rgba(52,211,153,.85); box-shadow: 0 0 0 1px rgba(52,211,153,.35), 0 0 20px rgba(52,211,153,.28); }
+  .node.near { opacity: 1; }
+  .node.off { opacity: .26; }
+
+  /* 连线 */
+  .edge { stroke: rgba(148,163,184,.22); stroke-width: 1.1; fill: none; transition: stroke .18s, stroke-width .18s; }
+  .edge.k-gen { stroke-dasharray: 5 4; }
+  .edge.on { stroke-width: 1.8; }
+  .edge.on.k-load.k-sc   { stroke: var(--sc); }
+  .edge.on.k-load.k-tpl  { stroke: var(--tpl); }
+  .edge.on.k-gen.k-tpl   { stroke: var(--tpl); }
+  .edge.on.k-gen.k-other { stroke: var(--out); }
+  .edge.off { stroke: rgba(148,163,184,.06); }
+  .elabel {
+    font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 9px; fill: #6b7799; text-anchor: middle; opacity: 0; transition: opacity .18s;
+    pointer-events: none;
+  }
+  .elabel.on { opacity: 1; }
+
+  /* ===== 右：预览面板 ===== */
+  .pv-bar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-bottom: 1px solid var(--border); min-height: 42px;
+  }
+  .chip {
+    flex: 0 0 auto; font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 9px; font-weight: 700; letter-spacing: .6px; padding: 2px 6px;
+    border-radius: 4px; background: #2a3050; color: var(--muted);
+  }
+  .chip.c-shortcut { background: rgba(251,146,60,.16); color: var(--sc); }
+  .chip.c-template { background: rgba(147,197,253,.16); color: var(--tpl); }
+  .chip.c-output   { background: rgba(52,211,153,.16); color: var(--out); }
+  .pv-name {
+    flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+  }
+  .pv-name b { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-name span {
+    font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 9.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pv-actions { flex: 0 0 auto; display: flex; gap: 5px; margin-left: auto; }
+  .pv-actions .btn { padding: 5px 8px; font-size: 11px; }
+
+  .pv-body { flex: 1 1 auto; position: relative; min-height: 0; background: #0d1120; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #0d1120; display: none; }
+
+  .pv-empty, .pv-err {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; padding: 22px; text-align: center;
+  }
+  .pv-empty .ico {
+    width: 46px; height: 46px; border-radius: 14px; border: 1px dashed #2f3a60;
+    display: flex; align-items: center; justify-content: center;
+    color: #3f4a72; font-size: 20px;
+  }
+  .pv-empty b { font-size: 13px; }
+  .pv-empty p, .pv-err p { font-size: 11.5px; color: var(--muted); line-height: 1.7; max-width: 360px; }
+  .pv-err { display: none; background: rgba(11,14,26,.92); }
+  .pv-err .ico { color: #f87171; border-color: rgba(248,113,113,.35); }
+  .pv-err b { font-size: 13px; color: #fca5a5; }
+  .pv-err code {
+    font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 10.5px;
+    color: var(--sub); background: #161c31; border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; max-width: 100%; word-break: break-all;
+  }
+  .pv-err .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+  /* 顶部提示条 */
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px);
+    background: #1a2338; border: 1px solid #31406b; color: var(--text);
+    font-size: 11.5px; padding: 7px 12px; border-radius: 8px; opacity: 0;
+    pointer-events: none; transition: all .22s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 画布操作提示 */
+  .vp-hint {
+    position: absolute; left: 8px; bottom: 8px; z-index: 5; pointer-events: none;
+    font-size: 10px; color: #6b7799; letter-spacing: .3px;
+    background: rgba(13,17,32,.82); border: 1px solid #232b47;
+    border-radius: 6px; padding: 2px 7px; transition: opacity .3s;
+  }
+  .vp-hint.fade { opacity: 0; }
+
+  /* ===== 移动端：上拓扑 下预览 ===== */
+  @media (max-width: 900px) {
+    .hdr { padding: 8px 10px; gap: 8px; }
+    .hdr h1 { font-size: 13.5px; }
+    .hdr .ver { display: none; }
+    main { flex-direction: column; gap: 8px; padding: 8px; }
+    .left { width: auto !important; flex: 0 0 auto; height: 42vh; min-height: 210px; }
+    .right { margin-left: 0; flex: 1 1 auto; min-height: 0; }
+    .splitter { display: none; }
+    .lbar { padding: 6px 8px; gap: 6px; }
+    .zoombox { margin-left: auto; }
+    .pv-actions #btnOpen { display: none; }  /* 移动端隐藏「新页签」 */
+  }
+</style>
+</head>
+
+<body>
+<div class="hdr">
+  <h1>Gather View · 依赖拓扑导航</h1>
+  <span class="ver" id="verTag">v1.2 · 20261214</span>
+  <span class="spacer"></span>
+  <button class="btn" type="button" id="btnHdrHide">收起标题栏</button>
+  <button class="btn" type="button" id="btnToggle">收起图谱</button>
+  <button class="btn ghost" type="button" id="btnReset">重置视图</button>
+</div>
+
+<main id="main">
+  <!-- ===== 左：拓扑 ===== -->
+  <section class="left" id="leftPanel">
+    <div class="lbar">
+      <div class="legend">
+        <span class="lg"><i class="i-sc"></i>Shortcut</span>
+        <span class="lg"><i class="i-tpl"></i>模板</span>
+        <span class="lg"><i class="i-out"></i>产出</span>
+      </div>
+      <div class="zoombox">
+        <button class="zb on" type="button" id="btnZoomLock" title="锁定缩放（禁用滚轮缩放）" aria-label="锁定缩放" aria-pressed="true">
+          <svg class="lk-closed" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <svg class="lk-open" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>
+        </button>
+        <button class="zb" type="button" id="btnZoomOut" aria-label="缩小">−</button>
+        <span class="zk" id="zkVal">100%</span>
+        <button class="zb" type="button" id="btnZoomIn" aria-label="放大">+</button>
+      </div>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="canvas" id="canvas">
+        <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="nodes"></div>
+      </div>
+      <span class="vp-hint">拖拽平移 · 滚轮 / 双指缩放</span>
+    </div>
+  </section>
+
+  <div class="splitter" id="splitter" role="separator" aria-label="调整左右宽度"></div>
+
+  <!-- ===== 右：iframe 预览 ===== -->
+  <section class="right">
+    <div class="pv-bar">
+      <span class="chip" id="pvChip">—</span>
+      <div class="pv-name">
+        <b id="pvTitle">未选择预览对象</b>
+        <span id="pvPath">点击左侧模板 / 产出节点加载 html</span>
+      </div>
+      <div class="pv-actions">
+        <button class="btn is-hidden" type="button" id="btnHdrShow">展示标题栏</button>
+        <button class="btn" type="button" id="btnCopy" disabled>复制路径</button>
+        <button class="btn" type="button" id="btnOpen" disabled>新页签</button>
+        <button class="btn" type="button" id="btnReload" disabled>刷新</button>
+      </div>
+    </div>
+    <div class="pv-body">
+      <div class="pv-empty" id="pvEmpty">
+        <div class="ico">◧</div>
+        <b>暂无预览</b>
+        <p>从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML（Shortcut 实例加载其匹配到的第 1 个产出）。<br>本页不内嵌任何子模板源码。</p>
+      </div>
+      <iframe id="stage" title="html 预览" src="about:blank" referrerpolicy="no-referrer"></iframe>
+      <div class="pv-err" id="pvErr">
+        <div class="ico">!</div>
+        <b id="errTitle">未能加载该页面</b>
+        <p id="errMsg">请确认目标 html 与本页放在同一目录，或修改配置区中的 BASE / 节点 file 路径。</p>
+        <code id="errPath"></code>
+        <div class="row">
+          <button class="btn" type="button" id="btnErrCopy">复制路径</button>
+          <button class="btn" type="button" id="btnErrRetry">重试</button>
+          <button class="btn ghost" type="button" id="btnErrShow">忽略并显示</button>
+          <button class="btn ghost" type="button" id="btnErrOpen">新页签打开</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     0. 基础引用与状态
+     ============================================================ */
+  var L = CFG.LAYOUT;
+  var PITCH = L.NODE_H + L.GAP_Y;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var mainEl = $("main"), leftEl = $("leftPanel"), viewport = $("viewport"),
+      canvas = $("canvas"), nodesEl = $("nodes"), svg = $("edges"),
+      splitter = $("splitter"), stage = $("stage"),
+      pvChip = $("pvChip"), pvTitle = $("pvTitle"), pvPath = $("pvPath"),
+      pvEmpty = $("pvEmpty"), pvErr = $("pvErr"),
+      errPath = $("errPath"), errTitle = $("errTitle"), errMsg = $("errMsg"),
+      toastEl = $("toast");
+
+  var NODE_MAP = {};
+  NODES.forEach(function (n) { NODE_MAP[n.id] = n; });
+
+  /* 记忆状态：选中项 / 分栏比例 / 折叠 / 视图变换 / 标题栏隐藏 / 缩放锁定 */
+  var state = { sel: null, split: CFG.DEFAULT_SPLIT, collapsed: false, view: null,
+                hdrHidden: false, zoomLocked: true };
+  var view = { x: 0, y: 0, k: 1 };
+  var userView = false;          /* 用户是否手动改过缩放/平移（决定 resize / 分栏变化是否重新自适应） */
+  var hintEl = document.querySelector(".vp-hint");
+  var isMobile = window.matchMedia("(max-width: " + CFG.MOBILE_MAX + "px)").matches;
+
+  /* ============================================================
+     1. localStorage 读取 / 写入
+     ============================================================ */
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(CFG.STORAGE_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && typeof o === "object") {
+        state.sel = typeof o.sel === "string" ? o.sel : null;
+        state.split = typeof o.split === "number" ? o.split : CFG.DEFAULT_SPLIT;
+        state.collapsed = !!o.collapsed;
+        state.hdrHidden = !!o.hdrHidden;
+        state.zoomLocked = typeof o.zoomLocked === "boolean" ? o.zoomLocked : true;
+        if (o.view && typeof o.view.k === "number") state.view = o.view;
+      }
+    } catch (e) { /* 隐私模式等场景静默降级 */ }
+  }
+  function saveState() {
+    try { localStorage.setItem(CFG.STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ============================================================
+     2. 几何计算（列 / 行坐标）
+     ============================================================ */
+  var COLS = [[], [], []];
+  NODES.forEach(function (n) { COLS[n.col].push(n); });
+  var COL_H = COLS.map(function (c) { return c.length * PITCH - L.GAP_Y; });
+  var MAX_H = Math.max.apply(null, COL_H);
+
+  var CV_W = L.PAD * 2 + 3 * L.NODE_W + 2 * L.COL_GAP;
+  var CV_H = L.HEAD_H + MAX_H + L.PAD;
+
+  var POS = {};
+  COLS.forEach(function (col, ci) {
+    var startY = L.HEAD_H + (MAX_H - COL_H[ci]) / 2;
+    col.forEach(function (n, i) {
+      POS[n.id] = { x: L.PAD + ci * (L.NODE_W + L.COL_GAP), y: startY + i * PITCH };
+    });
+  });
+
+  /* 出入边索引：用于把多条同向连线在节点边缘均匀展开 */
+  var OUT = {}, IN = {};
+  NODES.forEach(function (n) { OUT[n.id] = []; IN[n.id] = []; });
+  EDGES.forEach(function (e, i) { OUT[e.from].push(i); IN[e.to].push(i); });
+
+  /* ============================================================
+     3. 渲染：SVG 连线
+     ============================================================ */
+  var edgeEls = [], labelEls = [];
+
+  function markerDef(id, color) {
+    return '<marker id="' + id + '" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" ' +
+      'refX="6" refY="3.2" orient="auto"><path d="M0,0 L6.2,3.2 L0,6.4 Z" fill="' + color + '"/></marker>';
+  }
+
+  function attachPoint(id, edgeIdx, dir) {
+    var list = dir === "out" ? OUT[id] : IN[id];
+    var pos = POS[id];
+    var n = Math.max(list.length, 1);
+    var k = list.indexOf(edgeIdx);
+    var ratio = (k + 1) / (n + 1);
+    return dir === "out"
+      ? { x: pos.x + L.NODE_W, y: pos.y + L.NODE_H * ratio }
+      : { x: pos.x, y: pos.y + L.NODE_H * ratio };
+  }
+
+  function buildEdges() {
+    svg.setAttribute("width", CV_W);
+    svg.setAttribute("height", CV_H);
+    svg.setAttribute("viewBox", "0 0 " + CV_W + " " + CV_H);
+
+    var defs = '<defs>' +
+      markerDef("ar-dim", "rgba(148,163,184,.45)") +
+      markerDef("ar-sc", CFG.TYPE_COLOR.shortcut) +
+      markerDef("ar-tpl", CFG.TYPE_COLOR.template) +
+      markerDef("ar-out", CFG.TYPE_COLOR.output) +
+      '</defs>';
+
+    var paths = "", labels = "";
+
+    EDGES.forEach(function (e, i) {
+      var s = attachPoint(e.from, i, "out");
+      var t = attachPoint(e.to, i, "in");
+      var dx = Math.max(32, (t.x - s.x) * 0.45);
+
+      var d = "M" + s.x.toFixed(1) + "," + s.y.toFixed(1) +
+              " C" + (s.x + dx).toFixed(1) + "," + s.y.toFixed(1) +
+              " " + (t.x - dx).toFixed(1) + "," + t.y.toFixed(1) +
+              " " + t.x.toFixed(1) + "," + t.y.toFixed(1);
+
+      var srcType = NODE_MAP[e.from].type;
+      paths += '<path class="edge k-' + e.kind + ' k-' + CFG.TYPE_TAG[srcType].toLowerCase() + '"' +
+               ' data-i="' + i + '" d="' + d + '" marker-end="url(#ar-dim)"/>';
+
+      /* 贝塞尔对称控制点下，t=0.5 的中点即两端坐标平均值 */
+      var mx = (s.x + t.x) / 2, my = (s.y + t.y) / 2;
+      labels += '<text class="elabel" data-i="' + i + '" x="' + mx.toFixed(1) + '" y="' + (my - 4).toFixed(1) + '">' +
+                (e.kind === "gen" ? "生成" : "加载") + '</text>';
+    });
+
+    svg.innerHTML = defs + paths + labels;
+    edgeEls = Array.prototype.slice.call(svg.querySelectorAll(".edge"));
+    labelEls = Array.prototype.slice.call(svg.querySelectorAll(".elabel"));
+  }
+
+  /* ============================================================
+     4. 渲染：节点卡片 / 列标题
+     ============================================================ */
+  function buildNodes() {
+    canvas.style.width = CV_W + "px";
+    canvas.style.height = CV_H + "px";
+
+    var heads = "";
+    for (var ci = 0; ci < 3; ci++) {
+      var t = ci === 0 ? "shortcut" : (ci === 1 ? "template" : "output");
+      heads += '<div class="col-head" style="left:' + (L.PAD + ci * (L.NODE_W + L.COL_GAP)) + 'px;top:6px">' +
+        '<b style="color:' + CFG.TYPE_COLOR[t] + '">' + CFG.TYPE_LABEL[t] + '</b>' +
+        '<span>' + COLS[ci].length + '</span></div>';
+    }
+
+    var headBox = document.createElement("div");
+    headBox.innerHTML = heads;
+    canvas.insertBefore(headBox, nodesEl);
+
+    NODES.forEach(function (n) {
+      var el = document.createElement("div");
+      var p = POS[n.id];
+      el.className = "node t-" + n.type;
+      el.dataset.id = n.id;
+      el.style.left = p.x + "px";
+      el.style.top = p.y + "px";
+      el.style.width = L.NODE_W + "px";
+      el.style.height = L.NODE_H + "px";
+      el.title = n.name + (n.file ? " · " + n.file : (n.sub ? " · " + n.sub : ""));
+
+      var nm = document.createElement("div");
+      nm.className = "node-name";
+      nm.textContent = n.name;
+
+      var sb = document.createElement("div");
+      sb.className = "node-sub" + (n.file ? " mono" : "");
+      sb.textContent = n.file || n.sub || "";
+
+      el.appendChild(nm);
+      el.appendChild(sb);
+
+      /* 点击：模板 / 产出 → 加载自身；Shortcut 实例 → 加载其匹配到的第 1 个 HTML 产出 */
+      el.addEventListener("click", function () {
+        if (moved > 6) return;                 /* 拖拽平移后不触发点击 */
+        select(n.id, true);
+      });
+
+      nodesEl.appendChild(el);
+    });
+  }
+
+  /* ============================================================
+     5. 选中态：链路高亮 + 无关淡化
+     ============================================================ */
+  /* 以选中节点为起点、沿无向边做 2 跳扩散：把「Shortcut → 模板 → 产出」整条链路点亮 */
+  function linkSet(id, depth) {
+    var set = {}, frontier = [id];
+    set[id] = true;
+    for (var d = 0; d < depth; d++) {
+      var next = [];
+      frontier.forEach(function (f) {
+        EDGES.forEach(function (e) {
+          var o = e.from === f ? e.to : (e.to === f ? e.from : null);
+          if (o && !set[o]) { set[o] = true; next.push(o); }
+        });
+      });
+      frontier = next;
+    }
+    return set;
+  }
+
+  /* Shortcut 实例匹配到的 HTML 产出：outs 列表里第 1 个可用的产出节点（无则 null） */
+  function matchOut(n) {
+    if (!n || n.type !== "shortcut" || !n.outs) return null;
+    for (var i = 0; i < n.outs.length; i++) {
+      var o = NODE_MAP[n.outs[i]];
+      if (o && o.file) return o;
+    }
+    return null;
+  }
+
+  function select(id, doLoad) {
+    if (!NODE_MAP[id]) return;
+
+    state.sel = id;
+    var linked = linkSet(id, 2);
+
+    Array.prototype.forEach.call(nodesEl.querySelectorAll(".node"), function (el) {
+      var nid = el.dataset.id;
+      el.classList.toggle("on", nid === id);
+      el.classList.toggle("near", !!linked[nid] && nid !== id);
+      el.classList.toggle("off", !linked[nid]);
+    });
+
+    EDGES.forEach(function (e, i) {
+      var on = !!linked[e.from] && !!linked[e.to];
+      var p = edgeEls[i], lb = labelEls[i];
+      var srcType = NODE_MAP[e.from].type;
+      p.classList.toggle("on", on);
+      p.classList.toggle("off", !on);
+      p.setAttribute("marker-end", on
+        ? "url(#ar-" + (srcType === "shortcut" ? "sc" : srcType === "template" ? "tpl" : "out") + ")"
+        : "url(#ar-dim)");
+      lb.classList.toggle("on", on);
+    });
+
+    var n = NODE_MAP[id];
+    /* Shortcut 实例：预览目标 = 匹配到的第 1 个 HTML 产出；其余节点 = 自身 */
+    var target = matchOut(n) || n;
+    pvChip.className = "chip c-" + n.type;
+    pvChip.textContent = CFG.TYPE_TAG[n.type];
+    pvTitle.textContent = n.name;
+    pvPath.textContent = target.file ? CFG.BASE + target.file : (n.sub || "Shortcut 实例，暂无匹配的 HTML 产出");
+
+    var hasFile = !!target.file;
+    $("btnCopy").disabled = !hasFile;
+    $("btnOpen").disabled = !hasFile;
+    $("btnReload").disabled = !hasFile;
+
+    if (n.type === "shortcut" && !matchOut(n)) showEmpty("该 Shortcut 实例暂无匹配的 HTML 产出。");
+    else if (doLoad !== false) loadPreview(target);
+
+    saveState();
+  }
+
+  /* ============================================================
+     6. 预览：加载 / 兜底 / 空态
+     ============================================================ */
+  var pending = null, watchdog = 0;
+
+  function urlOf(n) { return CFG.BASE + n.file; }
+
+  var EMPTY_TIP = pvEmpty.querySelector("p").innerHTML;
+
+  function showEmpty(msg) {
+    pending = null;
+    clearTimeout(watchdog);
+    stage.style.display = "none";
+    stage.src = "about:blank";
+    pvErr.style.display = "none";
+    pvEmpty.style.display = "flex";
+    if (msg) pvEmpty.querySelector("p").textContent = msg;
+    else pvEmpty.querySelector("p").innerHTML = EMPTY_TIP;
+  }
+
+  function showErr(n, msg) {
+    clearTimeout(watchdog);
+    stage.style.display = "none";
+    errTitle.textContent = "未能加载 " + n.name;
+    errMsg.textContent = msg || "请确认该 html 与本页放在同一目录；也可修改顶部配置区的 BASE 或节点 file 路径。";
+    errPath.textContent = urlOf(n);
+    pvEmpty.style.display = "none";
+    pvErr.style.display = "flex";
+    errPath.dataset.url = urlOf(n);
+  }
+
+  function loadPreview(n) {
+    pending = n;
+    pvEmpty.style.display = "none";
+    pvErr.style.display = "none";
+    stage.style.display = "block";
+
+    var url = urlOf(n);
+    stage.src = url + (url.indexOf("?") > -1 ? "&" : "?") + "_t=" + Date.now();
+
+    clearTimeout(watchdog);
+    watchdog = setTimeout(function () {
+      showErr(n, "加载超时（" + (CFG.LOAD_TIMEOUT / 1000) + "s）未收到响应，文件可能不存在。");
+    }, CFG.LOAD_TIMEOUT);
+  }
+
+  stage.addEventListener("load", function () {
+    if (!pending) return;
+    clearTimeout(watchdog);
+
+    /* 可选校验：仅在 http 同源部署、且确认可读时开启（默认关闭，见配置区说明）
+       · 读取抛错 = 浏览器禁止跨文档访问（file:// 本地文件属此类）→ 视为加载成功，绝不误判
+       · contentDocument 为空 = 浏览器错误页 → 判为文件缺失 */
+    if (CFG.CHECK_SAME_ORIGIN) {
+      var blocked = false, empty = false;
+      try {
+        var doc = stage.contentDocument;
+        if (!doc || !doc.documentElement) empty = true;
+      } catch (e) { blocked = true; }
+      if (!blocked && empty) { showErr(pending, "页面不可读（文件缺失或浏览器错误页）。"); return; }
+    }
+    pvErr.style.display = "none";
+  });
+
+  /* ============================================================
+     7. 视图变换：自适应 / 平移 / 缩放
+     ============================================================ */
+  function applyView() {
+    canvas.style.transform = "translate(" + view.x.toFixed(1) + "px," + view.y.toFixed(1) + "px) scale(" + view.k.toFixed(3) + ")";
+    $("zkVal").textContent = Math.round(view.k * 100) + "%";
+  }
+
+  function fitView() {
+    var vw = viewport.clientWidth, vh = viewport.clientHeight;
+
+    /* 窄屏（移动端）：不强行塞满整张图，保证节点文字可读，超出部分靠平移 */
+    if (isMobile) {
+      view.k = Math.min(1, Math.max(CFG.MOBILE_MIN_ZOOM, (vw - 16) / CV_W));
+      view.x = 8;
+      view.y = 8;
+      applyView();
+      return;
+    }
+
+    var k = Math.min(CFG.ZOOM.FIT_MAX, (vw - 26) / CV_W, (vh - 26) / CV_H);
+    view.k = Math.max(CFG.ZOOM.MIN, isFinite(k) && k > 0 ? k : 1);
+    view.x = Math.max(8, (vw - CV_W * view.k) / 2);
+    view.y = Math.max(8, (vh - CV_H * view.k) / 2);
+    applyView();
+  }
+
+  function zoomAt(cx, cy, factor) {
+    var k0 = view.k;
+    var k1 = Math.min(CFG.ZOOM.MAX, Math.max(CFG.ZOOM.MIN, k0 * factor));
+    if (k1 === k0) return;
+    view.x = cx - (cx - view.x) * (k1 / k0);
+    view.y = cy - (cy - view.y) * (k1 / k0);
+    view.k = k1;
+    userView = true;
+    if (hintEl) hintEl.classList.add("fade");
+    state.view = { x: view.x, y: view.y, k: view.k };
+    applyView(); saveState();
+  }
+
+  /* 滚轮缩放（以指针为锚点） */
+  viewport.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    if (state.zoomLocked) return;     /* 锁定缩放：禁用滚轮 / 双指缩放 */
+    var r = viewport.getBoundingClientRect();
+    var factor = Math.exp(-e.deltaY * CFG.ZOOM.WHEEL);
+    zoomAt(e.clientX - r.left, e.clientY - r.top, factor);
+  }, { passive: false });
+
+  /* 指针：单指平移 / 双指捏合 */
+  var pointers = {}, panning = false, moved = 0, lastX = 0, lastY = 0, pinchBase = 0, pinchK = 1;
+
+  function pCount() { return Object.keys(pointers).length; }
+
+  viewport.addEventListener("pointerdown", function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pCount() === 1) {
+      panning = true; moved = 0;
+      lastX = e.clientX; lastY = e.clientY;
+      viewport.classList.add("grabbing");
+    } else if (pCount() === 2) {
+      var p = Object.values ? Object.values(pointers) : Object.keys(pointers).map(function (k) { return pointers[k]; });
+      pinchBase = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      pinchK = view.k;
+      panning = false;
+    }
+  });
+
+  window.addEventListener("pointermove", function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+
+    if (pCount() >= 2) {
+      var p = Object.values ? Object.values(pointers) : Object.keys(pointers).map(function (k) { return pointers[k]; });
+      var dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      var r = viewport.getBoundingClientRect();
+      var midX = (p[0].x + p[1].x) / 2 - r.left;
+      var midY = (p[0].y + p[1].y) / 2 - r.top;
+      var target = Math.min(CFG.ZOOM.MAX, Math.max(CFG.ZOOM.MIN, pinchK * (dist / pinchBase)));
+      zoomAt(midX, midY, target / view.k);
+      return;
+    }
+
+    if (!panning) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+    lastX = e.clientX; lastY = e.clientY;
+    view.x += dx; view.y += dy;
+    if (moved > 3) { userView = true; if (hintEl) hintEl.classList.add("fade"); }
+    applyView();
+  });
+
+  window.addEventListener("pointerup", function (e) {
+    delete pointers[e.pointerId];
+    if (pCount() === 0) {
+      panning = false;
+      viewport.classList.remove("grabbing");
+      if (userView) { state.view = { x: view.x, y: view.y, k: view.k }; saveState(); }
+    }
+  });
+  window.addEventListener("pointercancel", function (e) {
+    delete pointers[e.pointerId];
+    if (pCount() === 0) { panning = false; viewport.classList.remove("grabbing"); }
+  });
+
+  /* 缩放按钮 */
+  $("btnZoomIn").addEventListener("click", function () {
+    zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, CFG.ZOOM.STEP);
+  });
+  $("btnZoomOut").addEventListener("click", function () {
+    zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / CFG.ZOOM.STEP);
+  });
+
+  /* ============================================================
+     8. 分栏比例 / 折叠
+     ============================================================ */
+  function applySplit() {
+    state.split = Math.min(0.72, Math.max(0.30, state.split));
+    leftEl.style.width = (state.split * 100).toFixed(2) + "%";
+    if (!state.view && !userView) {
+      /* 仅在「从未手动平移/缩放」的自适应状态下重新贴合 */
+      setTimeout(fitView, 0);
+    }
+  }
+
+  var splitDrag = false;
+  splitter.addEventListener("pointerdown", function (e) {
+    splitDrag = true;
+    splitter.style.background = "transparent";
+    try { splitter.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!splitDrag) return;
+    var r = mainEl.getBoundingClientRect();
+    state.split = (e.clientX - r.left) / r.width;
+    applySplit();
+  });
+  window.addEventListener("pointerup", function () {
+    if (!splitDrag) return;
+    splitDrag = false;
+    saveState();
+  });
+
+  function applyCollapse() {
+    mainEl.classList.toggle("collapsed", state.collapsed);
+    $("btnToggle").textContent = state.collapsed ? "展开图谱" : "收起图谱";
+    if (!state.collapsed && !state.view && !userView) setTimeout(fitView, 0);
+  }
+  $("btnToggle").addEventListener("click", function () {
+    state.collapsed = !state.collapsed;
+    applyCollapse();
+    saveState();
+  });
+
+  $("btnReset").addEventListener("click", function () {
+    userView = false;
+    state.view = null;
+    saveState();
+    fitView();
+    toast("已重置为自适应视图");
+  });
+
+  /* 标题栏收起 / 展开（状态入 localStorage） */
+  function applyHdr() {
+    var hdr = document.querySelector(".hdr");
+    if (hdr) hdr.classList.toggle("is-hidden", !!state.hdrHidden);
+    var show = $("btnHdrShow");
+    if (show) show.classList.toggle("is-hidden", !state.hdrHidden);
+  }
+  $("btnHdrHide").addEventListener("click", function () {
+    state.hdrHidden = true;
+    applyHdr();
+    saveState();
+    if (!state.view && !userView) setTimeout(fitView, 0);
+    toast("已收起标题栏");
+  });
+  $("btnHdrShow").addEventListener("click", function () {
+    state.hdrHidden = false;
+    applyHdr();
+    saveState();
+    if (!state.view && !userView) setTimeout(fitView, 0);
+    toast("已展示标题栏");
+  });
+
+  /* 缩放锁定（默认开启：滚轮缩放禁用） */
+  function applyZoomLock() {
+    var b = $("btnZoomLock");
+    if (!b) return;
+    b.classList.toggle("on", !!state.zoomLocked);
+    b.setAttribute("aria-pressed", state.zoomLocked ? "true" : "false");
+    b.title = state.zoomLocked ? "锁定缩放（滚轮缩放已禁用，点击解锁）" : "解锁缩放（滚轮缩放已启用，点击锁定）";
+    if (hintEl) hintEl.textContent = state.zoomLocked ? "拖拽平移 · 滚轮缩放已锁定" : "拖拽平移 · 滚轮 / 双指缩放";
+  }
+  $("btnZoomLock").addEventListener("click", function () {
+    state.zoomLocked = !state.zoomLocked;
+    applyZoomLock();
+    saveState();
+    toast(state.zoomLocked ? "已锁定缩放（禁用滚轮缩放）" : "已解锁缩放（启用滚轮/双指缩放）");
+  });
+
+  /* ============================================================
+     9. 预览面板按钮：复制路径 / 新页签 / 刷新
+     ============================================================ */
+  function copyText(text) {
+    var done = function () { toast("路径已复制"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("复制失败，请手动选取路径"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function current() {
+    var n = state.sel ? NODE_MAP[state.sel] : null;
+    return n ? (matchOut(n) || n) : null;
+  }
+
+  $("btnCopy").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) copyText(urlOf(n));
+  });
+  $("btnOpen").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) window.open(urlOf(n), "_blank", "noopener");
+  });
+  $("btnReload").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) loadPreview(n);
+  });
+
+  $("btnErrCopy").addEventListener("click", function () { copyText(errPath.textContent); });
+  $("btnErrRetry").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) loadPreview(n);
+  });
+  $("btnErrShow").addEventListener("click", function () {
+    /* 误判兜底：直接显示 iframe，不再拦截 */
+    pvErr.style.display = "none";
+    pvEmpty.style.display = "none";
+    stage.style.display = "block";
+  });
+  $("btnErrOpen").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) window.open(urlOf(n), "_blank", "noopener");
+  });
+
+  var toastTimer = 0;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1600);
+  }
+
+  /* ============================================================
+     10. 初始化
+     ============================================================ */
+  function init() {
+    $("verTag").textContent = CFG.VERSION + " · " + CFG.BUILD;
+
+    loadState();
+    if (isMobile && typeof state.collapsed !== "boolean") state.collapsed = CFG.COLLAPSE_MOBILE;
+
+    buildEdges();
+    buildNodes();
+    applyCollapse();
+    applySplit();
+    applyHdr();
+    applyZoomLock();
+
+    if (state.view) {
+      view = state.view;
+      userView = true;
+      applyView();
+    } else {
+      fitView();
+    }
+
+    /* 恢复上次选中项：若是 html 节点则直接回填预览 */
+    if (state.sel && NODE_MAP[state.sel]) {
+      var n = NODE_MAP[state.sel];
+      select(state.sel, true);
+    } else {
+      showEmpty("从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML。");
+    }
+  }
+
+  var rsTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(rsTimer);
+    rsTimer = setTimeout(function () {
+      var m = window.matchMedia("(max-width: " + CFG.MOBILE_MAX + "px)").matches;
+      if (m !== isMobile) { isMobile = m; }
+      if (!userView) fitView();
+    }, 160);
+  });
+
+  init();
+
+  /* 操作提示：首次交互或 3.5s 后自动淡出，避免长期遮挡节点 */
+  setTimeout(function () { if (hintEl && !userView) hintEl.classList.add("fade"); }, 3500);
+})();
+</script>
+</body>
+</html>
