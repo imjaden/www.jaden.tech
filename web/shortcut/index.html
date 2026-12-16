@@ -394,18 +394,21 @@ var EDGES = [
   }
   .vp-hint.fade { opacity: 0; }
 
-  /* ===== 移动端：上拓扑 下预览 ===== */
+  /* ===== 移动端：上拓扑 下预览（两面板各撑满一屏，页面纵向滚动）===== */
+  #btnGoPreview, #btnGoTopo { display: none; }
   @media (max-width: 900px) {
+    body { overflow-y: auto; }
     .hdr { padding: 8px 10px; gap: 8px; }
     .hdr h1 { font-size: 13.5px; }
     .hdr .ver { display: none; }
-    main { flex-direction: column; gap: 8px; padding: 8px; }
-    .left { width: auto !important; flex: 0 0 auto; height: 42vh; min-height: 210px; }
-    .right { margin-left: 0; flex: 1 1 auto; min-height: 0; }
+    main { flex-direction: column; gap: 8px; padding: 8px; flex: 0 0 auto; height: auto; }
+    .left { width: auto !important; flex: 0 0 auto; height: calc(100vh - var(--hdr-h, 0px)); height: calc(100dvh - var(--hdr-h, 0px)); min-height: 210px; }
+    .right { margin-left: 0; flex: 0 0 auto; height: calc(100vh - var(--hdr-h, 0px)); height: calc(100dvh - var(--hdr-h, 0px)); min-height: 0; }
     .splitter { display: none; }
     .lbar { padding: 6px 8px; gap: 6px; }
     .zoombox { margin-left: auto; }
-    .pv-actions #btnOpen { display: none; }  /* 移动端隐藏「新页签」 */
+    .pv-actions #btnOpen { display: none; }  /* 移动端隐藏「预览页签」 */
+    #btnGoPreview, #btnGoTopo { display: inline-flex; align-items: center; }
   }
 </style>
 </head>
@@ -418,6 +421,7 @@ var EDGES = [
   <button class="btn" type="button" id="btnHdrHide">收起标题栏</button>
   <button class="btn" type="button" id="btnToggle">收起图谱</button>
   <button class="btn ghost" type="button" id="btnReset">重置视图</button>
+  <button class="btn is-hidden" type="button" id="btnToPortal" title="返回 Daily Tracker 首页">Shortcut</button>
 </div>
 
 <main id="main">
@@ -438,6 +442,7 @@ var EDGES = [
         <span class="zk" id="zkVal">100%</span>
         <button class="zb" type="button" id="btnZoomIn" aria-label="放大">+</button>
       </div>
+      <button class="btn" type="button" id="btnGoPreview" title="滚动到预览面板">看预览 ↓</button>
     </div>
     <div class="viewport" id="viewport">
       <div class="canvas" id="canvas">
@@ -460,9 +465,11 @@ var EDGES = [
       </div>
       <div class="pv-actions">
         <button class="btn is-hidden" type="button" id="btnHdrShow">展示标题栏</button>
+        <button class="btn is-hidden" type="button" id="btnTopTab">新页签</button>
         <button class="btn" type="button" id="btnCopy" disabled>复制路径</button>
-        <button class="btn" type="button" id="btnOpen" disabled>新页签</button>
+        <button class="btn" type="button" id="btnOpen" disabled>预览页签</button>
         <button class="btn" type="button" id="btnReload" disabled>刷新</button>
+        <button class="btn" type="button" id="btnGoTopo" title="滚动回拓扑面板">↑ 拓扑</button>
       </div>
     </div>
     <div class="pv-body">
@@ -977,12 +984,46 @@ var EDGES = [
     toast("已重置为自适应视图");
   });
 
+  /* 移动端两面板各撑满一屏：--hdr-h 由 .hdr 实测高度写回（标题栏收起 ⇒ 0） */
+  function syncHdrH() {
+    var hdr = document.querySelector(".hdr");
+    var hh = (hdr && !hdr.classList.contains("is-hidden")) ? hdr.offsetHeight : 0;
+    document.documentElement.style.setProperty("--hdr-h", hh + "px");
+  }
+
+  /* 锚点滚动（移动端翻面板；扣掉 sticky 标题栏高度） */
+  function scrollToPanel(el) {
+    if (!el) return;
+    var hdr = document.querySelector(".hdr");
+    var hh = (hdr && !hdr.classList.contains("is-hidden")) ? hdr.offsetHeight : 0;
+    var top = el.getBoundingClientRect().top + (window.pageYOffset || 0) - hh;
+    try { window.scrollTo({ top: top, behavior: "smooth" }); } catch (e) { window.scrollTo(0, top); }
+  }
+  $("btnGoPreview").addEventListener("click", function () { scrollToPanel(document.querySelector(".right")); });
+  $("btnGoTopo").addEventListener("click", function () { scrollToPanel(document.getElementById("leftPanel")); });
+
+  /* 入口按钮：iframe 内 →「新页签」开本页独立看；独立打开（非 file:）→「Shortcut」回 portal */
+  var inIframe = window.self !== window.top;
+  (function () {
+    var bt = $("btnTopTab"), bp = $("btnToPortal");
+    if (bt) bt.classList.toggle("is-hidden", !inIframe);
+    if (bp) bp.classList.toggle("is-hidden", inIframe || location.protocol === "file:");
+    if (bt) bt.addEventListener("click", function () {
+      window.open(location.href.split("#")[0].split("?")[0], "_blank", "noopener");
+    });
+    if (bp) bp.addEventListener("click", function () {
+      var host = location.hostname || "";
+      location.href = /(^|\.)jaden\.tech$/.test(host) ? "/bmi-tracker.html" : "/index.html";
+    });
+  })();
+
   /* 标题栏收起 / 展开（状态入 localStorage） */
   function applyHdr() {
     var hdr = document.querySelector(".hdr");
     if (hdr) hdr.classList.toggle("is-hidden", !!state.hdrHidden);
     var show = $("btnHdrShow");
     if (show) show.classList.toggle("is-hidden", !state.hdrHidden);
+    syncHdrH();
   }
   $("btnHdrHide").addEventListener("click", function () {
     state.hdrHidden = true;
@@ -1116,9 +1157,11 @@ var EDGES = [
     rsTimer = setTimeout(function () {
       var m = window.matchMedia("(max-width: " + CFG.MOBILE_MAX + "px)").matches;
       if (m !== isMobile) { isMobile = m; }
+      syncHdrH();
       if (!userView) fitView();
     }, 160);
   });
+  window.addEventListener("load", syncHdrH);
 
   init();
 
