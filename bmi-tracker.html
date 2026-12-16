@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-15T00:00:00+08:00 sha256=ae524778fc1e295e -->
+<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-16T00:00:00+08:00 sha256=48b3b819427d1b3c -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -176,35 +176,49 @@ h1{font-size:14px;font-weight:700;letter-spacing:.2px}
 summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px}
 /* ── end CL068 ── */
 /* ── ShortcutTab（portal 与站点 bmi-tracker.html 共享；站点仓 web/shortcut/ 由流水线 Step 6 同步）──
-   嵌 web/shortcut/index.html（ShortcutViewer 依赖拓扑导航，iframe 内自管拓扑+预览） */
+   嵌 web/shortcut/index.html（ShortcutViewer 依赖拓扑导航，iframe 内自管拓扑+预览）
+   --jt-subnav-h：portal 本地有 div.jt-subnav（44px）；站点面 tab 已并入 nav.jt-nav、无 subnav（nav 块 :root 置 0px） */
+:root{--jt-subnav-h:44px}
 #tab-shortcut{max-width:none;padding:0 16px 16px}
-#tab-shortcut .shortcut-frame{display:block;width:100%;height:calc(100vh - var(--jt-nav-h) - 44px - 26px);min-height:540px;border:1px solid var(--jt-line);border-radius:14px;background:#0b0e1a}
+#tab-shortcut .shortcut-frame{display:block;width:100%;height:calc(100vh - var(--jt-nav-h) - var(--jt-subnav-h) - 26px);min-height:540px;border:1px solid var(--jt-line);border-radius:14px;background:#0b0e1a}
 /* ── end ShortcutTab ── */
 </style>
 </head>
 <body>
 <!-- jt-nav:start -->
 <style>
-:root{--jt-nav-h:48px;--jt-panel:#15151f;--jt-ok:#3fb950;--jt-warn:#d29922;--jt-bad:#f85149}
+:root{--jt-nav-h:48px;--jt-subnav-h:0px;--jt-panel:#15151f;--jt-ok:#3fb950;--jt-warn:#d29922;--jt-bad:#f85149}
 .jt-nav{position:sticky;top:0;z-index:120;height:48px;display:flex;align-items:center;gap:12px;padding:0 96px 0 max(16px, calc((100% - var(--jt-maxw)) / 2 + 16px));background:var(--jt-panel);border-bottom:1px solid var(--jt-line);font-size:13px}
+.jt-brandwrap{display:flex;flex-direction:column;justify-content:center;gap:1px;flex:0 0 auto;line-height:1.15}
 .jt-brand{color:var(--jt-fg);font-weight:700;font-size:14px;text-decoration:none}
-.jt-tag{font-size:11px;color:#8b949e;border:1px solid var(--jt-line);border-radius:10px;padding:1px 8px}
-.jt-links{margin-left:auto;display:flex;gap:18px}
-.jt-links a{color:#8b949e;text-decoration:none}
-.jt-links a:hover{color:var(--jt-fg)}
-.jt-links a.is-active{color:var(--jt-accent);font-weight:600}
+.jt-tag{font-size:10px;line-height:1.5;color:#8b949e;border:1px solid var(--jt-line);border-radius:10px;padding:0 8px;width:max-content}
+.jt-nav-tabs{margin-left:auto;height:100%;display:flex;align-items:stretch;min-width:0}
+.jt-nav-tabs .tab-btn{height:100%}
 .jt-foot{max-width:var(--jt-maxw);margin:24px auto 40px;padding:0 16px;font-size:12px;color:#6b7280}
-@media(max-width:600px){.jt-nav{padding:0 56px 0 14px;gap:8px}.jt-links{gap:10px}.jt-brand{font-size:13px}.jt-tag{display:none}}
+@media(max-width:820px){.jt-nav{flex-wrap:wrap;height:auto;min-height:48px;padding:4px 56px 4px 14px;gap:0 8px}
+.jt-brand{font-size:13px}
+.jt-nav-tabs{margin-left:0;width:100%;height:auto;flex-wrap:wrap}
+.jt-nav-tabs .tab-btn{height:32px;padding:0 10px;font-size:12.5px}}
 </style>
 <nav class="jt-nav">
-  <a class="jt-brand" href="./">每日追踪</a><span class="jt-tag">上游产物</span>
-  <span class="jt-links">
-    <a href="./">首页</a>
-    <a href="./sync-status.html">状态</a>
-    <a href="./tokens-tracker/">看板</a>
-    <a class="is-active" href="./bmi-tracker.html">体重</a>
-  </span>
+  <div class="jt-brandwrap"><a class="jt-brand" href="./">减重追踪</a><span class="jt-tag">上游产物</span></div>
+  <div class="jt-nav-tabs" role="tablist">
+  <button class="tab-btn active" role="tab" onclick="switchTab('today')">📊 BMI/BWH</button>
+  <button class="tab-btn" role="tab" onclick="switchTab('omad')">🍽 OMAD</button>
+  <button class="tab-btn" role="tab" onclick="switchTab('faq')">❓ FAQ</button>
+  <button class="tab-btn" role="tab" onclick="switchTab('refs')">🔗 References</button>
+  <button class="tab-btn" role="tab" onclick="switchTab('shortcut')">🧭 Shortcut</button>
+  </div>
 </nav>
+<script>
+(function(){
+  /* B3：窄屏 nav 折行高度不定 ⇒ 实测量写回 --jt-nav-h（shortcut-frame 的 calc 与吸顶依赖它） */
+  function syncNavH(){ var e=document.querySelector('.jt-nav'); if(e) document.documentElement.style.setProperty('--jt-nav-h', e.offsetHeight+'px'); }
+  window.addEventListener('resize', function(){ setTimeout(syncNavH, 60); });
+  window.addEventListener('load', syncNavH);
+  if (document.readyState !== 'loading') syncNavH(); else document.addEventListener('DOMContentLoaded', syncNavH);
+})();
+</script>
 <!-- jt-nav:end -->
 <!-- jt-home:start -->
 <style>
@@ -217,8 +231,9 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
   transition:background .18s ease,border-color .18s ease,transform .18s ease}
 .jt-home:hover{background:rgba(12,18,30,.72);border-color:rgba(255,255,255,.45);transform:translateY(-50%) scale(1.05)}
 .jt-home:focus-visible{outline:2px solid #9ecbff;outline-offset:2px}
+/* B2（2026-12-16 转交件 bmi-nav-merge）：章体 currentColor 提亮 + 三角对比色（原 #0d1117 与 body 背景同色 ⇒ 角标隐身） */
 .jt-gh{position:fixed;top:0;right:0;z-index:999;width:64px;height:64px}
-.jt-gh svg{position:absolute;top:0;right:0;border:0;fill:#e6edf3;color:#0d1117}
+.jt-gh svg{position:absolute;top:0;right:0;border:0;fill:#e6edf3;color:#e6edf3}
 .jt-gh:hover svg{filter:drop-shadow(0 0 8px rgba(96,165,250,.55))}
 .jt-gh .octo-arm{transform-origin:130px 106px}
 .jt-gh:hover .octo-arm{animation:jt-octo 560ms ease-in-out}
@@ -234,27 +249,92 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
   </svg>
 </a>
 <a href="https://github.com/imjaden" class="jt-gh" target="_blank" rel="noopener" aria-label="在 GitHub 查看源码 ｜ View source on GitHub" title="在 GitHub 查看源码 ｜ View source on GitHub">
-<svg width="64" height="64" viewBox="0 0 250 250" aria-hidden="true" focusable="false"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z" fill="rgba(0,0,0,0.35)"/><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" class="octo-arm"/><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"/></svg>
+<svg width="64" height="64" viewBox="0 0 250 250" aria-hidden="true" focusable="false"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z" fill="rgba(255,255,255,.14)"/><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" class="octo-arm"/><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"/></svg>
 </a>
 <!-- jt-home:end -->
+<!-- DT:siteGate:start -->
+<style id="lockScreenShim">
+/* LockScreen 插件 DOM 依赖少量 Tailwind 工具类；站点面不引 Tailwind，此处只在 #lock-screen-container 作用域补齐 */
+#lock-screen-container{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;overflow:auto}
+#lock-screen-container .flex{display:flex}
+#lock-screen-container .grid{display:grid}
+#lock-screen-container .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lock-screen-container .items-center{align-items:center}
+#lock-screen-container .justify-center{justify-content:center}
+#lock-screen-container .gap-3{gap:.75rem}
+#lock-screen-container .gap-4{gap:1rem}
+#lock-screen-container .text-center{text-align:center}
+#lock-screen-container .text-2xl{font-size:1.5rem;line-height:2rem}
+#lock-screen-container .text-4xl{font-size:2.25rem;line-height:2.5rem}
+#lock-screen-container .text-xl{font-size:1.25rem;line-height:1.75rem}
+#lock-screen-container .text-sm{font-size:.875rem;line-height:1.25rem}
+#lock-screen-container .font-bold{font-weight:700}
+#lock-screen-container .mb-10{margin-bottom:2.5rem}
+#lock-screen-container .mb-4{margin-bottom:1rem}
+#lock-screen-container .mt-2{margin-top:.5rem}
+#lock-screen-container .mt-8{margin-top:2rem}
+#lock-screen-container .opacity-0{opacity:0}
+#lock-screen-container .fa{font-style:normal;display:inline-block}
+#lock-screen-container .fa-lock::before{content:"\1F512"}
+#lock-screen-container .fa-backspace::before{content:"\232B"}
+</style>
+<script>
+(function(){
+  var PLUGIN_SRC = 'web/lockscreen/lock-screen-plugin@1.4.js';
+  var loading = false, unlocked = false;
 
-<div class="jt-subnav" role="tablist">
-  <button class="tab-btn active" role="tab" onclick="switchTab('today')">📊 BMI/BWH</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('omad')">🍽 OMAD</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('faq')">❓ FAQ</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('refs')">🔗 References</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('shortcut')">🧭 Shortcut</button>
-</div>
+  function armInstance(){
+    /* 注意：`class LockScreen` 在经典脚本顶层是全局词法绑定，不是 window 属性 ⇒ 必须裸标识符 typeof（portal 同款） */
+    if (window.lockScreenInstance || typeof LockScreen !== 'function') return;
+    window.lockScreenInstance = new LockScreen({
+      lockDuration: 30 * 60 * 1000,
+      pinLength: 6,
+      title: '请输入密码解锁',
+      defaultTheme: 'midnight-blue',
+      themeSwitcher: { enabled: true },
+      onUnlock: function(){
+        unlocked = true;
+        /* 站点只过闸：解屏后清掉整页锁定定时器，避免 30min 后在其他 tab 上弹遮罩 */
+        setTimeout(function(){
+          try { if (window.lockScreenInstance && window.lockScreenInstance.clearLockTimer) window.lockScreenInstance.clearLockTimer(); } catch (e) {}
+        }, 0);
+        try { window.switchTab('shortcut'); } catch (e) {}
+      }
+    });
+  }
+
+  function loadPlugin(){
+    if (typeof LockScreen === 'function') { armInstance(); return; }
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = PLUGIN_SRC;
+    s.onload = function(){ loading = false; armInstance(); };
+    s.onerror = function(){ loading = false; };
+    (document.head || document.body).appendChild(s);
+  }
+
+  window.__dtShortcutGate = {
+    openNow: function(){ return unlocked; },
+    request: function(){
+      if (unlocked) { try { window.switchTab('shortcut'); } catch (e) {} return; }
+      loadPlugin();
+    }
+  };
+})();
+</script>
+<!-- DT:siteGate:end -->
+
 
 <!-- ═══════ TODAY TAB ═══════ -->
 
 <div id="tab-today" class="page active">
-<!-- DT:todaySub:start --><p class="sub" id="todaySub">🎯 阶段二 减脂期 65→60 kg · 当前 60.6 kg（7 日均值 61.37 kg） · 已达成 73% · 还差 1.37 kg（7 日均） · <strike>阶段一 减重期 71.8→65 kg 已完成（2026-10-10 归档） · 计时 D+66/365 天</strike></p><!-- DT:todaySub:end -->
+<!-- DT:todaySub:start --><p class="sub" id="todaySub">🎯 阶段二 减脂期 65→60 kg · 当前 60.5 kg（7 日均值 61.2 kg） · 已达成 76% · 还差 1.2 kg（7 日均） · <strike>阶段一 减重期 71.8→65 kg 已完成（2026-10-10 归档） · 计时 D+67/365 天</strike></p><!-- DT:todaySub:end -->
 
 <div class="goal-grid">
-  <!-- DT:wtCard:start --><div class="card" id="wtCard"><h3>⚖️ Weight</h3><div class="value green">60.6 <span class="unit">kg</span></div><div class="sub">Target: 60 · Lost: 11.2 kg (95%)</div><div class="bar-wrap"><div class="bar-fill" style="width:95%"></div></div><div class="sub">↓ Need 0.6 kg</div></div><!-- DT:wtCard:end -->
+  <!-- DT:wtCard:start --><div class="card" id="wtCard"><h3>⚖️ Weight</h3><div class="value green">60.5 <span class="unit">kg</span></div><div class="sub">Target: 60 · Lost: 11.3 kg (96%)</div><div class="bar-wrap"><div class="bar-fill" style="width:96%"></div></div><div class="sub">↓ Need 0.5 kg</div></div><!-- DT:wtCard:end -->
   <!-- DT:exCard:start --><div class="card" id="exCard"><h3>🏃 Exercise</h3><div class="value blue">indoor sports</div><div class="sub">跑1休1</div></div><!-- DT:exCard:end -->
-  <!-- DT:habitsCard:start --><div class="card" id="habitsCard"><h3>🔥 Habits</h3><div class="value green">28/30 <span class="unit">days</span></div><div class="sub">🌳✓ 📖✓ 🎓✓ (to 12-15)</div></div><!-- DT:habitsCard:end -->
+  <!-- DT:habitsCard:start --><div class="card" id="habitsCard"><h3>🔥 Habits</h3><div class="value green">28/30 <span class="unit">days</span></div><div class="sub">🌳✓ 📖✓ 🎓✓ (to 12-16)</div></div><!-- DT:habitsCard:end -->
   
 </div>
 
@@ -266,16 +346,16 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
     <span class="pp-range">2026-10-10 → 目标 60.0 kg</span>
   </summary>
   <div class="pp-body">
-    <!-- DT:phase2Goals:start --><div class="goal-bar"><div class="goal-chip"><span class="gk">体重 ≤60.5</span><span class="gv">60.6 kg</span><span class="gn">差 0.1 kg</span></div><div class="goal-chip"><span class="gk">腰围 ≤78</span><span class="gv">80.5 cm</span><span class="gn">差 2.5 cm</span></div><div class="goal-chip"><span class="gk">臂/腿不降</span><span class="gv">臂 26.5 / 腿 51.5</span><span class="gn">28.0 / 50.0 为基准</span></div></div><!-- DT:phase2Goals:end -->
-    <!-- DT:phase2Bwh:start --><div class="bwh-bar"><span class="bwh-k">BWH</span><span class="bwh-v">2026-12-15　腰 80.5 · 臀 84.0 · 胸 90.0 · 臂松 26.5 · 臂紧 29.5 · 腿 51.5 · 小腿 34.0</span><span class="bwh-t">下个节点 2027-01-05（还 21 天）</span></div><!-- DT:phase2Bwh:end -->
+    <!-- DT:phase2Goals:start --><div class="goal-bar"><div class="goal-chip"><span class="gk">体重 ≤60.5</span><span class="gv">60.5 kg</span><span class="gn">已达标</span></div><div class="goal-chip"><span class="gk">腰围 ≤78</span><span class="gv">80.5 cm</span><span class="gn">差 2.5 cm</span></div><div class="goal-chip"><span class="gk">臂/腿不降</span><span class="gv">臂 26.5 / 腿 51.5</span><span class="gn">28.0 / 50.0 为基准</span></div></div><!-- DT:phase2Goals:end -->
+    <!-- DT:phase2Bwh:start --><div class="bwh-bar"><span class="bwh-k">BWH</span><span class="bwh-v">2026-12-16　腰 80.5 · 臀 84.0 · 胸 90.0 · 臂松 26.5 · 臂紧 29.5 · 腿 51.5 · 小腿 34.0</span><span class="bwh-t">下个节点 2027-01-05（还 20 天）</span></div><!-- DT:phase2Bwh:end -->
 
 <h2>📉 Weight Chart <!-- DT:wtBadge:start --><span class="badge badge-green" id="wtBadge">📈 Trend: -0.04 kg/day</span><!-- DT:wtBadge:end --></h2>
 <div class="chart-wrap"><canvas id="wtChart"></canvas></div>
 
 <h2>🎯 Progress</h2>
-<!-- DT:progressMeta:start --><div class="meta-grid" id="progressMeta"><div class="meta-item"><strong>Start</strong>71.8 kg</div><div class="meta-item"><strong>Current</strong><strong>60.6</strong> kg</div><div class="meta-item"><strong>Lost</strong>11.2 kg (95%)</div><div class="meta-item"><strong>Left</strong>0.6 kg</div><div class="meta-item"><strong>Duration</strong>67 days</div></div><!-- DT:progressMeta:end -->
-<!-- DT:progressFill:start --><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:95%"></div></div><!-- DT:progressFill:end -->
-<!-- DT:adaptCard:start --><div class="card" id="adaptCard"><h3>🧠 Weight Adaptation <span class="badge badge-green">✅ 健康带内</span></h3><div class="value">D+66 <span class="unit">/ 365 天</span></div><div class="sub">适应期 1/2 · 约 6 个月（180 天）· 还需 299 天 · 适应期 1 完成 2027-04-08</div><div class="bar-wrap"><div class="bar-fill" style="width:18.1%"></div></div><div class="sub">达标后均值 62.9 kg · 波动 ±1.0 · 目标区间 60–66 内 67/67 天 (100%)</div><div class="sub">✅ 60.6 kg · 连续 1 次称重在健康带（58–61）· 距下限 58 还有 2.1 kg</div></div><!-- DT:adaptCard:end -->
+<!-- DT:progressMeta:start --><div class="meta-grid" id="progressMeta"><div class="meta-item"><strong>Start</strong>71.8 kg</div><div class="meta-item"><strong>Current</strong><strong>60.5</strong> kg</div><div class="meta-item"><strong>Lost</strong>11.3 kg (96%)</div><div class="meta-item"><strong>Left</strong>0.5 kg</div><div class="meta-item"><strong>Duration</strong>68 days</div></div><!-- DT:progressMeta:end -->
+<!-- DT:progressFill:start --><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:96%"></div></div><!-- DT:progressFill:end -->
+<!-- DT:adaptCard:start --><div class="card" id="adaptCard"><h3>🧠 Weight Adaptation <span class="badge badge-green">✅ 健康带内</span></h3><div class="value">D+67 <span class="unit">/ 365 天</span></div><div class="sub">适应期 1/2 · 约 6 个月（180 天）· 还需 298 天 · 适应期 1 完成 2027-04-08</div><div class="bar-wrap"><div class="bar-fill" style="width:18.4%"></div></div><div class="sub">达标后均值 62.8 kg · 波动 ±1.0 · 目标区间 60–66 内 68/68 天 (100%)</div><div class="sub">✅ 60.5 kg · 连续 2 次称重在健康带（58–61）· 距下限 58 还有 2.0 kg</div></div><!-- DT:adaptCard:end -->
 
   </div>
 </details>
@@ -296,7 +376,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 
 
 
-<!-- DT:dtFooter:start --><div class="footer" id="dtFooter">DailyTracker · 2026-12-15 · <a href="javascript:switchTab('omad')">🍽 OMAD 计划</a> · <a href="javascript:switchTab('faq')">❓ FAQ</a> · 逐日明细见站点 BWH/BMI 页</div><!-- DT:dtFooter:end -->
+<!-- DT:dtFooter:start --><div class="footer" id="dtFooter">DailyTracker · 2026-12-16 · <a href="javascript:switchTab('omad')">🍽 OMAD 计划</a> · <a href="javascript:switchTab('faq')">❓ FAQ</a> · 逐日明细见站点 BWH/BMI 页</div><!-- DT:dtFooter:end -->
 </div>
 
 <!-- ═══════ OMAD TAB ═══════ -->
@@ -577,6 +657,9 @@ function toggleFaq(qEl){
 
 // Tab switching — saves preference to localStorage
 function switchTab(name) {
+  /* 站点面 Shortcut 闸门（LockScreen）：由镜像注入的 __dtShortcutGate 提供；portal 面 undefined ⇒ 无感 */
+  var _g = window.__dtShortcutGate;
+  if (name === 'shortcut' && _g && !_g.openNow()) { _g.request(); return; }
   document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
   document.querySelector('.tab-btn[onclick*="'+name+'"]').classList.add('active');
@@ -635,19 +718,19 @@ function renderChart(){
   var c=document.getElementById('wtChart');
   if(!c) return;
   if(window._wtChart){window._wtChart.destroy()}
-  var lbs=/* DT:lbs:start */["10-10", "10-11", "10-12", "10-13", "10-14", "10-15", "10-16", "10-17", "10-18", "10-19", "10-20", "10-21", "10-22", "10-23", "10-24", "10-25", "10-26", "10-27", "10-28", "10-29", "10-30", "10-31", "11-01", "11-02", "11-03", "11-04", "11-05", "11-06", "11-07", "11-08", "11-09", "11-10", "11-11", "11-12", "11-13", "11-14", "11-15", "11-16", "11-17", "11-18", "11-19", "11-20", "11-21", "11-22", "11-23", "11-24", "11-25", "11-26", "11-27", "11-28", "11-29", "11-30", "12-01", "12-02", "12-03", "12-04", "12-05", "12-06", "12-07", "12-08", "12-09", "12-10", "12-11", "12-12", "12-13", "12-14", "12-15"]/* DT:lbs:end */;
-  var wd=/* DT:wd:start */[64.89, 65.21, 65.02, 65.2, 64.3, 63.8, 63.8, 64.0, 63.8, 63.6, 63.9, 63.4, 63.2, 63.8, 63.3, 63.0, 63.4, 63.0, 62.9, 63.3, 63.1, 63.0, 63.4, 63.9, 62.7, 62.9, 62.7, 62.4, 62.5, 62.3, 62.5, 62.5, 62.3, 62.5, 62.6, 61.76, 62.35, 62.5, 62.78, 63.16, 64.26, 63.02, 63.68, 62.25, 62.85, 61.75, 63.1, 63.2, 63.3, 62.92, 62.42, 62.02, 62.67, 62.65, 62.2, 62.41, 62.3, 61.9, 61.7, 61.4, 61.7, 61.6, 61.8, 61.0, 61.0, 61.9, 60.6]/* DT:wd:end */;
+  var lbs=/* DT:lbs:start */["10-10", "10-11", "10-12", "10-13", "10-14", "10-15", "10-16", "10-17", "10-18", "10-19", "10-20", "10-21", "10-22", "10-23", "10-24", "10-25", "10-26", "10-27", "10-28", "10-29", "10-30", "10-31", "11-01", "11-02", "11-03", "11-04", "11-05", "11-06", "11-07", "11-08", "11-09", "11-10", "11-11", "11-12", "11-13", "11-14", "11-15", "11-16", "11-17", "11-18", "11-19", "11-20", "11-21", "11-22", "11-23", "11-24", "11-25", "11-26", "11-27", "11-28", "11-29", "11-30", "12-01", "12-02", "12-03", "12-04", "12-05", "12-06", "12-07", "12-08", "12-09", "12-10", "12-11", "12-12", "12-13", "12-14", "12-15", "12-16"]/* DT:lbs:end */;
+  var wd=/* DT:wd:start */[64.89, 65.21, 65.02, 65.2, 64.3, 63.8, 63.8, 64.0, 63.8, 63.6, 63.9, 63.4, 63.2, 63.8, 63.3, 63.0, 63.4, 63.0, 62.9, 63.3, 63.1, 63.0, 63.4, 63.9, 62.7, 62.9, 62.7, 62.4, 62.5, 62.3, 62.5, 62.5, 62.3, 62.5, 62.6, 61.76, 62.35, 62.5, 62.78, 63.16, 64.26, 63.02, 63.68, 62.25, 62.85, 61.75, 63.1, 63.2, 63.3, 62.92, 62.42, 62.02, 62.67, 62.65, 62.2, 62.41, 62.3, 61.9, 61.7, 61.4, 61.7, 61.6, 61.8, 61.0, 61.0, 61.9, 60.6, 60.5]/* DT:wd:end */;
   var ac=wd;
-  var run=/* DT:run:start */[5.6, 6.9, 0.0, 5.55, 6.09, 6.192, 10.02, 6.09, 12.22, 6.1, 6.09, 6.1, 6.09, 0.0, 6.1, 11.22, 5.37, 10.71, 5.15, 5.6, 6.1, 6.1, 0.0, 6.1, 5.0, 6.09, 6.2, 5.0, 6.1, 5.0, 5.0, 5.0, 5.0, 0.0, 0.0, 5.0, 5.0, 5.0, 5.0, 5.0, 0.0, 5.0, 5.0, 5.0, 5.0, 5.0, 0.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0]/* DT:run:end */;
-  var pr=/* DT:pr:start */[64.2, 64.16, 64.12, 64.08, 64.04, 63.99, 63.95, 63.91, 63.87, 63.83, 63.79, 63.75, 63.71, 63.67, 63.63, 63.59, 63.55, 63.51, 63.47, 63.43, 63.39, 63.35, 63.31, 63.27, 63.23, 63.19, 63.15, 63.11, 63.07, 63.03, 62.99, 62.95, 62.91, 62.87, 62.83, 62.79, 62.75, 62.71, 62.67, 62.63, 62.59, 62.55, 62.51, 62.47, 62.43, 62.39, 62.35, 62.31, 62.27, 62.23, 62.19, 62.15, 62.11, 62.07, 62.03, 61.99, 61.95, 61.91, 61.86, 61.82, 61.78, 61.74, 61.7, 61.66, 61.62, 61.58, 61.54]/* DT:pr:end */;
+  var run=/* DT:run:start */[5.6, 6.9, 0.0, 5.55, 6.09, 6.192, 10.02, 6.09, 12.22, 6.1, 6.09, 6.1, 6.09, 0.0, 6.1, 11.22, 5.37, 10.71, 5.15, 5.6, 6.1, 6.1, 0.0, 6.1, 5.0, 6.09, 6.2, 5.0, 6.1, 5.0, 5.0, 5.0, 5.0, 0.0, 0.0, 5.0, 5.0, 5.0, 5.0, 5.0, 0.0, 5.0, 5.0, 5.0, 5.0, 5.0, 0.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0]/* DT:run:end */;
+  var pr=/* DT:pr:start */[64.22, 64.18, 64.14, 64.1, 64.06, 64.02, 63.98, 63.93, 63.89, 63.85, 63.81, 63.77, 63.73, 63.69, 63.64, 63.6, 63.56, 63.52, 63.48, 63.44, 63.39, 63.35, 63.31, 63.27, 63.23, 63.19, 63.15, 63.1, 63.06, 63.02, 62.98, 62.94, 62.9, 62.86, 62.81, 62.77, 62.73, 62.69, 62.65, 62.61, 62.57, 62.52, 62.48, 62.44, 62.4, 62.36, 62.32, 62.27, 62.23, 62.19, 62.15, 62.11, 62.07, 62.03, 61.98, 61.94, 61.9, 61.86, 61.82, 61.78, 61.74, 61.69, 61.65, 61.61, 61.57, 61.53, 61.49, 61.45]/* DT:pr:end */;
   window._wtChart=new Chart(c,{
     type:'line',
     data:{labels:lbs,datasets:[
       {label:'🏃Running (km)',data:run,yAxisID:'y1',type:'bar',backgroundColor:'rgba(88,166,255,.35)',borderColor:'#58a6ff',borderWidth:1,borderRadius:2,barPercentage:0.7,categoryPercentage:0.9},
       {label:'Actual',data:ac,borderColor:'#7ee787',backgroundColor:'rgba(126,231,135,0.1)',pointBackgroundColor:'#7ee787',pointBorderColor:'#0d1117',pointBorderWidth:2,pointRadius:ac.map(function(v){return v?4:0}),spanGaps:false,tension:.3,fill:true},
       {label:'Trend',data:pr,borderColor:'#8b949e',borderDash:[6,3],pointRadius:0,borderWidth:2,tension:0},
-      {label:'Target 60kg',data:/* DT:chartTarget:start */Array(67).fill(60.0)/* DT:chartTarget:end */,borderColor:'#f85149',borderDash:[4,4],pointRadius:0,borderWidth:1.5},
-      {label:'Phase1 end 65kg',data:/* DT:chartTarget65:start */Array(67).fill(65.0)/* DT:chartTarget65:end */,borderColor:'#f85149',borderDash:[2,3],pointRadius:0,borderWidth:1}
+      {label:'Target 60kg',data:/* DT:chartTarget:start */Array(68).fill(60.0)/* DT:chartTarget:end */,borderColor:'#f85149',borderDash:[4,4],pointRadius:0,borderWidth:1.5},
+      {label:'Phase1 end 65kg',data:/* DT:chartTarget65:start */Array(68).fill(65.0)/* DT:chartTarget65:end */,borderColor:'#f85149',borderDash:[2,3],pointRadius:0,borderWidth:1}
     ]},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{labels:{color:'#8b949e',font:{size:11},boxWidth:12,padding:8},position:'bottom'},
@@ -687,7 +770,7 @@ function renderChart(){
 document.addEventListener('DOMContentLoaded', renderChart);
 </script>
 <!-- jt-foot:start -->
-<div class="jt-foot">生成于 2026-12-15 00:00:00 · 来源 daily-tracker · 上游产物，站点侧覆写会在次日 21:05 丢失</div>
+<div class="jt-foot">生成于 2026-12-16 00:00:00 · 来源 daily-tracker · 上游产物，站点侧覆写会在次日 21:05 丢失</div>
 <!-- jt-foot:end -->
 </body>
 </html>
