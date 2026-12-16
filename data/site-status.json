@@ -2,13 +2,13 @@
   "schema_version": "1.3",
   "service": "jaden-sites",
   "sample_health": {
-    "day": "2026-12-15",
-    "total": 2,
-    "valid": 1,
+    "day": "2026-12-16",
+    "total": 1,
+    "valid": 0,
     "excluded": 1
   },
   "status": "degraded",
-  "updated_at": "2026-12-15T09:20:41+08:00",
+  "updated_at": "2026-12-16T09:33:55+08:00",
   "components": [
     {
       "id": "gh-pages",
@@ -36,7 +36,7 @@
       "id": "www",
       "name": "个人主页",
       "group": "个人站点",
-      "status": "degraded",
+      "status": "operational",
       "desc": "主页 / 微信封面 / BMI 归档 / Tokens 看板 / 今日诗词",
       "url": "https://www.jaden.tech",
       "uptime_30d": 0.963,
@@ -45,22 +45,21 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 7826,
+          "ttfb_ms": 1490,
           "bytes": 10881,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "4bf764aec18d7c07",
-          "tls_days": 53,
+          "tls_days": 52,
           "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 7826ms"
+          "state": "operational"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "aca5817",
-          "at": "2026-12-14T21:54:19+08:00",
-          "age_h": 11.2,
+          "sha": "f763ab0",
+          "at": "2026-12-15T20:36:04+08:00",
+          "age_h": 1.2,
           "budget_d": 30,
           "state": "operational"
         }
@@ -78,23 +77,23 @@
       "samples": 81,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 6185,
-          "bytes": 28393,
+          "http": 0,
+          "ttfb_ms": 10277,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "c1ef48c4e7dc959f",
-          "tls_days": 34,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 6185ms"
+          "server": "",
+          "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sha256_16": "",
+          "tls_days": null,
+          "attempt": 2,
+          "state": "outage",
+          "note": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "anchor": "git",
           "sha": "bb9cb91",
           "at": "2026-12-14T17:00:48+08:00",
-          "age_h": 16.1,
+          "age_h": 28.9,
           "budget_d": 30,
           "state": "operational"
         }
@@ -112,23 +111,23 @@
       "samples": 81,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 10519,
-          "bytes": 72542,
+          "http": 0,
+          "ttfb_ms": 30006,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "000f235a9c842633",
-          "tls_days": 40,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 10519ms"
+          "server": "",
+          "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sha256_16": "",
+          "tls_days": null,
+          "attempt": 2,
+          "state": "outage",
+          "note": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "e903603",
-          "at": "2026-12-14T20:42:56+08:00",
-          "age_h": 12.4,
+          "sha": "c5fc7ed",
+          "at": "2026-12-15T15:42:19+08:00",
+          "age_h": 6.9,
           "budget_d": 2,
           "state": "operational"
         }
@@ -146,23 +145,23 @@
       "samples": 81,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 32037,
-          "bytes": 29387,
+          "http": 0,
+          "ttfb_ms": 10309,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "eb32d77e3f4c06d6",
-          "tls_days": 38,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 32037ms"
+          "server": "",
+          "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sha256_16": "",
+          "tls_days": null,
+          "attempt": 2,
+          "state": "outage",
+          "note": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "anchor": "git",
           "sha": "24a0607",
           "at": "2026-12-14T16:58:54+08:00",
-          "age_h": 16.1,
+          "age_h": 29.9,
           "budget_d": 30,
           "state": "operational"
         }
@@ -180,23 +179,23 @@
       "samples": 81,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 9035,
-          "bytes": 31601,
+          "http": 0,
+          "ttfb_ms": 9119,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "5211dc83f104182f",
-          "tls_days": 39,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 9035ms"
+          "server": "",
+          "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sha256_16": "",
+          "tls_days": null,
+          "attempt": 2,
+          "state": "outage",
+          "note": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "anchor": "git",
           "sha": "d041b05",
           "at": "2026-12-14T15:46:05+08:00",
-          "age_h": 17.4,
+          "age_h": 31.5,
           "budget_d": 30,
           "state": "operational"
         }
@@ -206,7 +205,7 @@
       "id": "tools",
       "name": "tools.cli 工具集",
       "group": "工具站",
-      "status": "degraded",
+      "status": "unknown",
       "desc": "9 个工具页的公开门户（构建水印即更新锚）",
       "url": "https://tools.cli.jaden.tech",
       "uptime_30d": 0.8889,
@@ -214,25 +213,22 @@
       "samples": 81,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 42006,
-          "bytes": 58944,
+          "http": 0,
+          "ttfb_ms": 10720,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "3dd9899f9617abcc",
-          "tls_days": 60,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 42006ms"
+          "server": "",
+          "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sha256_16": "",
+          "tls_days": 59,
+          "attempt": 2,
+          "state": "outage"
         },
         "freshness": {
           "anchor": "stamp",
-          "sha": "aae4e02e",
-          "at": "2026-12-14T09:20:00+08:00",
-          "age_h": 23.8,
-          "budget_d": 30,
-          "state": "operational"
+          "state": "unknown",
+          "note": "取水印失败：URLError",
+          "budget_d": 30
         }
       }
     },
@@ -248,17 +244,17 @@
       "samples": 81,
       "extensions": {
         "reach": {
-          "http": 200,
-          "ttfb_ms": 12595,
-          "bytes": 47059,
+          "http": 0,
+          "ttfb_ms": 2067,
+          "bytes": 0,
           "location": "",
-          "server": "GitHub.com",
-          "error": null,
-          "sha256_16": "396abde47c100ebf",
-          "tls_days": 80,
-          "attempt": 1,
-          "state": "degraded",
-          "note": "响应偏慢 12595ms"
+          "server": "",
+          "error": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sha256_16": "",
+          "tls_days": null,
+          "attempt": 2,
+          "state": "outage",
+          "note": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>｜连续失败 1/2 次（未达阈值，暂记降级）"
         },
         "freshness": {
           "state": "exempt",
@@ -279,7 +275,7 @@
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 13022,
+          "ttfb_ms": 15834,
           "bytes": 28718,
           "location": "",
           "server": "GitHub.com",
@@ -288,7 +284,7 @@
           "tls_days": 30,
           "attempt": 1,
           "state": "degraded",
-          "note": "响应偏慢 13022ms"
+          "note": "响应偏慢 15834ms"
         },
         "freshness": {
           "state": "exempt",
@@ -316,8 +312,8 @@
       "id": "tools-alias",
       "name": "tools.cli 默认域",
       "url": "https://imjaden.github.io/tools.cli/",
-      "http": 301,
-      "target_ok": true
+      "http": 0,
+      "target_ok": false
     }
   ],
   "incidents": [
@@ -520,6 +516,14 @@
       "state_label": "降级",
       "summary": "探测异常：个人主页、Agent Loop 实验室、LLM Radar、http-server CLI…",
       "source": "auto"
+    },
+    {
+      "id": "auto-2026-12-16",
+      "started_at": "2026-12-16",
+      "severity": "warn",
+      "state_label": "降级",
+      "summary": "探测异常：Agent Loop 实验室、LLM Radar、http-server CLI、html-gen CLI…",
+      "source": "auto"
     }
   ],
   "maintenance": [],
@@ -533,7 +537,7 @@
       "09:05",
       "21:45"
     ],
-    "next_run": "2026-12-15T21:45:00+08:00",
+    "next_run": "2026-12-16T21:45:00+08:00",
     "timezone": "CST",
     "degrade_after": 2,
     "scope": "个人站点 8 个 + 宿主层",
