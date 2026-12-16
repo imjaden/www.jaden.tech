@@ -1026,9 +1026,9 @@ def status_selftest():
         ("S28 顶栏高度回退 43", lambda d: _mutate(d, "tokens-tracker/index.html",
                                      lambda t: t.replace("body .wc-nav { min-height: 48px;", "body .wc-nav { min-height: 43px;"))),
         ("S28 导航少一条链接", lambda d: _mutate(d, "bmi-tracker.html",
-                                     lambda t: t.replace('href="./tokens-tracker/"', 'href="./nope/"'))),
+                                     lambda t: _to_old_nav(t).replace('href="./tokens-tracker/"', 'href="./nope/"'))),
         ("S28 tab 未降级为 subnav", lambda d: _mutate(d, "bmi-tracker.html",
-                                     lambda t: t.replace('class="jt-subnav"', 'class="tab-bar"'))),
+                                     lambda t: _to_old_nav(t).replace('class="jt-subnav"', 'class="tab-bar"'))),
         ("S28 h2 回落 14px", lambda d: _mutate(d, "bmi-tracker.html",
                                      lambda t: t.replace("h2{font-size:16px;font-weight:700", "h2{font-size:14px;font-weight:700"))),
         ("S28 字体回落 Arial", lambda d: _mutate(d, "bmi-tracker.html",
@@ -1091,6 +1091,16 @@ def status_selftest():
                         + ("" if okn else f": {dnl[:60]}"), okn))
     finally:
         shutil.rmtree(_tmp_new, ignore_errors=True)
+    # S28 旧形态正控（2026-12-16）：新产物上转回旧形态的夹具本身必须绿，否则两条旧形态负控会假通过
+    _tmp_old = Path(tempfile.mkdtemp(prefix="s28old-"))
+    try:
+        _seed_s28(_tmp_old)
+        _mutate(_tmp_old, "bmi-tracker.html", _to_old_nav)
+        oko, dol = shell_guard(_tmp_old)
+        results.append((f"S28 旧形态正控（4 条站内链接 + jt-subnav）通过"
+                        + ("" if oko else f": {dol[:60]}"), oko))
+    finally:
+        shutil.rmtree(_tmp_old, ignore_errors=True)
     ok, detail = status_page_guard()
     results.append(("未破坏时通过", ok))
     for name, cond in results:
@@ -1135,6 +1145,27 @@ def _seed_s28(root):
         shutil.copy2(ROOT / rel, dest)
         if rel.endswith(".py"):      # 判据是「源码里不许出现布局注入痕迹」，副本要可读
             dest.chmod(0o644)
+
+
+def _to_old_nav(text: str) -> str:
+    """S28 旧形态夹具（2026-12-16 起产物已切新形态）：把新形态转回「4 条站内链接 + div.jt-subnav」。
+
+    旧形态负控（导航缺链接 / subnav 退化）依赖它；只改夹具副本，不动真文件。
+    """
+    m = re.search(r'<nav class="jt-nav">.*?</nav>', text, re.S)
+    if not m:
+        return text
+    nav = m.group(0)
+    tabs_m = re.search(r'<div class="jt-nav-tabs"[^>]*>.*?</div>', nav, re.S)
+    subnav = (tabs_m.group(0).replace("jt-nav-tabs", "jt-subnav")
+              if tabs_m else '<div class="jt-subnav"></div>')
+    old_nav = ('<nav class="jt-nav">\n'
+               '  <div class="jt-brandwrap"><a class="jt-brand" href="./">每日追踪</a>'
+               '<span class="jt-tag">上游产物</span></div>\n'
+               '  <a href="./">首页</a><a href="./sync-status.html">状态</a>'
+               '<a href="./tokens-tracker/">看板</a><a href="./bmi-tracker.html">体重</a>\n'
+               '</nav>\n' + subnav)
+    return text[:m.start()] + old_nav + text[m.end():]
 
 
 def _to_new_nav(text: str, tabs: int = 5) -> str:
