@@ -120,17 +120,21 @@ NAV_DISABLED_TITLE = "仅本地服务可访问"
 NAV_ITEMS_EXPECTED = 10          # 上游 wc-nav 当前项数；变化即中止（不猜）
 NAV_CURRENT_MATCH = 'class="active" href="/index.html"'   # 本页（Dashboard）对应项
 NAV_BRAND_OLD = '<span class="wc-brand">Hermes 控制台</span>'
-# 2026-11-16（用户要求）：「公开镜像」从品牌文字里拆出来做成徽章 —— 上游只发 «Hermes 控制台»，
-# 所以仍然只替换一次（幂等），徽章样式见 NAV_ITEM_CSS 的 .wc-tag。
-NAV_BRAND_NEW = ('<span class="wc-brand">Hermes 控制台</span>'
-                 '<span class="wc-tag">公开镜像</span>')
+# 2026-11-16（用户要求）：「公开镜像」从品牌文字里拆出来做成徽章；2026-12-16 用户裁定改文案「上游产物」。
+# 2026-12-16 修漂移：上游把品牌文案改成 «HM 控制台» 后，写死旧串的替换**静默失配**（0 次替换、不报错），
+# 徽章在现网消失了一个月而 selftest 用旧 fixture 仍然绿 ⇒ 改成按 class 取品牌文本（文案无关），
+# 并把「已带徽章」的形态排除在匹配外（幂等：重复跑不会套第二枚徽章）。
+NAV_BRAND_RE = re.compile(r'<span class="wc-brand">([^<]*)</span>')
+NAV_TAG_TEXT = "上游产物"
+NAV_TAG_TITLE = "公开镜像 ｜ public mirror"
 NAV_ITEM_CSS = (
     ".wc-nav .wc-nav-item{padding:4px 10px;border-radius:6px;white-space:nowrap;}"
-    # 2026-11-16：「公开镜像」徽章（标签样式），与品牌文字分开，读作状态而不是名字
-    ".wc-nav .wc-tag{margin-left:8px;padding:2px 8px;border-radius:999px;"
-    "border:1px solid #3a3a52;background:rgba(79,70,229,.16);color:#c7d2fe;"
-    "font-size:.72rem;font-weight:600;line-height:1.5;letter-spacing:.02em;white-space:nowrap;"
-    "vertical-align:middle;}"
+    # 2026-12-16（用户裁定）：徽章文案「上游产物」，样式与 bmi 页 span.jt-tag 同款
+    # （11px / #8b949e / 1px #2a2a3e / radius 10px / padding 1px 8px），位置改到品牌正下方（品牌块纵向）。
+    ".wc-nav .wc-brand{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;}"
+    ".wc-nav .wc-brand .wc-tag{margin-top:3px;padding:1px 8px;border-radius:10px;"
+    "border:1px solid #2a2a3e;color:#8b949e;font-size:11px;font-weight:400;line-height:1.5;"
+    "white-space:nowrap;}"
     ".wc-nav .wc-nav-item.is-active{background:var(--cobalt-600,#4f46e5);color:#fff;}"
     ".wc-nav .wc-nav-item.is-disabled{color:#9ca3af;opacity:.45;cursor:not-allowed;}"
     ".wc-nav .wc-nav-item.is-disabled:hover{background:transparent;color:#9ca3af;}"
@@ -327,7 +331,11 @@ def render_nav(nav_block: str) -> str:
                 f'title="{NAV_DISABLED_TITLE}">{label}</span>')
 
     out = NAV_ITEM_RE.sub(repl, nav_block)
-    return out.replace(NAV_BRAND_OLD, NAV_BRAND_NEW, 1)
+    # 品牌块：文案无关（正则取 label）+ 幂等（已带徽章时 NAV_BRAND_RE 不匹配）
+    return NAV_BRAND_RE.sub(
+        lambda m: f'<span class="wc-brand">{m.group(1)}'
+                  f'<span class="wc-tag" title="{NAV_TAG_TITLE}">{NAV_TAG_TEXT}</span></span>',
+        out, count=1)
 
 
 def transform_shell(html: str) -> str:
@@ -1069,13 +1077,24 @@ def _dash_selftest():
         except RuntimeError:
             cases.append((f"pickup 非 int ⇒ raise ({_val!r})", True))
 
-    # 2026-11-16（用户要求）：品牌文字里的「公开镜像」改成徽章；首页按钮；陈旧阈值 24h
-    _nav = ('<nav class="wc-nav"><span class="wc-brand">Hermes 控制台</span>'
-            '<a class="active" href="/index.html">Dashboard</a>'
-            + "".join(f'<a href="/p{i}.html">P{i}</a>' for i in range(9)) + "</nav>")
-    _nav_out = render_nav(_nav)
-    cases.append(("公开镜像渲染为徽章",
-                  'class="wc-tag">公开镜像<' in _nav_out and "· 公开镜像" not in _nav_out))
+    # 2026-11-16（用户要求）：品牌文字里的「公开镜像」改成徽章；2026-12-16 用户裁定文案「上游产物」+ 位置移到品牌正下方
+    def _nav_fixture(brand: str) -> str:
+        return ('<nav class="wc-nav"><span class="wc-brand">' + brand + '</span>'
+                '<a class="active" href="/index.html">Dashboard</a>'
+                + "".join(f'<a href="/p{i}.html">P{i}</a>' for i in range(9)) + "</nav>")
+
+    _nav_out = render_nav(_nav_fixture("Hermes 控制台"))
+    cases.append(("徽章渲染：旧品牌文案也命中（文案无关）",
+                  'class="wc-tag" title="公开镜像 ｜ public mirror">上游产物<' in _nav_out
+                  and '<span class="wc-brand">Hermes 控制台<span class="wc-tag"' in _nav_out))
+    _nav_now = render_nav(_nav_fixture("HM 控制台"))
+    cases.append(("徽章渲染：当前上游文案 HM 控制台（2026-12-16 漂移回归）",
+                  '<span class="wc-brand">HM 控制台<span class="wc-tag"' in _nav_now
+                  and ">上游产物<" in _nav_now))
+    _tagged = ('<span class="wc-brand">HM 控制台'
+               '<span class="wc-tag" title="公开镜像 ｜ public mirror">上游产物</span></span>')
+    cases.append(("品牌徽章幂等：已带徽章的品牌块不再被正则命中（不套第二枚）",
+                  NAV_BRAND_RE.search(_tagged) is None))
     # 夹具必须带 .dash-wrap 规则：2026-11-17 起 inject 会把容器宽改绑 --page-max，
     # 缺规则即 fail-closed（这条本身也是判据，见下一条用例）
     _stamped_html = inject_chrome(

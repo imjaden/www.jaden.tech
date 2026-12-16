@@ -730,16 +730,23 @@ def shell_guard(root=None):
     if "body .wc-nav { min-height: 48px" not in k:
         problems.append("tokens 未把 wc-nav 对齐到 48px")
 
-    # A2b 站内导航 + 四条链接（相对路径，禁 root-absolute）
+    # A2b/A3 导航两形态（2026-12-16 用户裁定：5 个 tab 搬进 nav.jt-nav、.jt-subnav 退场）
+    #   旧形态（2026-11-17~12-16）：nav 内 4 条站内链接 + 分页在 div.jt-subnav
+    #   新形态（上游 daily-tracker 待落地）：nav 内 ≥5 个 tab-btn（onclick=switchTab）且无 div.jt-subnav
+    # 任一成立即绿 —— 上游整页覆盖与判据切换不同步时不会假红；两形态都不成立才报红。
+    nav_m = re.search(r'<nav class="jt-nav">.*?</nav>', bmi, re.S)
+    nav_html = nav_m.group(0) if nav_m else ""
+    _old_form = all(link in bmi for link in _NAV_LINKS) and 'class="jt-subnav"' in b
+    _new_form = (bool(nav_m) and 'class="jt-subnav"' not in b
+                 and nav_html.count('class="tab-btn') >= 5
+                 and nav_html.count('onclick="switchTab(') >= 5)
     if 'class="jt-nav"' not in b:
         problems.append("bmi 缺 .jt-nav")
-    for link in _NAV_LINKS:
-        if link not in bmi:
-            problems.append(f"bmi nav 缺 {link}")
+    elif not (_old_form or _new_form):
+        problems.append("bmi 导航两形态都不成立"
+                        "（旧: 4 条站内链接 + jt-subnav ／ 新: 5 个 tab-btn 在 nav 内且无 jt-subnav）")
 
-    # A3 二级分页 + 行为不回归
-    if 'class="jt-subnav"' not in b:
-        problems.append("bmi 缺 .jt-subnav（tab 未降级）")
+    # A3 分页行为不回归（两形态都要）
     if "switchTab(" not in bmi:
         problems.append("bmi 的 switchTab 行为丢失")
 
@@ -791,7 +798,10 @@ def shell_guard(root=None):
     if m and ("--jt-maxw" in m.group(0) or "jt-nav" in m.group(0)):
         problems.append("注入块里出现布局规则（双写）")
 
-    detail = f"宽=1200 nav=48 nav链接={len(_NAV_LINKS)} 分页✓ 标题✓ 字体✓ 页脚✓ 无双写✓" if not problems else "; ".join(problems[:3])
+    _form = "新" if (_new_form and not _old_form) else ("旧" if _old_form and not _new_form else
+                                                      ("旧+新" if _old_form else "-"))
+    detail = (f"宽=1200 nav=48 导航形态={_form} 分页✓ 标题✓ 字体✓ 页脚✓ 无双写✓"
+              if not problems else "; ".join(problems[:3]))
     return (not problems), detail
 
 
@@ -1029,6 +1039,8 @@ def status_selftest():
                                      lambda t: t.replace("</body>", '<a href="./" class="jt-home">dup</a></body>', 1))),
         ("S28 角标元素双写", lambda d: _mutate(d, "bmi-tracker.html",
                                      lambda t: t.replace("</body>", '<a href="https://github.com/" class="jt-gh">dup</a></body>', 1))),
+        ("S28 新形态 nav 少一个 tab", lambda d: _mutate(d, "bmi-tracker.html",
+                                     lambda t: _to_new_nav(t, tabs=4))),
         # ── S29 负控（2026-12-06）：每条对应一条头部声明判据
         ("S29 canonical 指向对方站", lambda d: _mutate(d, POETRY_HTML,
                                      lambda t: t.replace(f'href="{POETRY_CANONICAL}"',
@@ -1069,6 +1081,16 @@ def status_selftest():
             results.append((name, caught))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+    # S28 新形态正控（2026-12-16）：上游落地后的形态必须判绿，否则「兼容双判据」形同虚设
+    _tmp_new = Path(tempfile.mkdtemp(prefix="s28new-"))
+    try:
+        _seed_s28(_tmp_new)
+        _mutate(_tmp_new, "bmi-tracker.html", _to_new_nav)
+        okn, dnl = shell_guard(_tmp_new)
+        results.append((f"S28 新形态正控（5 tab 进 nav、无 jt-subnav）通过"
+                        + ("" if okn else f": {dnl[:60]}"), okn))
+    finally:
+        shutil.rmtree(_tmp_new, ignore_errors=True)
     ok, detail = status_page_guard()
     results.append(("未破坏时通过", ok))
     for name, cond in results:
@@ -1113,6 +1135,26 @@ def _seed_s28(root):
         shutil.copy2(ROOT / rel, dest)
         if rel.endswith(".py"):      # 判据是「源码里不许出现布局注入痕迹」，副本要可读
             dest.chmod(0o644)
+
+
+def _to_new_nav(text: str, tabs: int = 5) -> str:
+    """S28 新形态夹具（2026-12-16）：把旧形态 bmi 转成「5 个 tab 进 nav.jt-nav、删 div.jt-subnav」。
+
+    tabs<5 用于负控（缺 tab 必须判红）；只改夹具副本，不动真文件。
+    """
+    m = re.search(r'<nav class="jt-nav">.*?</nav>', text, re.S)
+    if not m:
+        return text
+    _tabs = ('<button class="tab-btn active" role="tab" onclick="switchTab(\'today\')">📊 BMI/BWH</button>',
+             '<button class="tab-btn" role="tab" onclick="switchTab(\'omad\')">🍽 OMAD</button>',
+             '<button class="tab-btn" role="tab" onclick="switchTab(\'faq\')">❓ FAQ</button>',
+             '<button class="tab-btn" role="tab" onclick="switchTab(\'refs\')">🔗 References</button>',
+             '<button class="tab-btn" role="tab" onclick="switchTab(\'shortcut\')">🧭 Shortcut</button>')[:tabs]
+    new_nav = ('<nav class="jt-nav">\n'
+               '  <span class="jt-title">减重追踪<span class="jt-tag">上游产物</span></span>\n'
+               '  <span class="jt-tabs">\n    ' + '\n    '.join(_tabs) + '\n  </span>\n</nav>')
+    out = text[:m.start()] + new_nav + text[m.end():]
+    return re.sub(r'<div class="jt-subnav".*?</div>\n?', '', out, count=1, flags=re.S)
 
 
 def _mutate(root, rel, fn):
