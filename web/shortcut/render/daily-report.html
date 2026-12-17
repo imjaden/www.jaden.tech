@@ -10,7 +10,7 @@
    ============================================================ */
 const VIEW_TYPE = "daily-tracker";
 /* ===== 版本号（title 与页头共用） ===== */
-const APP_VERSION = { major: 1, minor: 9 };
+const APP_VERSION = { major: 1, minor: 10 };
 
 /* ===== 底部抽屉面板配置（手工可调，集中置顶） ===== */
 const SHEET_UI = {
@@ -41,29 +41,33 @@ const FIGURE_UI = {
 
 /* ===== Shortcut 注入区（仅此处需改） ===== */
 window.__CFG__ = {
-  INJECT_DATE: "20261215",            // 本报告日期 YYYYMMDD     ← {{DATA_DATE}}
+  INJECT_DATE: "20261217",            // 本报告日期 YYYYMMDD     ← {{DATA_DATE}}
   INJECT_DATA: {
-    "date": "20261215",
-    "sleep-duration": 9.62,
-    "sleep-deep":2.05 ,
-    "sleep-bpm": 57,
-    "sleep-rating": 96,
-    "sleep-balance": 9.10,
-    "sleep-recharge": 120,
+    "date": "20261217",
+    "temperature": "-1°C",
+    "humidity": "79",
+    "air-quality-index": "78",
+    "wind-speed": "2.652 km/h",
+    "sleep-duration": 8.35,
+    "sleep-deep": 2.28,
+    "sleep-bpm": 59,
+    "sleep-rating": 99,
+    "sleep-balance": 9.16,
+    "sleep-recharge": 104,
     "sleep-debt": 0.0,
-    "sleep-start": "26/12/14, Mon, 23:31",
-    "sleep-end": "26/12/15, Tue, 08:14",
-    "sleep-timestamp":  "2026-12-15 16:47:56",
+    "sleep-start": "26/12/16, Wed, 23:21",
+    "sleep-end": "26/12/17, Thu, 08:02",
+    "sleep-timestamp": "2026-12-17 08:28:00",
     "weight": 60.6,
-    "weight-timestamp": "2026-12-15 16:47:56",
+    "weight-timestamp": "2026-12-17 08:28:00",
     "body-fat-percentage": 15.6,
-    "total-calories": 369.37,
-    "calories-timestamp": "2026-12-15 16:47:56",
-    "walking-running-distance": 3.82,
-    "steps": 4454,
-    "exercise-minutes": 31,
-    "walking-heart-rate": 31,
-    "stand-minutes": 52,
+    "total-calories": 20.77,
+    "calories-timestamp": "2026-12-17 08:28:00",
+    "walking-running-distance": 0.16,
+    "steps": 208,
+    "exercise-minutes": 0,
+    "walking-heart-rate": 0,
+    "stand-minutes": 2,
     "bwh-waist": 80.5,
     "bwh-hip": 84,
     "bwh-chest": 90,
@@ -72,7 +76,7 @@ window.__CFG__ = {
     "bwh-thigh": 51.5,
     "bwh-calf": 34,
     "bwh-timestamp": "2026-12-14 15:42:07",
-    "timestamp": "2026-12-15 16:47:56"
+    "timestamp": "2026-12-17 08:28:00"
 }      // 当日汇总 JSON 对象      ← {{DAILY_DATA_JSON}}
 };
 </script>
@@ -119,11 +123,15 @@ window.__CFG__ = {
        身材条形对照，方框标注当前身材与目标身材；形象相关配置集中置顶于
        FIGURE_UI；类型矩阵所选档位、既有抽屉 / 排序 / 列数等用户行为本地缓存，
        刷新后保持；兼容 PC 与移动端
+     · v1.10 天气 + 打卡：标题行日期后展示 温度 · 湿度 · AQI（只认 temperature /
+       humidity / air-quality-index；缺段省略；AQI 附国标等级）；副标题行首加
+       打卡状态（daily 的 english-practice / uni-course / exercise 有字段 →
+       「今日打卡 x/3」，无 → 「未打卡」）
   ============================================================
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>身体健康报告 · v1.9</title>
+<title>身体健康报告 · v1.10</title>
 <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -146,11 +154,16 @@ window.__CFG__ = {
   }
 
   /* ---------- 头部 ---------- */
-  .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px; }
+  .header { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 10px; }
   .header-actions { display: flex; align-items: center; gap: 8px; }
   .title-main { font-size: 17px; font-weight: 700; }
   .title-date { font-size: 12px; color: #86909c; font-style: normal; margin-top: 2px; letter-spacing: .1px; }
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .header-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .header-bottom .header-actions { margin-left: auto; }
   .sub { font-size: 12px; color: #86909c; margin-top: 2px; line-height: 1.5; }
+  .sub .chk-state { color: #1e8e4a; font-weight: 600; }
+  .sub .chk-state.none { color: #c97412; }
   .sample-tag { font-style: normal; color: #c97412; margin-left: 4px; }
 
   .badge {
@@ -530,20 +543,23 @@ window.__CFG__ = {
 <div class="wrap">
 
   <div class="header">
-    <div>
+    <div class="title-row">
       <div class="title-main">身体健康报告</div>
       <div class="title-date" id="titleDate"></div>
-      <div class="sub" id="subInfo"></div>
     </div>
-    <div class="header-actions">
-      <button id="freshBtn" class="badge green" onclick="openFresh()" title="数据新鲜度">
-        <span id="freshText">100%</span>
-        <span class="icon">📊</span>
-      </button>
-      <button id="privacyBtn" class="badge wide blue" onclick="openType()" title="身体类型">
-        <span id="privacyText">健康</span>
-        <span class="icon">💪</span>
-      </button>
+    <div class="header-bottom">
+      <div class="title-date title-temperature" id="titleTemperature"></div>
+      <div class="sub" id="subInfo"></div>
+      <div class="header-actions">
+        <button id="freshBtn" class="badge green" onclick="openFresh()" title="数据新鲜度">
+          <span id="freshText">100%</span>
+          <span class="icon">📊</span>
+        </button>
+        <button id="privacyBtn" class="badge wide blue" onclick="openType()" title="身体类型">
+          <span id="privacyText">健康</span>
+          <span class="icon">💪</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -984,6 +1000,14 @@ function lazyImgSrc(el, url) {
     d.armFlex = g0(["bwh-arm-flex", "arm-flex", "armflex", "ArmFlex"]);
     d.thigh = g0(["bwh-thigh", "thigh", "Thigh"]);
     d.calf = g0(["bwh-calf", "calf", "Calf"]);
+    /* 天气：只认 temperature / humidity / air-quality-index（daily.txt 原键） */
+    d.temp = s(["temperature"]);
+    d.humidity = g0(["humidity"]);
+    d.aqi = g0(["air-quality-index"]);
+    /* checkin：daily.txt 的 english-practice / uni-course / exercise */
+    d.chkEnglish = s(["english-practice"]);
+    d.chkUni = s(["uni-course"]);
+    d.chkExercise = s(["exercise"]);
 
     const H = CONFIG.heightCm / 100;
     d.bmi = d.weight != null ? d.weight / (H * H) : null;
@@ -1845,7 +1869,10 @@ function lazyImgSrc(el, url) {
 
     /* 标题日期 + 状态副标题 */
     $("titleDate").textContent = titleDateText(d);
-    $("subInfo").innerHTML = subPhrase();
+    var _wx = weatherText(d);
+    $("titleTemperature").textContent = _wx;
+    $("titleTemperature").style.display = _wx ? "" : "none";
+    $("subInfo").innerHTML = subHtml(d);
     document.title = "身体健康报告 · v" + APP_VERSION.major + "." + APP_VERSION.minor + " · " + titleRelText(d);
   }
 
@@ -1872,6 +1899,50 @@ function lazyImgSrc(el, url) {
     if (mins < 1440) return Math.round(mins / 60) + "小时前";
     if (mins < 10080) return Math.round(mins / 1440) + "天前";
     return "";
+  }
+  /* ---------- 天气 / 打卡（daily.txt 字段） ---------- */
+  function aqiLevel(v) {
+    if (v == null || isNaN(v)) return "";
+    if (v <= 50) return "优";
+    if (v <= 100) return "良";
+    if (v <= 150) return "轻度污染";
+    if (v <= 200) return "中度污染";
+    if (v <= 300) return "重度污染";
+    return "严重污染";
+  }
+  function weatherText(d) {
+    const segs = [];
+    if (d.temp) segs.push("🌡 " + d.temp);
+    if (d.humidity != null) segs.push("💧 " + d.humidity + "%");
+    if (d.aqi != null) segs.push("🍃 AQI " + d.aqi + (aqiLevel(d.aqi) ? " " + aqiLevel(d.aqi) : ""));
+    return segs.join(" · ");
+  }
+  function checkinState(d) {
+    const doneFlag = v => /^(done|true|完成|✅)$/i.test(String(v || "").trim());
+    const items = [doneFlag(d.chkEnglish), doneFlag(d.chkUni), !!(d.chkExercise && String(d.chkExercise).trim())];
+    const any = [d.chkEnglish, d.chkUni, d.chkExercise].some(v => v && String(v).trim());
+    return { okAny: any, done: items.filter(Boolean).length, total: 3 };
+  }
+  function subHtml(d) {
+    const c = checkinState(d);
+    const prefix = state.injected
+      ? '<span class="chk-state' + (c.okAny ? "" : " none") + '">' + (c.okAny ? "今日打卡 " + c.done + "/" + c.total : "未打卡") + '</span> · '
+      : "";
+    return prefix + subPhrase();
+  }
+  /* ov-metric 日期时间：今天 → 「今天，N 分钟|小时前」 */
+  function todayRelTextFromDate(dt) {
+    if (!dt) return "";
+    const now = new Date();
+    if (dt.getFullYear() !== now.getFullYear() || dt.getMonth() !== now.getMonth() || dt.getDate() !== now.getDate()) return "";
+    const mins = Math.max(0, Math.round((now.getTime() - dt.getTime()) / 60000));
+    if (mins < 1) return "今天，刚刚";
+    if (mins < 60) return "今天，" + mins + "分钟前";
+    return "今天，" + Math.floor(mins / 60) + "小时前";
+  }
+  function todayRelText(str) {
+    const dt = parseLocal(str);
+    return dt ? todayRelTextFromDate(dt) : "";
   }
   function titleDateText(d) {
     const stamp = parseStamp(d.updatedAt);
@@ -1948,7 +2019,7 @@ function lazyImgSrc(el, url) {
       if (diff === 0) { cls = "ok"; stateTxt = "今天"; }
       else if (diff > 0) { cls = "stale"; stateTxt = "过期 " + diff + " 天"; }
       else { cls = "stale"; stateTxt = "未来 " + (-diff) + " 天"; }
-      dateTxt = dateLabel(d.date);
+      dateTxt = diff === 0 ? (todayRelText(d.updatedAt) || "今天") : dateLabel(d.date);
     }
     const stamp = parseStamp(d.updatedAt);
     const groups = [
@@ -1972,7 +2043,7 @@ function lazyImgSrc(el, url) {
       '<div class="ov-row ok">' +
         '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">数据更新</span>' +
         '<span class="ov-state">' + (stamp.text === "--" ? "缺失" : "已写入") + "</span></div>" +
-        '<div class="ov-metric">' + stamp.text + (stamp.note ? " " + stamp.note : "") + "</div>" +
+        '<div class="ov-metric">' + (todayRelText(stamp.text) || stamp.text) + (stamp.note ? " " + stamp.note : "") + "</div>" +
       "</div>" +
       '<div class="ov-row ' + (totalHas === totalAll ? "ok" : "stale") + '">' +
         '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">覆盖范围</span>' +

@@ -3,7 +3,7 @@
 <head>
 <!--
   ============================================================
-  shortcut-gather-view v1.3 · 20261214
+  shortcut-gather-view v1.4 · 20261217
   汇总视图「拓扑导航页」：左侧 = Shortcut / 模板 / 产出 依赖拓扑，右侧 = iframe 预览。
   ------------------------------------------------------------
   职责边界（重要）：
@@ -24,6 +24,12 @@
     img/        体型图 sprite（2 张 PNG，懒加载）
   与桌面源（Desktop/22-正在阅读/ShortcutViewer/）差异：仅 NODES 目录前缀改写。
   ------------------------------------------------------------
+  v1.4 变更（20261217）
+     · 标题改为「Shortcut 视图导航」
+     · 工具栏按钮全部图标化（内联 SVG，悬浮 title 显示原文字标题）；btnTopTab 移到缩放锁左侧
+     · 预览加载过渡层（spinner + load 后淡入）；移动端不自动恢复上次预览（省首屏流量）
+     · 窄屏（≤480px）图例只留色点、工具条更紧凑
+  ------------------------------------------------------------
   v1.3 修复
      · 关闭默认「同源可读校验」：file:// 与本地预览环境下浏览器把每个文件当作独立源，
        contentDocument 读取会被拦截，导致正常文件被误判为「页面不可读」。
@@ -43,7 +49,7 @@
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Gather View · 依赖拓扑导航</title>
+<title>Shortcut 视图导航</title>
 <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
 
 <script>
@@ -53,8 +59,8 @@
    2) 文件路径 = CFG.BASE + 节点 file，默认与本页同目录（""./""）。
  ============================================================ */
 var CFG = {
-  VERSION: "v1.3",
-  BUILD: "20261214",
+  VERSION: "v1.4",
+  BUILD: "20261217",
   STORAGE_KEY: "gather-view:v1.3",   /* localStorage 键；换版本号可让旧缓存自然失效 */
 
   BASE: "./",                        /* 资源根目录：本地同目录用 "./"；托管时改成 "https://xxx/" */
@@ -190,6 +196,10 @@ var EDGES = [
   .btn:active { transform: scale(.96); }
   .btn:disabled { opacity: .38; cursor: not-allowed; }
   .btn.ghost { background: transparent; }
+  .btn.icon { padding: 6px 7px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+  .btn.icon svg { display: block; }
+  #btnToggle svg { transition: transform .18s; }
+  #btnToggle.is-collapsed svg { transform: rotate(180deg); }
 
   /* ===== 主区：左右分栏 ===== */
   main {
@@ -351,9 +361,24 @@ var EDGES = [
   }
   .pv-actions { flex: 0 0 auto; display: flex; gap: 5px; margin-left: auto; }
   .pv-actions .btn { padding: 5px 8px; font-size: 11px; }
+  .pv-actions .btn.icon { padding: 5px 6px; }
 
   .pv-body { flex: 1 1 auto; position: relative; min-height: 0; background: #0d1120; }
-  #stage { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #0d1120; display: none; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #0d1120; display: none; opacity: 0; transition: opacity .18s; }
+  #stage.ready { opacity: 1; }
+  /* 预览加载中过渡层：目标 html 渲染期间盖在 stage 上，load 后收起 */
+  .pv-loading {
+    position: absolute; inset: 0; z-index: 2; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(13,17,32,.82); backdrop-filter: blur(2px);
+  }
+  .pv-loading.on { display: flex; }
+  .pv-loading .spinner {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid rgba(147,197,253,.22); border-top-color: #93c5fd;
+    animation: pv-spin .7s linear infinite;
+  }
+  @keyframes pv-spin { to { transform: rotate(360deg); } }
 
   .pv-empty, .pv-err {
     position: absolute; inset: 0; display: flex; flex-direction: column;
@@ -410,17 +435,26 @@ var EDGES = [
     .pv-actions #btnOpen { display: none; }  /* 移动端隐藏「预览页签」 */
     #btnGoPreview, #btnGoTopo { display: inline-flex; align-items: center; }
   }
+  /* 窄屏：图例只留色点，工具条按钮更紧凑 */
+  @media (max-width: 480px) {
+    .legend { gap: 6px; }
+    .legend .lg { font-size: 0; gap: 0; }
+    .legend .lg i { width: 8px; height: 8px; }
+    .pv-bar { padding: 6px 8px; gap: 6px; }
+    .pv-actions { gap: 4px; }
+    .pv-actions .btn.icon { padding: 5px 5px; }
+  }
 </style>
 </head>
 
 <body>
 <div class="hdr">
-  <h1>Gather View · 依赖拓扑导航</h1>
-  <span class="ver" id="verTag">v1.2 · 20261214</span>
+  <h1>Shortcut 视图导航</h1>
+  <span class="ver" id="verTag">v1.4 · 20261217</span>
   <span class="spacer"></span>
-  <button class="btn" type="button" id="btnHdrHide">收起标题栏</button>
-  <button class="btn" type="button" id="btnToggle">收起图谱</button>
-  <button class="btn ghost" type="button" id="btnReset">重置视图</button>
+  <button class="btn icon" type="button" id="btnHdrHide" title="收起标题栏" aria-label="收起标题栏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 14l3-3 3 3"/></svg></button>
+  <button class="btn icon" type="button" id="btnToggle" title="收起图谱" aria-label="收起图谱"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+  <button class="btn icon ghost" type="button" id="btnReset" title="重置视图" aria-label="重置视图"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
   <button class="btn is-hidden" type="button" id="btnToPortal" title="返回 Daily Tracker 首页">Shortcut</button>
 </div>
 
@@ -434,15 +468,16 @@ var EDGES = [
         <span class="lg"><i class="i-out"></i>产出</span>
       </div>
       <div class="zoombox">
+        <button class="zb is-hidden" type="button" id="btnTopTab" title="新页签" aria-label="新页签"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></button>
         <button class="zb on" type="button" id="btnZoomLock" title="锁定缩放（禁用滚轮缩放）" aria-label="锁定缩放" aria-pressed="true">
           <svg class="lk-closed" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <svg class="lk-open" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>
         </button>
-        <button class="zb" type="button" id="btnZoomOut" aria-label="缩小">−</button>
+        <button class="zb" type="button" id="btnZoomOut" title="缩小" aria-label="缩小">−</button>
         <span class="zk" id="zkVal">100%</span>
-        <button class="zb" type="button" id="btnZoomIn" aria-label="放大">+</button>
+        <button class="zb" type="button" id="btnZoomIn" title="放大" aria-label="放大">+</button>
       </div>
-      <button class="btn" type="button" id="btnGoPreview" title="滚动到预览面板">看预览 ↓</button>
+      <button class="btn icon" type="button" id="btnGoPreview" title="看预览" aria-label="看预览"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button>
     </div>
     <div class="viewport" id="viewport">
       <div class="canvas" id="canvas">
@@ -464,12 +499,11 @@ var EDGES = [
         <span id="pvPath">点击左侧模板 / 产出节点加载 html</span>
       </div>
       <div class="pv-actions">
-        <button class="btn is-hidden" type="button" id="btnHdrShow">展示标题栏</button>
-        <button class="btn is-hidden" type="button" id="btnTopTab">新页签</button>
-        <button class="btn" type="button" id="btnCopy" disabled>复制路径</button>
-        <button class="btn" type="button" id="btnOpen" disabled>预览页签</button>
-        <button class="btn" type="button" id="btnReload" disabled>刷新</button>
-        <button class="btn" type="button" id="btnGoTopo" title="滚动回拓扑面板">↑ 拓扑</button>
+        <button class="btn icon is-hidden" type="button" id="btnHdrShow" title="展示标题栏" aria-label="展示标题栏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 12l3 3 3-3"/></svg></button>
+        <button class="btn icon" type="button" id="btnCopy" title="复制路径" aria-label="复制路径" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button class="btn icon" type="button" id="btnOpen" title="预览页签" aria-label="预览页签" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="btn icon" type="button" id="btnReload" title="刷新" aria-label="刷新" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+        <button class="btn icon" type="button" id="btnGoTopo" title="看拓扑" aria-label="看拓扑"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
       </div>
     </div>
     <div class="pv-body">
@@ -479,6 +513,7 @@ var EDGES = [
         <p>从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML（Shortcut 实例加载其匹配到的第 1 个产出）。<br>本页不内嵌任何子模板源码。</p>
       </div>
       <iframe id="stage" title="html 预览" src="about:blank" referrerpolicy="no-referrer"></iframe>
+      <div class="pv-loading" id="pvLoading" aria-hidden="true"><span class="spinner"></span></div>
       <div class="pv-err" id="pvErr">
         <div class="ico">!</div>
         <b id="errTitle">未能加载该页面</b>
@@ -512,7 +547,7 @@ var EDGES = [
       canvas = $("canvas"), nodesEl = $("nodes"), svg = $("edges"),
       splitter = $("splitter"), stage = $("stage"),
       pvChip = $("pvChip"), pvTitle = $("pvTitle"), pvPath = $("pvPath"),
-      pvEmpty = $("pvEmpty"), pvErr = $("pvErr"),
+      pvEmpty = $("pvEmpty"), pvErr = $("pvErr"), pvLoading = $("pvLoading"),
       errPath = $("errPath"), errTitle = $("errTitle"), errMsg = $("errMsg"),
       toastEl = $("toast");
 
@@ -767,9 +802,13 @@ var EDGES = [
 
   var EMPTY_TIP = pvEmpty.querySelector("p").innerHTML;
 
+  function setLoading(on) { if (pvLoading) pvLoading.classList.toggle("on", !!on); }
+
   function showEmpty(msg) {
     pending = null;
     clearTimeout(watchdog);
+    setLoading(false);
+    stage.classList.remove("ready");
     stage.style.display = "none";
     stage.src = "about:blank";
     pvErr.style.display = "none";
@@ -780,6 +819,8 @@ var EDGES = [
 
   function showErr(n, msg) {
     clearTimeout(watchdog);
+    setLoading(false);
+    stage.classList.remove("ready");
     stage.style.display = "none";
     errTitle.textContent = "未能加载 " + n.name;
     errMsg.textContent = msg || "请确认该 html 与本页放在同一目录；也可修改顶部配置区的 BASE 或节点 file 路径。";
@@ -793,6 +834,8 @@ var EDGES = [
     pending = n;
     pvEmpty.style.display = "none";
     pvErr.style.display = "none";
+    stage.classList.remove("ready");
+    setLoading(true);
     stage.style.display = "block";
 
     var url = urlOf(n);
@@ -819,7 +862,9 @@ var EDGES = [
       } catch (e) { blocked = true; }
       if (!blocked && empty) { showErr(pending, "页面不可读（文件缺失或浏览器错误页）。"); return; }
     }
+    setLoading(false);
     pvErr.style.display = "none";
+    stage.classList.add("ready");
   });
 
   /* ============================================================
@@ -967,7 +1012,11 @@ var EDGES = [
 
   function applyCollapse() {
     mainEl.classList.toggle("collapsed", state.collapsed);
-    $("btnToggle").textContent = state.collapsed ? "展开图谱" : "收起图谱";
+    var bt = $("btnToggle");
+    var lbl = state.collapsed ? "展开图谱" : "收起图谱";
+    bt.classList.toggle("is-collapsed", !!state.collapsed);
+    bt.title = lbl;
+    bt.setAttribute("aria-label", lbl);
     if (!state.collapsed && !state.view && !userView) setTimeout(fitView, 0);
   }
   $("btnToggle").addEventListener("click", function () {
@@ -1103,7 +1152,9 @@ var EDGES = [
     /* 误判兜底：直接显示 iframe，不再拦截 */
     pvErr.style.display = "none";
     pvEmpty.style.display = "none";
+    setLoading(false);
     stage.style.display = "block";
+    stage.classList.add("ready");
   });
   $("btnErrOpen").addEventListener("click", function () {
     var n = current();
@@ -1142,10 +1193,15 @@ var EDGES = [
       fitView();
     }
 
-    /* 恢复上次选中项：若是 html 节点则直接回填预览 */
+    /* 恢复上次选中项：PC 直接回填预览；移动端只恢复选中态、不自动拉取（保首屏） */
     if (state.sel && NODE_MAP[state.sel]) {
       var n = NODE_MAP[state.sel];
-      select(state.sel, true);
+      if (isMobile) {
+        select(state.sel, false);
+        showEmpty("点击拓扑节点加载对应 HTML 预览。");
+      } else {
+        select(state.sel, true);
+      }
     } else {
       showEmpty("从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML。");
     }

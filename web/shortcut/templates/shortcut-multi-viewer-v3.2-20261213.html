@@ -86,6 +86,8 @@ const BF_FIGURE = {
          刷新后保持设置逻辑不变；
        · 可手工调整的变量集中在顶部 script（VIEW_TYPE / __CFG__ / BF_FIGURE），
          兼容 PC 端与移动端两种布局。
+   13. v3.2.1 checkin 视图：无 checkin 字段（或记录日期非当日）⇒ 徽章 / 计数 /
+       建议统一记「未打卡」，逐项显示「—」；有字段时沿用原 4/4 判定。
   ============================================================
 -->
 <meta charset="utf-8">
@@ -127,7 +129,8 @@ const BF_FIGURE = {
   .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px; }
   .header-actions { display: flex; align-items: center; gap: 8px; }
   .title-main { font-size: 17px; font-weight: 700; }
-  .title-date { font-size: 12px; color: #86909c; font-style: italic; margin-top: 2px; }
+  .title-date { font-size: 12px; color: #86909c; font-style: normal; margin-top: 2px; }
+  .header-title { flex: 1 1 auto; min-width: 0; }
   .sub { font-size: 12px; color: #86909c; margin-top: 2px; }
   .sample-tag { font-style: normal; color: #c97412; margin-left: 6px; }
 
@@ -402,7 +405,7 @@ const BF_FIGURE = {
 
   <!-- 公共头部：标题 / 完整性按钮 / 隐私徽章 -->
   <div class="header">
-    <div>
+    <div class="header-title">
       <div id="titleText">
         <div class="title-main" id="titleMain"></div>
         <div class="title-date" id="titleDate"></div>
@@ -569,6 +572,18 @@ const BF_FIGURE = {
     return d.getFullYear() + "/" + mm + "/" + dd;
   }
   /* 标题日期：业务对象 date 优先，INJECT_DATE 兜底；系统今日只用于相对标签 */
+  /* ov-metric 日期时间：今天 → 「今天，N 分钟|小时前」 */
+  function todayRelText(ts) {
+    const m = String(ts == null ? "" : ts).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return "";
+    const dt = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    const now = new Date();
+    if (dt.getFullYear() !== now.getFullYear() || dt.getMonth() !== now.getMonth() || dt.getDate() !== now.getDate()) return "";
+    const mins = Math.max(0, Math.round((now.getTime() - dt.getTime()) / 60000));
+    if (mins < 1) return "今天，刚刚";
+    if (mins < 60) return "今天，" + mins + "分钟前";
+    return "今天，" + Math.floor(mins / 60) + "小时前";
+  }
   function dateLabel(recordDateStr, fallbackDateStr) {
     let d = parseYmd(recordDateStr);
     if (!d) d = parseYmd(fallbackDateStr);
@@ -1296,17 +1311,25 @@ const BF_FIGURE = {
     const doneCount = states.filter(s => s.done).length;
     const exerciseRaw = rec[C.exerciseKey];
     const exerciseMissing = exerciseRaw == null || String(exerciseRaw).trim() === "";
+    /* 无 checkin 字段，或记录日期非当日 ⇒ 未打卡 */
+    const hasAnyField = states.some(s => String(rec[s.item.key] || "").trim() !== "") || !exerciseMissing;
+    const notChecked = !hasAnyField || dayDiff(rec.date) !== 0;
 
     const checks = states.map(s => ({
-      label: s.item.label, ok: s.done, text: s.done ? "✅ 完成" : "❌ 未完成"
+      label: s.item.label, ok: notChecked ? false : s.done,
+      text: notChecked ? "—" : (s.done ? "✅ 完成" : "❌ 未完成")
     }));
-    checks.push({ label: "运动记录", ok: !exerciseMissing, text: exerciseMissing ? "❌ 未记录" : "✅ 已记录" });
+    checks.push({ label: "运动记录", ok: notChecked ? false : !exerciseMissing,
+      text: notChecked ? "—" : (exerciseMissing ? "❌ 未记录" : "✅ 已记录") });
     const okCount = checks.filter(c => c.ok).length;
     const totalAll = checks.length;
 
-    let status = "danger", badgeText = "未完成";
-    if (okCount === totalAll) { status = "great"; badgeText = totalAll + "/" + totalAll; }
-    else if (okCount > 0) { status = "normal"; badgeText = okCount + "/" + totalAll; }
+    let status = "danger", badgeText = "未打卡";
+    if (!notChecked) {
+      badgeText = "未完成";
+      if (okCount === totalAll) { status = "great"; badgeText = totalAll + "/" + totalAll; }
+      else if (okCount > 0) { status = "normal"; badgeText = okCount + "/" + totalAll; }
+    }
 
     const chkHtml = checks.map(c => {
       const label = privacyOn ? "**" : c.label;
@@ -1315,23 +1338,29 @@ const BF_FIGURE = {
     }).join("");
 
     const adv = [];
-    checks.forEach(c => {
-      if (c.ok) return;
-      adv.push({ name: c.label, sev: "bad", state: "未完成",
-        detail: "期望 <b>Done</b> → 当前 <b>--</b>",
-        tip: c.label === "运动记录" ? "补录当日活动类型，便于习惯复盘" : "当天补录即可，避免断签" });
-    });
-    if (!adv.length) {
-      adv.push({ name: "今日打卡", sev: "ok", state: "全部完成",
-        detail: "<b>" + totalAll + "/" + totalAll + "</b> 项已完成 → 目标 " + totalAll + "/" + totalAll, tip: "" });
+    if (notChecked) {
+      adv.push({ name: "今日打卡", sev: "bad", state: "未打卡",
+        detail: hasAnyField ? "记录日期非当日 → 记为 <b>未打卡</b>" : "当日无 checkin 字段 → 记为 <b>未打卡</b>",
+        tip: "当天补录即可，避免断签" });
+    } else {
+      checks.forEach(c => {
+        if (c.ok) return;
+        adv.push({ name: c.label, sev: "bad", state: "未完成",
+          detail: "期望 <b>Done</b> → 当前 <b>--</b>",
+          tip: c.label === "运动记录" ? "补录当日活动类型，便于习惯复盘" : "当天补录即可，避免断签" });
+      });
+      if (!adv.length) {
+        adv.push({ name: "今日打卡", sev: "ok", state: "全部完成",
+          detail: "<b>" + totalAll + "/" + totalAll + "</b> 项已完成 → 目标 " + totalAll + "/" + totalAll, tip: "" });
+      }
     }
 
     setBadge(status, badgeText);
     return '' +
       '<div class="card" id="selfCard">' +
-        '<div class="card-head"><h3>今日打卡</h3><span class="count">' + okCount + '/' + totalAll + '</span></div>' +
+        '<div class="card-head"><h3>今日打卡</h3><span class="count">' + (notChecked ? "未打卡" : okCount + '/' + totalAll) + '</span></div>' +
         '<div class="chk4">' + chkHtml + '</div>' +
-        '<div class="ex-note">' + ((!exerciseMissing && !privacyOn) ? "运动内容：" + String(exerciseRaw) : "") + '</div>' +
+        '<div class="ex-note">' + (notChecked ? (hasAnyField ? "记录日期非当日：未打卡" : "当日无 checkin 字段：未打卡") : ((!exerciseMissing && !privacyOn) ? "运动内容：" + String(exerciseRaw) : "")) + '</div>' +
       '</div>' +
       '<div id="crossBlocks">' + crossBlocksHtml() + '</div>' +
       secCard("改善建议", '<div class="adv-list">' + adviceHtml(adv, C.adviceMax) + '</div>', "checkin-advice") +
@@ -1340,6 +1369,7 @@ const BF_FIGURE = {
         '<li>· 打卡项：字段值等于 Done 记为完成，其余值 / 空值记为未完成</li>' +
         '<li>· 运动记录：有值即记为已记录；空字符串 / null / undefined 视为缺失</li>' +
         '<li>· 改善建议：未完成项优先列出，全部完成时给出一条达标行</li>' +
+        '<li>· 无 checkin 字段或记录日期非当日：整页记「未打卡」，逐项显示 —</li>' +
       '</ul></div>';
   }
 
@@ -1359,7 +1389,7 @@ const BF_FIGURE = {
         const diff = dayDiff(f.date);
         stateText = "提示" + (diff !== null && diff > 0 ? " · 过期 " + diff + " 天" : "");
       } else stateText = "异常";
-      const dateTxt = f.date ? dateLabel(f.date) : "——";
+      const dateTxt = f.date ? (todayRelText(obj && obj.timestamp) || dateLabel(f.date)) : "——";
       const metric = f.state === "missing" ? "未接收到该模块数据" : overviewMetric(mod.key, obj);
       const metricHtml = f.state === "missing" ? metric
         : '<span class="ov-date-inline">' + dateTxt + '</span> · ' + metric;
