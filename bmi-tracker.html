@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-18T00:00:00+08:00 sha256=703f7457e29f4d0b -->
+<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-18T00:00:00+08:00 sha256=2ef29795502bd0f6 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -280,7 +280,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 </style>
 <script>
 (function(){
-  var PLUGIN_SRC = 'web/lockscreen/lock-screen-plugin@1.4.js';
+  var PLUGIN_SRC = 'web/lockscreen/lock-screen-plugin@1.6.js';
   var loading = false, unlocked = false;
 
   function armInstance(){
@@ -288,6 +288,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
     if (window.lockScreenInstance || typeof LockScreen !== 'function') return;
     window.lockScreenInstance = new LockScreen({
       lockDuration: 30 * 60 * 1000,
+      unlockValidity: 30 * 60 * 1000,
       pinLength: 6,
       title: '请输入密码解锁',
       defaultTheme: 'midnight-blue',
