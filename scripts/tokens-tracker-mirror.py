@@ -115,9 +115,16 @@ WC_NAV_BLOCK = re.compile(r'<div class="wc-nav">.*?</div>', flags=re.S)
 # 2026-11-16（用户决策 A1/B1）：不再整块删菜单，改为「保留菜单结构 + 非本页项禁用」。
 # 目的：公开面看得到控制台有这些页，但点不动，鼠标悬停给出原因；无 href ⇒ 不产生死链，
 # 也不违 JT-SEC-018（该守卫仍对任何 root-absolute href/src fail-closed）。
-NAV_ITEM_RE = re.compile(r"<a\b([^>]*)>([^<]*)</a>", re.S)
+# 2026-12-18（上游 CL949）：public 区「项目」父项由 <a> 改成 <button class="wc-drop-label">，
+# 下拉 children 2 枚 <a> ⇒ 上游 wc-nav 共 12 项（11 <a> + 1 button）。
+NAV_ITEM_RE = re.compile(
+    r'<a\b(?P<attrs>[^>]*)>(?P<label>[^<]*)</a>'
+    r'|<button\b(?P<battrs>[^>]*\bclass="[^"]*\bwc-drop-label\b[^"]*"[^>]*)>'
+    r'(?P<blabel>[^<]*)</button>',
+    re.S,
+)
 NAV_DISABLED_TITLE = "仅本地服务可访问"
-NAV_ITEMS_EXPECTED = 10          # 上游 wc-nav 当前项数；变化即中止（不猜）
+NAV_ITEMS_EXPECTED = 12          # 上游 wc-nav 当前项数（含「项目」父项 button）；变化即中止（不猜）
 NAV_CURRENT_MATCH = 'class="active" href="/index.html"'   # 本页（Dashboard）对应项
 NAV_BRAND_OLD = '<span class="wc-brand">Hermes 控制台</span>'
 # 2026-11-16（用户要求）：「公开镜像」从品牌文字里拆出来做成徽章；2026-12-16 用户裁定改文案「上游产物」。
@@ -308,23 +315,30 @@ def render_nav(nav_block: str) -> str:
     确定性：同输入 ⇒ 同输出（顺序、缩进、属性顺序全固定）。
     fail-closed：菜单项数 != NAV_ITEMS_EXPECTED 或找不到本页项 ⇒ 抛错中止（上游改结构时必须人工确认）。
     """
+    def _parts(m):
+        """<a> 与 <button class="wc-drop-label"> 两种项的 (attrs, label)。"""
+        if m.group("attrs") is not None:
+            return m.group("attrs"), m.group("label")
+        return m.group("battrs"), m.group("blabel")
+
     hits = list(NAV_ITEM_RE.finditer(nav_block))
     if len(hits) != NAV_ITEMS_EXPECTED:
         raise RuntimeError(
             f"wc-nav item count {len(hits)} != {NAV_ITEMS_EXPECTED} — upstream menu changed, aborting")
-    if not any(NAV_CURRENT_MATCH in h.group(1) for h in hits):
+    if not any(NAV_CURRENT_MATCH in _parts(h)[0] for h in hits):
         raise RuntimeError("wc-nav: current-page item (1acl) not found — aborting")
 
     # 命中最严档敏感词（SENSITIVE_CONTENT，如「飞书」）的菜单项**整项不渲染** ——
     # 这不是排版取舍：该词本身就在公开面禁列清单里（mirror 头 §3 / A1 边界）。
-    dropped = [h.group(2).strip() for h in hits if SENSITIVE_CONTENT.search(h.group(2))]
+    dropped = [_parts(h)[1].strip() for h in hits if SENSITIVE_CONTENT.search(_parts(h)[1])]
     if dropped:
         print(f"🔒 wc-nav: 公开面不列菜单项 {dropped}（命中最严档敏感词）")
 
     def repl(m):
-        attrs, label = m.group(1), m.group(2).strip()
-        if SENSITIVE_CONTENT.search(m.group(2)):
+        attrs, label = _parts(m)
+        if SENSITIVE_CONTENT.search(label):
             return ""                      # 整项移除（不是禁用：连名字都不出现）
+        label = label.strip()
         if NAV_CURRENT_MATCH in attrs:
             return f'<span class="wc-nav-item is-active" aria-current="page">{label}</span>'
         return (f'<span class="wc-nav-item is-disabled" aria-disabled="true" '
@@ -1079,14 +1093,20 @@ def _dash_selftest():
 
     # 2026-11-16（用户要求）：品牌文字里的「公开镜像」改成徽章；2026-12-16 用户裁定文案「上游产物」+ 位置移到品牌正下方
     def _nav_fixture(brand: str) -> str:
+        # 上游 CL949 形态：11 <a> + 1 个「项目」父项 button（wc-drop-label）= 12 项
         return ('<nav class="wc-nav"><span class="wc-brand">' + brand + '</span>'
                 '<a class="active" href="/index.html">Dashboard</a>'
+                '<span class="wc-drop"><button type="button" class="wc-drop-label" '
+                'aria-haspopup="true" aria-expanded="false">项目</button>'
+                '<span class="wc-menu"><a href="/a.html">A</a></span></span>'
                 + "".join(f'<a href="/p{i}.html">P{i}</a>' for i in range(9)) + "</nav>")
 
     _nav_out = render_nav(_nav_fixture("Hermes 控制台"))
     cases.append(("徽章渲染：旧品牌文案也命中（文案无关）",
                   'class="wc-tag" title="公开镜像 ｜ public mirror">上游产物<' in _nav_out
-                  and '<span class="wc-brand">Hermes 控制台<span class="wc-tag"' in _nav_out))
+                  and '<span class="wc-brand">Hermes 控制台<span class="wc-tag"' in _nav_out
+                  and ('<span class="wc-nav-item is-disabled" aria-disabled="true" '
+                       'title="仅本地服务可访问">项目</span>') in _nav_out))
     _nav_now = render_nav(_nav_fixture("HM 控制台"))
     cases.append(("徽章渲染：当前上游文案 HM 控制台（2026-12-16 漂移回归）",
                   '<span class="wc-brand">HM 控制台<span class="wc-tag"' in _nav_now
