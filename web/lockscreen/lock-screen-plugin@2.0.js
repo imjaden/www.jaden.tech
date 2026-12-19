@@ -165,6 +165,8 @@ class LockScreen {
     this.lockTimer = null;
     this.isLocked = false;
     this.verifying = false;
+    this.verifySeq = 0;        // 验证代次：lock/unlock/新验证都会 ++，迟到响应据此丢弃（r1 Y3）
+    this._verifyController = null;
 
     // 合并主题清单（预设 + config.themes 自定义）
     this.themes = Object.assign(
@@ -627,6 +629,7 @@ class LockScreen {
     if (enteredPin.length !== this.config.pinLength) return;
 
     if (this.config.verifyMode === 'cloud') {
+      const seq = ++this.verifySeq;
       this.verifying = true;
       this.errorMessage.classList.add('hidden');
       if (this.verifyStatusEl) {
@@ -637,9 +640,13 @@ class LockScreen {
       try {
         res = await this.cloudVerify(enteredPin);
       } finally {
-        this.verifying = false;
-        this.hideVerifyStatus();
+        if (seq === this.verifySeq) {
+          this.verifying = false;
+          this.hideVerifyStatus();
+        }
       }
+      // 迟到响应（期间 lock()/unlock()/新一轮验证已推进代次）⇒ 丢弃，不动锁屏态/输入/令牌
+      if (seq !== this.verifySeq) return;
       if (res && res.ok) {
         this.unlock();
         return;
@@ -680,6 +687,7 @@ class LockScreen {
     const url = String(c.url).replace(/\/+$/, '') + '/rest/v1/rpc/' + fn;
     const timeoutMs = c.timeoutMs || 8000;
     const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    this._verifyController = controller;
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const resp = await fetch(url, {
@@ -700,6 +708,7 @@ class LockScreen {
       return { ok: false, error: 'network' };
     } finally {
       if (timer) clearTimeout(timer);
+      if (this._verifyController === controller) this._verifyController = null;
     }
   }
 
@@ -739,6 +748,10 @@ class LockScreen {
     this.currentPin = [];
     this.updatePinInputs();
     this.resetValidityOption();
+    this.verifySeq++;
+    if (this._verifyController) {
+      try { this._verifyController.abort(); } catch (e) {}
+    }
     this.verifying = false;
     this.hideVerifyStatus();
     this.errorMessage.classList.add('hidden');
@@ -777,6 +790,7 @@ class LockScreen {
     this.errorMessage.textContent = this.strings.error;
     this.currentPin = [];
     this.updatePinInputs();
+    this.verifySeq++;
     this.verifying = false;
     this.hideVerifyStatus();
     this.isLocked = false;
@@ -802,6 +816,7 @@ class LockScreen {
     this.errorMessage.classList.add('hidden');
     this.currentPin = [];
     this.updatePinInputs();
+    this.verifySeq++;
     this.verifying = false;
     this.hideVerifyStatus();
     this.isLocked = false;
