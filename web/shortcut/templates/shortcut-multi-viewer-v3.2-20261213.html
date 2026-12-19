@@ -17,6 +17,13 @@ window.__CFG__ = {
   INJECT_WEIGHT: "WEIGHT_JSON"    // 体重 JSON 对象       ← {{WEIGHT_JSON}}
 };
 
+/* CL100 · Supabase 只读取数（http/https 页面生效；file:// 仍用内嵌数据） */
+const SUPA_CFG = {
+  url: "https://wbbjgpsxkhomvwxgjfov.supabase.co",
+  key: "sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS",  // gitleaks:allow
+  table: "daily_records"
+};
+
 /* ============================================================
    ★ 体脂率形象化配置（weight 视图专用，可手工调整）
    sprite.columns：男性条形图档位数量；levels：由低到高档位标签
@@ -68,7 +75,8 @@ const BF_FIGURE = {
        timestamp 兼容 updated-at 等写法；数值解析支持千分位与单位后缀。
    10. v3.0 围度视图新增「三围历史」：指标为行、日期为列（由近到远），
        首行首列冻结；标题行 ＋ 按钮可录入新记录，保存时写入浏览器缓存并
-       复制 JSON 到剪贴板，粘回下方 BWH_HISTORY 数组即可固化。
+       复制 JSON 到剪贴板，粘回下方 BWH_HISTORY 数组即可固化（CL104 起改为
+       「提交」→ Supabase daily_bwh_records，RPC submit_bwh 库侧校验去重）。
        旧注入里的 VIEW_TYPE="daily" 自动映射为 checkin，不弹错误提示
    11. v3.1 视图更名：睡眠报告 / 体重报告 / 每日打卡 / BWH记录卡；
        BWH 视图移除「四肢围度」，「距目标围度差值」更名「当前数据」、
@@ -293,13 +301,22 @@ const BF_FIGURE = {
     font-size: 12px; line-height: 1.6;
   }
 
-  /* 完整性弹窗 */
+  /* 完整性弹窗（底部抽屉） */
   .modal-mask {
-    position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 50;
-    display: none; align-items: center; justify-content: center; padding: 20px;
+    position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 50;
+    display: none; align-items: flex-end; justify-content: center;
   }
   .modal-mask.show { display: flex; }
-  .modal-panel { background: #fff; border-radius: 16px; width: 100%; max-width: 340px; padding: 16px; }
+  .modal-panel {
+    background: #fff; border-radius: 18px 18px 0 0; width: 100%; max-width: none;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    max-height: 88vh; overflow-y: auto; animation: sheetUp .22s ease;
+  }
+  .modal-panel::before, .hmodal::before {
+    content: ""; display: block; width: 26px; height: 5px; border-radius: 99px;
+    background: #d0d3d9; margin: 4px auto 10px;
+  }
+  @keyframes sheetUp { from { transform: translateY(28px); opacity: .7; } to { transform: none; opacity: 1; } }
   .modal-head { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
   .ov-row { padding: 10px 12px; border-radius: 8px; margin-top: 8px; font-size: 13px; border-left: 3px solid transparent; }
   .ov-row.ok      { background: #eaf7ee; border-left-color: #27ae60; }
@@ -307,7 +324,7 @@ const BF_FIGURE = {
   .ov-row.missing { background: #fdecea; border-left-color: #e74c3c; }
   .ov-line1 { display: flex; align-items: center; gap: 8px; }
   .ov-dot { width: 18px; flex-shrink: 0; }
-  .ov-label { flex: 1; font-weight: 600; }
+  .ov-label { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ov-date { font-size: 11px; color: #86909c; }
   .ov-state { font-size: 11px; font-weight: 600; min-width: 44px; text-align: right; }
   .ov-row.ok .ov-state      { color: #1e8e4a; }
@@ -368,10 +385,14 @@ const BF_FIGURE = {
   /* ---------- 录入弹窗 ---------- */
   .hmodal-mask {
     position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 80;
-    display: none; align-items: center; justify-content: center; padding: 18px;
+    display: none; align-items: flex-end; justify-content: center;
   }
   .hmodal-mask.show { display: flex; }
-  .hmodal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 340px; }
+  .hmodal {
+    background: #fff; border-radius: 18px 18px 0 0; width: 100%; max-width: none;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    max-height: 88vh; overflow-y: auto; animation: sheetUp .22s ease;
+  }
   .hmodal-h { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
   .hf-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
   .hf-row label { font-size: 11.5px; color: #86909c; width: 62px; flex: 0 0 62px; }
@@ -480,7 +501,7 @@ const BF_FIGURE = {
     } catch (e) { return "sleep"; }
   }
   const CFG = safeCfg();
-  const INJECT_DATE = CFG.INJECT_DATE || "";
+  let INJECT_DATE = CFG.INJECT_DATE || "";
   const VIEW_TYPE_SAFE = (typeof VIEW_TYPE === "undefined" || !VIEW_TYPE) ? detectViewType() : VIEW_TYPE;
 
   /* ============================================================
@@ -527,9 +548,24 @@ const BF_FIGURE = {
       "Exercise": ["Exercise", "CheckinExercise", "checkin-exercise", "DailyExercise", "daily-exercise", "exercise", "运动", "运动记录"]
     }
   };
+  /* CL102：键归一（源键 snake `sleep_duration` / 旧 kebab `sleep-duration` / CamelCase 大小写） */
+  function normKey(k) {
+    return String(k).toLowerCase().trim().replace(/[_\s]+/g, "-");
+  }
   function pickField(obj, names) {
     for (let i = 0; i < names.length; i++) {
       const v = obj[names[i]];
+      if (v !== undefined && v !== null && v !== "") return v;
+    }
+    const norm = {};
+    Object.keys(obj || {}).forEach(function (k) {
+      const n = normKey(k);
+      if (!(n in norm)) norm[n] = k;
+    });
+    for (let i = 0; i < names.length; i++) {
+      const k = norm[normKey(names[i])];
+      if (k === undefined) continue;
+      const v = obj[k];
       if (v !== undefined && v !== null && v !== "") return v;
     }
     return undefined;
@@ -600,6 +636,27 @@ const BF_FIGURE = {
     else if (diff === -1) tag = "明天";
     else tag = (-diff) + "天后";
     return fmtYmd(d) + "（" + tag + "）";
+  }
+  /* 时间戳相对值（无「今天，」前缀）：刚刚 / N分钟前 / N小时前 / N天前 */
+  function relFromTs(ts) {
+    const m = String(ts == null ? "" : ts).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return "";
+    const dt = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    const mins = Math.round((Date.now() - dt.getTime()) / 60000);
+    if (mins < 1) return "刚刚";
+    if (mins < 60) return mins + "分钟前";
+    if (mins < 1440) return Math.round(mins / 60) + "小时前";
+    return Math.round(mins / 1440) + "天前";
+  }
+  /* 日期时间文本：优先 timestamp → 「YYYY/MM/DD (N分钟前)」；无 timestamp → dateLabel「YYYY/MM/DD（今天）」 */
+  function stampDateText(ts, fallbackDateStr) {
+    const m = String(ts == null ? "" : ts).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (m) {
+      const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+      const rel = relFromTs(ts);
+      return fmtYmd(d) + (rel ? " (" + rel + ")" : "");
+    }
+    return dateLabel(fallbackDateStr);
   }
   function dayDiff(ds) {
     const d = parseYmd(ds);
@@ -889,10 +946,10 @@ const BF_FIGURE = {
         const diff = dayDiff(f.date);
         stateText = "提示" + (diff !== null && diff > 0 ? " · 过期 " + diff + " 天" : "");
       } else stateText = "异常";
-      const dateTxt = f.date ? dateLabel(f.date) : "—";
+      const obj = normalizeRec(mod.key, parseInjected(CFG[mod.cfg]));
+      const dateTxt = f.date ? stampDateText(obj && obj.timestamp, f.date) : "—";
       const tail = isSelf ? '<span class="ov-self">本页</span>'
         : '<a class="ov-link" href="' + mod.file + '">打开</a>';
-      const obj = normalizeRec(mod.key, parseInjected(CFG[mod.cfg]));
       const metric = overviewMetric(mod.key, obj);
       return '<div class="ov-row ' + f.state + '">' +
         '<div class="ov-line1">' +
@@ -1389,7 +1446,7 @@ const BF_FIGURE = {
         const diff = dayDiff(f.date);
         stateText = "提示" + (diff !== null && diff > 0 ? " · 过期 " + diff + " 天" : "");
       } else stateText = "异常";
-      const dateTxt = f.date ? (todayRelText(obj && obj.timestamp) || dateLabel(f.date)) : "——";
+      const dateTxt = f.date ? stampDateText(obj && obj.timestamp, f.date) : "——";
       const metric = f.state === "missing" ? "未接收到该模块数据" : overviewMetric(mod.key, obj);
       const metricHtml = f.state === "missing" ? metric
         : '<span class="ov-date-inline">' + dateTxt + '</span> · ' + metric;
@@ -1423,7 +1480,7 @@ const BF_FIGURE = {
   }
 
   function renderHeader(rec) {
-    const dateStr = dateLabel(rec && rec.date, INJECT_DATE);
+    const dateStr = stampDateText(rec && rec.timestamp, (rec && rec.date) || INJECT_DATE);
     $("titleMain").textContent = META.pageTitle;
     $("titleDate").innerHTML = dateStr + (usingSample ? '<span class="sample-tag">示例数据</span>' : "");
     document.title = META.pageTitle + " · " + dateStr;
@@ -1571,6 +1628,18 @@ const BF_FIGURE = {
     $("histMask").classList.add("show");
   };
   window.closeHist = function () { $("histMask").classList.remove("show"); };
+  /* CL104：提交到 Supabase daily_bwh_records（RPC submit_bwh，publishable key 只读+函数校验） */
+  function supaBwhSubmit(payload) {
+    const hdr = { "Content-Type": "application/json", apikey: SUPA_CFG.key, Authorization: "Bearer " + SUPA_CFG.key };
+    return fetch(SUPA_CFG.url + "/rest/v1/rpc/submit_bwh", { method: "POST", headers: hdr, body: JSON.stringify(payload) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          let j = null; try { j = JSON.parse(t); } catch (e) {}
+          if (!r.ok) throw new Error((j && (j.message || j.hint)) || ("HTTP " + r.status));
+          return j;
+        });
+      });
+  }
   window.saveHist = function () {
     const d = String($("hfDate").value || "").replace(/-/g, "");
     const nv = function (id) { const v = parseFloat($(id).value); return isNaN(v) ? null : +v.toFixed(1); };
@@ -1580,13 +1649,43 @@ const BF_FIGURE = {
       armRelax: nv("hfArmRelax"), armFlex: nv("hfArmFlex"), thigh: nv("hfThigh"), calf: nv("hfCalf")
     };
     if (rec.waist == null || rec.hip == null || rec.chest == null) { htoast("腰围 / 臀围 / 胸围 必填"); return; }
-    const cache = histCache().filter(function (r) { return String(r.date) !== d; });
-    cache.push(rec);
-    try { localStorage.setItem(HIST_KEY, JSON.stringify(cache)); } catch (e) {}
-    copyText("  " + JSON.stringify(rec));
-    window.closeHist();
-    render();
-    htoast("已保存并复制 JSON，粘进 BWH_HISTORY 数组即可固化");
+    const rng = [["腰围", rec.waist, 60, 120], ["臀围", rec.hip, 70, 130], ["胸围", rec.chest, 70, 130],
+      ["臂围松", rec.armRelax, 18, 40], ["臂围紧", rec.armFlex, 20, 45], ["大腿围", rec.thigh, 40, 65], ["小腿围", rec.calf, 25, 50]];
+    for (let i = 0; i < rng.length; i++) {
+      const nm = rng[i][0], v = rng[i][1], lo = rng[i][2], hi = rng[i][3];
+      if (v != null && (v < lo || v > hi)) { htoast(nm + " 超出合理范围 " + lo + "–" + hi); return; }
+    }
+    const payload = { p_date: d, p_waist: rec.waist, p_hip: rec.hip, p_chest: rec.chest,
+      p_arm_relax: rec.armRelax, p_arm_flex: rec.armFlex, p_thigh: rec.thigh, p_calf: rec.calf, p_force: false };
+    htoast("提交中…");
+    supaBwhSubmit(payload).then(function (res) {
+      if (res && res.code === 409 && res.state === "duplicate_diff") {
+        const ex = res.row || {};
+        const ok = window.confirm("该日期已有不同数据（腰 " + ex.waist + " / 臀 " + ex.hip + " / 胸 " + ex.chest + "），是否覆盖？");
+        if (!ok) { htoast("已取消（保留原记录）"); return null; }
+        payload.p_force = true;
+        return supaBwhSubmit(payload);
+      }
+      return res;
+    }).then(function (res) {
+      if (!res) return;
+      if (res.code === 200 && (res.state === "created" || res.state === "updated")) {
+        const cache = histCache().filter(function (r) { return String(r.date) !== d; });
+        cache.push(rec);
+        try { localStorage.setItem(HIST_KEY, JSON.stringify(cache)); } catch (e) {}
+        window.closeHist();
+        render();
+        const notes = res.notes || [];
+        htoast(notes.length ? ("已提交（" + notes.join("；") + "），待 AI 复核") : "已提交，待 AI 复核");
+      } else if (res.code === 200 && res.state === "duplicate_same") {
+        htoast("该日期已存在相同数据（未变更）");
+      } else {
+        htoast(res.message || "提交失败");
+      }
+    }).catch(function (e) {
+      try { console.warn("BWH 提交失败:", e); } catch (_) {}
+      htoast("提交失败：" + (e && e.message ? e.message : e));
+    });
   };
 
   function render() {
@@ -1626,7 +1725,96 @@ const BF_FIGURE = {
   }
   window.togglePrivacy = togglePrivacy;
 
-  render();
+  /* CL100 · Supabase 取数：http(s) 页面按域各取最新有值行；失败/超时(2.5s) 回退内嵌 INJECT */
+  function supaRowToObj(row) {
+    if (!row || typeof row !== "object") return null;
+    const o = {};
+    Object.keys(row).forEach(function (k) {
+      if (k === "id" || k === "created_at" || k === "updated_at" || row[k] == null) return;
+      o[k.replace(/_/g, "-")] = row[k];
+    });
+    return o;
+  }
+  function supaMapFromRows(rows) {
+    const out = {};
+    if (!rows) return out;
+    if (rows.sleep && rows.sleep.sleep_timestamp != null) {
+      const o = supaRowToObj(rows.sleep);
+      o.timestamp = rows.sleep.sleep_timestamp;
+      out.INJECT_SLEEP = o;
+      if (rows.sleep.date) out.INJECT_DATE = String(rows.sleep.date);
+    }
+    if (rows.weight && rows.weight.weight_timestamp != null) {
+      const o = supaRowToObj(rows.weight);
+      o.timestamp = rows.weight.weight_timestamp;
+      out.INJECT_WEIGHT = o;
+    }
+    if (rows.bwh && rows.bwh.bwh_timestamp != null) {
+      const o = supaRowToObj(rows.bwh);
+      const m = String(rows.bwh.bwh_timestamp).match(/^(\d{4})-?(\d{2})-?(\d{2})/);
+      o.date = m ? (m[1] + m[2] + m[3]) : String(rows.bwh.date || "");
+      o.timestamp = rows.bwh.bwh_timestamp;
+      out.INJECT_BWH = o;
+    }
+    if (rows.checkin && rows.checkin.checkin_timestamp != null) {
+      const o = supaRowToObj(rows.checkin);
+      o.timestamp = rows.checkin.checkin_timestamp;
+      out.INJECT_CHECKIN = o;
+    }
+    return out;
+  }
+  function supaFetchMap() {
+    try {
+      if (typeof SUPA_CFG === "undefined" || !SUPA_CFG || !SUPA_CFG.url || !SUPA_CFG.key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      const base = SUPA_CFG.url + "/rest/v1/" + SUPA_CFG.table + "?select=*&order=date.desc&limit=1&";
+      const q = {
+        sleep: base + "sleep_timestamp=not.is.null",
+        weight: base + "weight_timestamp=not.is.null",
+        bwh: base + "bwh_timestamp=not.is.null",
+        checkin: base + "checkin_timestamp=not.is.null"
+      };
+      const hdr = { apikey: SUPA_CFG.key };
+      const keys = Object.keys(q);
+      const all = Promise.all(keys.map(function (k) {
+        return fetch(q[k], { headers: hdr }).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(function (rows) {
+          return [k, (Array.isArray(rows) && rows.length) ? rows[0] : null];
+        });
+      })).then(function (pairs) {
+        const m = {};
+        pairs.forEach(function (p) { m[p[0]] = p[1]; });
+        return m;
+      });
+      let timer = null;
+      const timeout = new Promise(function (_, rej) {
+        timer = setTimeout(function () { rej(new Error("timeout")); }, 2500);
+      });
+      return Promise.race([all, timeout]).then(function (m) {
+        if (timer) clearTimeout(timer);
+        return supaMapFromRows(m);
+      }).catch(function (e) {
+        if (timer) clearTimeout(timer);
+        try { console.warn("Supabase 取数失败，回退内嵌数据:", e); } catch (_) {}
+        return null;
+      });
+    } catch (e) { return null; }
+  }
+  function bootWithSupa() {
+    const p = supaFetchMap();
+    if (!p) { render(); return; }
+    p.then(function (m) {
+      if (m) {
+        Object.keys(m).forEach(function (k) { CFG[k] = m[k]; });
+        if (m.INJECT_DATE) INJECT_DATE = m.INJECT_DATE;
+      }
+      render();
+    });
+  }
+
+  bootWithSupa();
 })();
 </script>
 <div class="hmodal-mask" id="histMask" onclick="closeHist()">
@@ -1642,7 +1830,7 @@ const BF_FIGURE = {
     <div class="hf-row"><label>小腿围 cm</label><input id="hfCalf" type="number" step="0.1" inputmode="decimal" placeholder="34.5"></div>
     <div class="hmodal-b">
       <button onclick="closeHist()">取消</button>
-      <button class="primary" onclick="saveHist()">保存并复制 JSON</button>
+      <button class="primary" onclick="saveHist()">提交</button>
     </div>
   </div>
 </div>

@@ -41,43 +41,54 @@ const FIGURE_UI = {
 
 /* ===== Shortcut 注入区（仅此处需改） ===== */
 window.__CFG__ = {
-  INJECT_DATE: "20261217",            // 本报告日期 YYYYMMDD     ← {{DATA_DATE}}
+  INJECT_DATE: "20261218",            // 本报告日期 YYYYMMDD     ← {{DATA_DATE}}
   INJECT_DATA: {
-    "date": "20261217",
-    "temperature": "-1°C",
-    "humidity": "79",
-    "air-quality-index": "78",
-    "wind-speed": "2.652 km/h",
-    "sleep-duration": 8.35,
-    "sleep-deep": 2.28,
-    "sleep-bpm": 59,
-    "sleep-rating": 99,
-    "sleep-balance": 9.16,
-    "sleep-recharge": 104,
-    "sleep-debt": 0.0,
-    "sleep-start": "26/12/16, Wed, 23:21",
-    "sleep-end": "26/12/17, Thu, 08:02",
-    "sleep-timestamp": "2026-12-17 08:28:00",
-    "weight": 60.6,
-    "weight-timestamp": "2026-12-17 08:28:00",
-    "body-fat-percentage": 15.6,
-    "total-calories": 20.77,
-    "calories-timestamp": "2026-12-17 08:28:00",
-    "walking-running-distance": 0.16,
-    "steps": 208,
-    "exercise-minutes": 0,
-    "walking-heart-rate": 0,
-    "stand-minutes": 2,
-    "bwh-waist": 80.5,
-    "bwh-hip": 84,
-    "bwh-chest": 90,
-    "bwh-arm-relax": 26.5,
-    "bwh-arm-flex": 29.5,
-    "bwh-thigh": 51.5,
-    "bwh-calf": 34,
-    "bwh-timestamp": "2026-12-14 15:42:07",
-    "timestamp": "2026-12-17 08:28:00"
+    "date": "20261218",
+    "temperature": "3°C",
+    "humidity": "53",
+    "air_quality_index": "",
+    "wind_speed": "11.316 km/h",
+    "sleep_duration": 8.82,
+    "sleep_deep":1.26 ,
+    "sleep_bpm": 58,
+    "sleep_rating": 88,
+    "sleep_balance": 9.09,
+    "sleep_recharge": 110,
+    "sleep_debt": 0.0,
+    "sleep_start": "26/12/17, Thu, 23:15",
+    "sleep_end": "26/12/18, Fri, 08:04",
+    "sleep_timestamp":  "2026-12-18 16:28:16",
+    "weight": 60.7,
+    "weight_timestamp": "2026-12-18 16:28:16",
+    "body_fat_percentage": 15.5,
+    "total_calories": 347.99,
+    "calories_timestamp": "2026-12-18 16:28:16",
+    "walking_running_distance": 5.81,
+    "steps": 7139,
+    "exercise_minutes": 30,
+    "walking_heart_rate": 30,
+    "stand_minutes": 79,
+    "bwh_waist": 80.5,
+    "bwh_hip": 84,
+    "bwh_chest": 90,
+    "bwh_arm_relax": 26.5,
+    "bwh_arm_flex": 29.5,
+    "bwh_thigh": 51.5,
+    "bwh_calf": 34,
+    "bwh_timestamp": "2026-12-14 15:42:07",
+    "english_practice": "done",
+    "uni_course": "done",
+    "exercise": "indoor sports",
+    "checkin_timestamp": "2026-12-18 16:28:16",
+    "timestamp": "2026-12-18 16:28:16"
 }      // 当日汇总 JSON 对象      ← {{DAILY_DATA_JSON}}
+};
+
+/* CL100 · Supabase 只读取数（http/https 页面生效；file:// 仍用内嵌数据） */
+const SUPA_CFG = {
+  url: "https://wbbjgpsxkhomvwxgjfov.supabase.co",
+  key: "sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS",  // gitleaks:allow
+  table: "daily_records"
 };
 </script>
 <!--
@@ -131,7 +142,7 @@ window.__CFG__ = {
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>身体健康报告 · v1.10</title>
+<title>健康看板 · v1.10</title>
 <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -159,8 +170,14 @@ window.__CFG__ = {
   .title-main { font-size: 17px; font-weight: 700; }
   .title-date { font-size: 12px; color: #86909c; font-style: normal; margin-top: 2px; letter-spacing: .1px; }
   .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .header-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .header-bottom .header-actions { margin-left: auto; }
+  .header-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+  .header-info { display: flex; flex-direction: column; min-width: 0; }
+  .header-info > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-bottom .header-actions { margin-left: 0; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .header-bottom .header-actions .badge {
+    width: 78px; height: 20px; min-width: 0; padding: 0 8px; border-radius: 8px; justify-content: center;
+    flex-direction: row; gap: 4px; font-size: 12px; letter-spacing: .2px; white-space: nowrap;
+  }
   .sub { font-size: 12px; color: #86909c; margin-top: 2px; line-height: 1.5; }
   .sub .chk-state { color: #1e8e4a; font-weight: 600; }
   .sub .chk-state.none { color: #c97412; }
@@ -357,6 +374,14 @@ window.__CFG__ = {
   .ov-metric { margin: 3px 0 0 22px; font-size: 11px; color: #4e5969; line-height: 1.55; }
   .modal-tip { font-size: 11px; color: #86909c; margin-top: 12px; line-height: 1.6; }
   .modal-close.solid { background: #1d2129; color: #fff; }
+  /* ---------- CL104 BWH 录入表单 ---------- */
+  .bwhf { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .bwhf label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #4e5969; }
+  .bwhf input { width: 55%; font-size: 16px; padding: 8px 10px; border: 1px solid #e5e6eb; border-radius: 10px; background: #f7f8fa; color: #1d2129; outline: none; }
+  .bwhf input:focus { border-color: #2563c9; background: #fff; }
+  .bwhf-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .bwhf-actions .modal-close { flex: 1; width: auto; margin-top: 0; }
+
   /* ---------- 身体类型矩阵 ---------- */
   #typeChart { margin-top: 2px; }
   .tc-axis { display: flex; align-items: stretch; gap: 5px; }
@@ -544,22 +569,22 @@ window.__CFG__ = {
 
   <div class="header">
     <div class="title-row">
-      <div class="title-main">身体健康报告</div>
+      <div class="title-main">健康看板</div>
       <div class="title-date" id="titleDate"></div>
     </div>
     <div class="header-bottom">
-      <div class="title-date title-temperature" id="titleTemperature"></div>
-      <div class="sub" id="subInfo">
-        
+      <div class="header-info">
+        <div class="title-date title-temperature" id="titleTemperature"></div>
+        <div class="sub" id="subInfo"></div>
       </div>
       <div class="header-actions">
-        <button id="freshBtn" class="badge green" onclick="openFresh()" title="数据新鲜度">
-          <span id="freshText">100%</span>
-          <span class="icon">📊</span>
-        </button>
         <button id="privacyBtn" class="badge wide blue" onclick="openType()" title="身体类型">
-          <span id="privacyText">健康</span>
           <span class="icon">💪</span>
+          <span id="privacyText">健康</span>
+        </button>
+        <button id="freshBtn" class="badge green" onclick="openFresh()" title="数据新鲜度">
+          <span class="icon">📊</span>
+          <span id="freshText">100%</span>
         </button>
       </div>
     </div>
@@ -626,7 +651,7 @@ window.__CFG__ = {
           <button onclick="openReport('sleep-report.html')">睡眠</button>
           <button onclick="openReport('weight-report.html')">体重</button>
           <button onclick="openReport('checkin-report.html')">打卡</button>
-          <button onclick="openReport('bwh-report.html')">围度</button>
+          <button onclick="openReport('bwh-report.html')">BWH</button>
         </div>
       </div>
       <div class="modal-tip">
@@ -662,12 +687,36 @@ window.__CFG__ = {
   </div>
 </div>
 
+<!-- BWH 录入抽屉（CL104） -->
+<div class="sheet-mask" id="bwhAddMask" onclick="closeBwhAdd()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
+    <div class="sheet-body">
+      <div class="modal-head">📏 添加 BWH 记录</div>
+      <div class="bwhf">
+        <label>日期<input id="bafDate" type="date"></label>
+        <label>腰围 cm<input id="bafWaist" type="number" step="0.1" inputmode="decimal" placeholder="80.5"></label>
+        <label>臀围 cm<input id="bafHip" type="number" step="0.1" inputmode="decimal" placeholder="84.5"></label>
+        <label>胸围 cm<input id="bafChest" type="number" step="0.1" inputmode="decimal" placeholder="91.5"></label>
+        <label>臂围松 cm<input id="bafArmRelax" type="number" step="0.1" inputmode="decimal" placeholder="27.5"></label>
+        <label>臂围紧 cm<input id="bafArmFlex" type="number" step="0.1" inputmode="decimal" placeholder="29.5"></label>
+        <label>大腿围 cm<input id="bafThigh" type="number" step="0.1" inputmode="decimal" placeholder="51.0"></label>
+        <label>小腿围 cm<input id="bafCalf" type="number" step="0.1" inputmode="decimal" placeholder="34.5"></label>
+      </div>
+      <div class="bwhf-actions">
+        <button class="modal-close" onclick="closeBwhAdd()">取消</button>
+        <button class="modal-close solid" onclick="submitBwhAdd()">提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 围度历史记录弹窗 -->
 <div class="sheet-mask" id="histMask" onclick="closeHist()">
   <div class="sheet" onclick="event.stopPropagation()">
     <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
     <div class="sheet-body">
-      <div class="modal-head">📏 围度历史记录</div>
+      <div class="modal-head">📏 BWH 历史记录</div>
       <div id="histBody"></div>
     </div>
     <button class="modal-close solid" onclick="closeHist()">关闭</button>
@@ -1748,6 +1797,7 @@ function lazyImgSrc(el, url) {
     let right = '<span class="c">' + okCount + "/" + valid.length + ' 达标</span>';
     if (ago.t) right += '<span class="gtime ' + ago.cls + '">' + ago.t + "</span>";
     if (key === "bwh") {
+      right += '<button class="act-btn" title="添加 BWH 记录" onclick="event.stopPropagation();openBwhAdd()">＋</button>';
       right += '<button class="act-btn" title="历史记录" onclick="event.stopPropagation();openHist()">📜</button>';
     }
     if (key === "weight") {
@@ -1865,7 +1915,7 @@ function lazyImgSrc(el, url) {
       (CONFIG.showSex ? " · " + (CONFIG.sex === "male" ? "男" : "女") : ""),
       weightM, "weight", d.weightTs);
     html += groupHtml("活动", "🏃 站立 " + fv(d.standMin, 0) + " min · 步行心率 " + fv(d.walkingHr, 0) + " bpm", actM, "activity", d.calTs || d.updatedAt);
-    html += groupHtml("围度", "📏 七围 · 目标值参照 BWH 方案", bwhM, "bwh", d.bwhTs);
+    html += groupHtml("BWH", "📏 七围 · 目标值参照 BWH 方案", bwhM, "bwh", d.bwhTs);
     $("page").innerHTML = html;
     applyFold();
 
@@ -1875,7 +1925,7 @@ function lazyImgSrc(el, url) {
     $("titleTemperature").textContent = _wx;
     $("titleTemperature").style.display = _wx ? "" : "none";
     $("subInfo").innerHTML = subHtml(d);
-    document.title = "身体健康报告 · v" + APP_VERSION.major + "." + APP_VERSION.minor + " · " + titleRelText(d);
+    document.title = "健康看板 · v" + APP_VERSION.major + "." + APP_VERSION.minor + " · " + titleRelText(d);
   }
 
   function stColor(l) { return CL[l] || CL.info; }
@@ -1952,9 +2002,8 @@ function lazyImgSrc(el, url) {
       const dt = parseLocal(stamp.text);
       if (dt) {
         const ymd = dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0");
-        const hm = String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0");
         const rel = relTime(dt);
-        return ymd + " " + hm + (rel ? " (" + rel + ")" : "");
+        return ymd + (rel ? " (" + rel + ")" : "");
       }
     }
     const dd = parseYmd(d.date) || new Date();
@@ -1971,7 +2020,7 @@ function lazyImgSrc(el, url) {
     const relDay = dateLabel(d.date).replace(/^.*（/, "").replace("）", "");
     return relDay || "最新";
   }
-  const GNAME = { sleep: "睡眠", weight: "体重", activity: "活动", bwh: "围度" };
+  const GNAME = { sleep: "睡眠", weight: "体重", activity: "活动", bwh: "BWH" };
   function rankSt(m) { const l = m.st(m.v).l; return l === "bad" ? -1 : l === "warn" ? 0 : 1; }
   /* 参考类指标（推导值 / 平衡值）不抢标题位，只在没有硬指标异常时提示 */
   const SOFT = { "sleep-balance": 1, "ffm": 1, "bmr": 1, "tdee": 1, "sleep-recharge": 1 };
@@ -2012,6 +2061,39 @@ function lazyImgSrc(el, url) {
     return f < 10 ? { t: "消瘦型", l: "warn" } : f < 20 ? { t: "偏瘦型", l: "low" } : { t: "隐形肥胖", l: "warn" };
   }
 
+  /* ---------- Supabase 提交回执（SUPABASE_SUBMIT_DATA） ---------- */
+  function parseSubmitData(v) {
+    if (v == null || v === "") return null;
+    if (typeof v === "string") {
+      const s = v.trim();
+      if (!s || /^[A-Z][A-Z0-9_]*$/.test(s)) return null;     // 未替换占位符
+      try { v = JSON.parse(s); } catch (e) { return null; }
+    }
+    if (!v || typeof v !== "object") return null;
+    if (v.state == null && v.code == null) return null;
+    return v;
+  }
+  function submitRowHtml() {
+    const sub = parseSubmitData(CFG.INJECT_SUPABASE_SUBMIT_DATA);
+    if (!sub) {
+      return '<div class="ov-row missing">' +
+        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">提交 Supabase</span>' +
+        '<span class="ov-state">未注入</span></div>' +
+        '<div class="ov-metric">未收到 SUPABASE_SUBMIT_DATA</div>' +
+        "</div>";
+    }
+    const code = sub.code != null ? String(sub.code) : "--";
+    const okState = String(sub.state || "").toLowerCase() === "success" || code === "200" || code === "201";
+    const st = parseStamp(sub.timestamp || "");
+    const when = todayRelText(st.text) || st.text || "--";
+    const dd = (sub.data && sub.data.date) ? String(sub.data.date) : "";
+    const metric = when + " · HTTP " + (sub.code != null ? sub.code : "--") + (dd ? " · 数据 " + dd : "");
+    return '<div class="ov-row ' + (okState ? "ok" : "stale") + '">' +
+      '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">提交 Supabase</span>' +
+      '<span class="ov-state">' + (okState ? "成功" : "失败") + '</span></div>' +
+      '<div class="ov-metric">' + metric + "</div>" +
+      "</div>";
+  }
   /* ---------- 新鲜度 ---------- */
   function renderFresh() {
     const d = state.data;
@@ -2026,7 +2108,7 @@ function lazyImgSrc(el, url) {
     const stamp = parseStamp(d.updatedAt);
     const groups = [
       { k: "sleep", n: "睡眠" }, { k: "weight", n: "体重" },
-      { k: "activity", n: "活动" }, { k: "bwh", n: "围度" }
+      { k: "activity", n: "活动" }, { k: "bwh", n: "BWH" }
     ];
     const cover = groups.map(g => {
       const all = state.list.filter(m => m.g === g.k);
@@ -2051,7 +2133,8 @@ function lazyImgSrc(el, url) {
         '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">覆盖范围</span>' +
         '<span class="ov-state">' + totalHas + "/" + totalAll + " 项</span></div>" +
         '<div class="ov-metric">' + cover + "</div>" +
-      "</div>";
+      "</div>" +
+      submitRowHtml();
 
     const btn = $("freshBtn");
     const pct = totalAll ? totalHas / totalAll : 0;
@@ -2438,6 +2521,72 @@ function lazyImgSrc(el, url) {
     h += "</tbody></table></div>";
     $("histBody").innerHTML = h;
   }
+  /* ===== CL104：BWH 录入（底部抽屉 → Supabase daily_bwh_records / RPC submit_bwh） ===== */
+  window.openBwhAdd = function () {
+    const t = new Date();
+    $("bafDate").value = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    ["bafWaist", "bafHip", "bafChest", "bafArmRelax", "bafArmFlex", "bafThigh", "bafCalf"].forEach(function (id) { $(id).value = ""; });
+    $("bwhAddMask").classList.add("show");
+    applySheetUI();
+    lockBody(true);
+  };
+  window.closeBwhAdd = function () {
+    $("bwhAddMask").classList.remove("show");
+    lockBody(false);
+  };
+  function supaBwhSubmit(payload) {
+    const hdr = { "Content-Type": "application/json", apikey: SUPA_CFG.key, Authorization: "Bearer " + SUPA_CFG.key };
+    return fetch(SUPA_CFG.url + "/rest/v1/rpc/submit_bwh", { method: "POST", headers: hdr, body: JSON.stringify(payload) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          let j = null; try { j = JSON.parse(t); } catch (e) {}
+          if (!r.ok) throw new Error((j && (j.message || j.hint)) || ("HTTP " + r.status));
+          return j;
+        });
+      });
+  }
+  window.submitBwhAdd = function () {
+    const d = String($("bafDate").value || "").replace(/-/g, "");
+    const nv = function (id) { const v = parseFloat($(id).value); return isNaN(v) ? null : +v.toFixed(1); };
+    if (!/^\d{8}$/.test(d)) { toast("请先选择日期"); return; }
+    const rec = { date: d, waist: nv("bafWaist"), hip: nv("bafHip"), chest: nv("bafChest"),
+      armRelax: nv("bafArmRelax"), armFlex: nv("bafArmFlex"), thigh: nv("bafThigh"), calf: nv("bafCalf") };
+    if (rec.waist == null || rec.hip == null || rec.chest == null) { toast("腰围 / 臀围 / 胸围 必填"); return; }
+    const rng = [["腰围", rec.waist, 60, 120], ["臀围", rec.hip, 70, 130], ["胸围", rec.chest, 70, 130],
+      ["臂围松", rec.armRelax, 18, 40], ["臂围紧", rec.armFlex, 20, 45], ["大腿围", rec.thigh, 40, 65], ["小腿围", rec.calf, 25, 50]];
+    for (let i = 0; i < rng.length; i++) {
+      const nm = rng[i][0], v = rng[i][1], lo = rng[i][2], hi = rng[i][3];
+      if (v != null && (v < lo || v > hi)) { toast(nm + " 超出合理范围 " + lo + "–" + hi); return; }
+    }
+    const payload = { p_date: d, p_waist: rec.waist, p_hip: rec.hip, p_chest: rec.chest,
+      p_arm_relax: rec.armRelax, p_arm_flex: rec.armFlex, p_thigh: rec.thigh, p_calf: rec.calf, p_force: false };
+    toast("提交中…");
+    supaBwhSubmit(payload).then(function (res) {
+      if (res && res.code === 409 && res.state === "duplicate_diff") {
+        const ex = res.row || {};
+        const ok = window.confirm("该日期已有不同数据（腰 " + ex.waist + " / 臀 " + ex.hip + " / 胸 " + ex.chest + "），是否覆盖？");
+        if (!ok) { toast("已取消（保留原记录）"); return null; }
+        payload.p_force = true;
+        return supaBwhSubmit(payload);
+      }
+      return res;
+    }).then(function (res) {
+      if (!res) return;
+      if (res.code === 200 && (res.state === "created" || res.state === "updated")) {
+        window.closeBwhAdd();
+        const notes = res.notes || [];
+        toast(notes.length ? ("已提交（" + notes.join("；") + "），待 AI 复核") : "已提交，待 AI 复核");
+      } else if (res.code === 200 && res.state === "duplicate_same") {
+        toast("该日期已存在相同数据（未变更）");
+      } else {
+        toast(res.message || "提交失败");
+      }
+    }).catch(function (e) {
+      try { console.warn("BWH 提交失败:", e); } catch (_) {}
+      toast("提交失败：" + (e && e.message ? e.message : e));
+    });
+  };
+
   window.openHist = function () {
     renderHist();
     $("histMask").classList.add("show");
@@ -2559,6 +2708,47 @@ function lazyImgSrc(el, url) {
     lockBody(false);
   };
 
+  /* CL100 · Supabase 取数：http(s) 页面优先读 Supabase 最新一行；失败/超时(2.5s) 回退内嵌 INJECT */
+  function supaRowToDaily(row) {
+    if (!row || typeof row !== "object") return null;
+    const out = {};
+    Object.keys(row).forEach(function (k) {
+      if (k === "id" || k === "created_at" || k === "updated_at" || row[k] == null) return;
+      out[k.replace(/_/g, "-")] = row[k];
+    });
+    return out;
+  }
+  function supaFetchDaily() {
+    try {
+      if (typeof SUPA_CFG === "undefined" || !SUPA_CFG || !SUPA_CFG.url || !SUPA_CFG.key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      const u = SUPA_CFG.url + "/rest/v1/" + SUPA_CFG.table + "?select=*&order=date.desc&limit=1";
+      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
+      return fetch(u, { headers: { apikey: SUPA_CFG.key }, signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (rows) {
+          if (timer) clearTimeout(timer);
+          const row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+          const d = supaRowToDaily(row);
+          return (d && d.date) ? d : null;
+        })
+        .catch(function (e) {
+          if (timer) clearTimeout(timer);
+          try { console.warn("Supabase 取数失败，回退内嵌数据:", e); } catch (_) {}
+          return null;
+        });
+    } catch (e) { return null; }
+  }
+  function bootWithSupa() {
+    const p = supaFetchDaily();
+    if (!p) { boot(); return; }
+    p.then(function (d) {
+      if (d) { CFG.INJECT_DATA = d; if (d.date) CFG.INJECT_DATE = String(d.date); }
+      boot();
+    });
+  }
+
   /* ============================================================
      ⑨ 启动
      ============================================================ */
@@ -2608,9 +2798,9 @@ function lazyImgSrc(el, url) {
   });
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
+    document.addEventListener("DOMContentLoaded", bootWithSupa);
   } else {
-    boot();
+    bootWithSupa();
   }
 })();
 </script>
