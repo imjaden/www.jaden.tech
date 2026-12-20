@@ -552,9 +552,10 @@ const SUPA_CFG = {
   .drawer-strip { overflow: hidden; border-radius: 10px; background: #fafbfc; }
   .drawer-strip img { width: 100%; height: auto; display: block; }
   .fig-box { position: absolute; top: 0; bottom: 0; border-radius: 10px; pointer-events: none; }
-  .fig-box .fig-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 10.5px; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
+  .fig-box .fig-badge { position: absolute; right: 2px; top: 2px; color: #fff; font-size: 10.5px; padding: 2px 8px; border-radius: 8px; white-space: nowrap; opacity: .7; }
   .fig-box.cur { border: 2.5px solid #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .15); }
   .fig-box.cur .fig-badge { background: #f59e0b; }
+  .fig-box.cur.same .fig-badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 当前徽章左下角 */
   .fig-box.tgt { border: 2.5px solid #27ae60; box-shadow: 0 0 0 4px rgba(39, 174, 96, .15); }
   .fig-box.tgt .fig-badge { background: #27ae60; }
   .fig-labels { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 2px; }
@@ -562,6 +563,13 @@ const SUPA_CFG = {
   @media (min-width: 561px) {
     .sprite { max-width: 150px; }
   }
+  /* ---------- CL104：BWH 待核实提示条 ---------- */
+  .bwhqc { margin: 8px 0; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.55;
+    border-left: 3px solid transparent; word-break: break-word; }
+  .bwhqc b { font-weight: 700; }
+  .bwhqc.pending { background: #fff7e6; border-left-color: #f59e0b; color: #8a5a00; }
+  .bwhqc.flagged { background: #fdecea; border-left-color: #d0342b; color: #8f1d14; }
+  .bwhqc.approved { background: #eaf7ee; border-left-color: #27ae60; color: #1c6b3c; }
 </style>
 </head>
 <body>
@@ -1887,6 +1895,7 @@ function lazyImgSrc(el, url) {
 
   function renderPage() {
     const d = state.data;
+    if (!d) return;   /* CL104d：boot 前（resize 回调）无数据时直接返回，避免 sleepStart 空指针 */
     const byId = state.map;
     const sleepM = orderGroup(state.list.filter(m => m.g === "sleep"), "sleep");
     const weightM = orderGroup(state.list.filter(m => m.g === "weight"), "weight");
@@ -1916,6 +1925,12 @@ function lazyImgSrc(el, url) {
       weightM, "weight", d.weightTs);
     html += groupHtml("活动", "🏃 站立 " + fv(d.standMin, 0) + " min · 步行心率 " + fv(d.walkingHr, 0) + " bpm", actM, "activity", d.calTs || d.updatedAt);
     html += groupHtml("BWH", "📏 七围 · 目标值参照 BWH 方案", bwhM, "bwh", d.bwhTs);
+    html += bwhQcNoteHtml(function (row) {
+      return ["waist", "hip", "chest"].every(function (k) {
+        const m = state.map && state.map[k];
+        return row[k] != null && m && m.v != null && Number(row[k]) === Number(m.v);
+      });
+    });
     $("page").innerHTML = html;
     applyFold();
 
@@ -2261,10 +2276,10 @@ function lazyImgSrc(el, url) {
       '<div class="strip-wrap">' +
         '<div class="strip-row">' +
           '<div class="drawer-strip"><img src="' + FIGURE_UI.maleImg + '" alt="男性全档位身材" loading="lazy" decoding="async"></div>' +
-          '<div class="fig-box cur" style="left:' + boxLeft(curLv, curFix) + '%;width:' + colW + '%">' +
-            '<span class="fig-badge">当前身材</span></div>' +
+          '<div class="fig-box cur' + (curLv === tgtLv ? ' same' : '') + '" style="left:' + boxLeft(curLv, curFix) + '%;width:' + colW + '%">' +
+            '<span class="fig-badge">当前</span></div>' +
           '<div class="fig-box tgt" style="left:' + boxLeft(tgtLv, FIGURE_UI.targetCssFix) + '%;width:' + colW + '%">' +
-            '<span class="fig-badge">目标身材</span></div>' +
+            '<span class="fig-badge">目标</span></div>' +
         "</div>" +
         '<div class="fig-labels">' + labels + "</div>" +
       "</div></div>";
@@ -2346,6 +2361,49 @@ function lazyImgSrc(el, url) {
     } catch (e) { return false; }
   }
   let toastTimer = null;
+  /* CL104：BWH 待核实提示条（daily_bwh_records 最新一行；pending/flagged 必显，approved 且已并入则不显） */
+  var _BWH_QC_FIELDS = [["waist", "腰"], ["hip", "臀"], ["chest", "胸"], ["arm_relax", "臂松"],
+    ["arm_flex", "臂紧"], ["thigh", "腿"], ["calf", "小腿"]];
+  var BWH_QC_LATEST = null;
+  function bwhQcValsText(row) {
+    return _BWH_QC_FIELDS.filter(function (f) { return row[f[0]] != null; })
+      .map(function (f) { return f[1] + " " + Number(row[f[0]]).toFixed(1); }).join(" · ");
+  }
+  function bwhQcNoteHtml(isSame) {
+    var row = BWH_QC_LATEST;
+    if (!row || typeof row !== "object") return "";
+    var st = String(row.qc_status || "");
+    var d0 = String(row.date || "");
+    var dtxt = d0.length === 8 ? d0.slice(0, 4) + "-" + d0.slice(4, 6) + "-" + d0.slice(6) : d0;
+    var vals = bwhQcValsText(row);
+    var same = false;
+    try { same = !!(isSame && isSame(row)); } catch (e) {}
+    if (st === "pending")
+      return '<div class="bwhqc pending"><b>⏳ 待核实</b> · ' + dtxt + ' 提交：' + vals + '（AI 复核中，核实前不并入当前数据）</div>';
+    if (st === "flagged" || st === "rejected")
+      return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
+        (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
+    if (st === "approved" && !same)
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+    return "";
+  }
+  function supaBwhLatest(url, key) {
+    try {
+      if (!url || !key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      var u = url + "/rest/v1/daily_bwh_records?select=*&order=updated_at.desc&limit=1";
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+      return fetch(u, { headers: { apikey: key }, signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (rows) {
+        return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      }).catch(function () { if (timer) clearTimeout(timer); return null; });
+    } catch (e) { return null; }
+  }
+
   function toast(msg) {
     const el = $("toast");
     if (!el) return;
@@ -2574,6 +2632,8 @@ function lazyImgSrc(el, url) {
       if (!res) return;
       if (res.code === 200 && (res.state === "created" || res.state === "updated")) {
         window.closeBwhAdd();
+        if (res.row) BWH_QC_LATEST = res.row;   /* CL104：提交后立刻显示待核实条 */
+        try { renderPage(); } catch (e) {}
         const notes = res.notes || [];
         toast(notes.length ? ("已提交（" + notes.join("；") + "），待 AI 复核") : "已提交，待 AI 复核");
       } else if (res.code === 200 && res.state === "duplicate_same") {
@@ -2724,7 +2784,7 @@ function lazyImgSrc(el, url) {
       if (!/^https?:$/.test(location.protocol)) return null;
       const u = SUPA_CFG.url + "/rest/v1/" + SUPA_CFG.table + "?select=*&order=date.desc&limit=1";
       const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
+      const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
       return fetch(u, { headers: { apikey: SUPA_CFG.key }, signal: ctrl ? ctrl.signal : undefined })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (rows) {
@@ -2741,12 +2801,20 @@ function lazyImgSrc(el, url) {
     } catch (e) { return null; }
   }
   function bootWithSupa() {
-    const p = supaFetchDaily();
-    if (!p) { boot(); return; }
-    p.then(function (d) {
+    const afterData = function (d) {
       if (d) { CFG.INJECT_DATA = d; if (d.date) CFG.INJECT_DATE = String(d.date); }
       boot();
-    });
+      /* CL104d：BWH 提交状态串行取（不与主取数抢并发）；拿到后重渲补提示条 */
+      const q = (typeof SUPA_CFG !== "undefined" && SUPA_CFG && SUPA_CFG.url) ? supaBwhLatest(SUPA_CFG.url, SUPA_CFG.key) : null;
+      if (q) q.then(function (qc) {
+        if (!qc) return;
+        BWH_QC_LATEST = qc;
+        try { if (state.data) renderPage(); } catch (e) {}
+      });
+    };
+    const p = supaFetchDaily();
+    if (!p) { afterData(null); return; }
+    p.then(afterData);
   }
 
   /* ============================================================

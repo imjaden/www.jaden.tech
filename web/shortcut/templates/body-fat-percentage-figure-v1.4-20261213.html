@@ -139,8 +139,9 @@
   /* 方框通用样式 */
   .box { position: absolute; top: 0; bottom: 0; border-radius: 10px; pointer-events: none; }
   .box .badge {
-    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    position: absolute; right: 2px; top: 2px;  /* CL109: 默认右上角 */
     color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+    opacity: .7;  /* CL108: 徽章 70% 透明度 */
   }
   /* 目标身材：绿色，跨男女两排 */
   .box-target { border: 2.5px solid #35c759; box-shadow: 0 0 0 4px rgba(53,199,89,.18); }
@@ -148,8 +149,10 @@
   /* 现状身材：女蓝 / 男橙，各自只圈本排 */
   .box-current-f { border: 2.5px solid #2f7cf6; box-shadow: 0 0 0 4px rgba(47,124,246,.15); }
   .box-current-f .badge { background: #2f7cf6; }
+  .box-current-f.same .badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 左下角 */
   .box-current-m { border: 2.5px solid #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,.15); }
   .box-current-m .badge { background: #f59e0b; }
+  .box-current-m.same .badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 左下角 */
 
   .drawer-labels { display: flex; gap: 10px; margin-top: 4px; }
   .drawer-labels .row-label { width: 56px; flex: none; }
@@ -274,13 +277,13 @@
       <div class="strip-stack">
         <div class="strip-row">
           <div class="drawer-strip"><img id="drawerFemale" alt="女性全档位" loading="lazy" decoding="async"></div>
-          <div class="box box-current-f" id="femaleCurrent"><span class="badge">现状·女</span></div>
+          <div class="box box-current-f" id="femaleCurrent"><span class="badge">当前·女</span></div>
         </div>
         <div class="strip-row">
           <div class="drawer-strip"><img id="drawerMale" alt="男性全档位" loading="lazy" decoding="async"></div>
-          <div class="box box-current-m" id="maleCurrent"><span class="badge">现状·男</span></div>
+          <div class="box box-current-m" id="maleCurrent"><span class="badge">当前·男</span></div>
         </div>
-        <div class="box box-target" id="targetBox"><span class="badge" id="targetBadge">目标身材</span></div>
+        <div class="box box-target" id="targetBox"><span class="badge" id="targetBadge">目标</span></div>
       </div>
     </div>
     <div class="drawer-labels">
@@ -315,7 +318,7 @@
         <div class="field"><label>体脂率（%）</label><input id="mFat" type="number" step="0.1"></div>
       </div>
     </div>
-    <div class="settings-tip">保存后同步到本地；抽屉中蓝色框为女性现状身材，橙色框为男性现状身材，绿色框为目标身材。</div>
+    <div class="settings-tip">保存后同步到本地；抽屉中蓝色框为女性当前身材，橙色框为男性当前身材，绿色框为目标身材。</div>
     <div class="drawer-actions">
       <button class="btn-primary" id="settingsSave">保存</button>
     </div>
@@ -608,7 +611,7 @@ const CONFIG = {
     // 目标身材（绿色，跨男女两排）
     $('targetBox').style.left = boxLeft(target.level, target.cssFixLeft) + '%';
     $('targetBox').style.width = boxWidth + '%';
-    $('targetBadge').textContent = target.name + ' · 目标身材';
+    $('targetBadge').textContent = target.name + ' · 目标';
 
     // 现状身材（女蓝 / 男橙，按设置中的体脂率定位档位）
     const fLevel = fatToLevel(state.profile.female.bodyFat, CONFIG.fatRanges.female);
@@ -617,8 +620,10 @@ const CONFIG = {
     const mCell = CONFIG.cells.find(c => c.level === mLevel);
     $('femaleCurrent').style.left = boxLeft(fLevel, fCell ? fCell.cssFixLeft : 0) + '%';
     $('femaleCurrent').style.width = boxWidth + '%';
+    $('femaleCurrent').classList.toggle('same', fLevel === target.level);  /* CL109: 同档 → 当前徽章左下角 */
     $('maleCurrent').style.left = boxLeft(mLevel, mCell ? mCell.cssFixLeft : 0) + '%';
     $('maleCurrent').style.width = boxWidth + '%';
+    $('maleCurrent').classList.toggle('same', mLevel === target.level);  /* CL109: 同档 → 当前徽章左下角 */
   }
 
   // ---- 抽屉开合 ----

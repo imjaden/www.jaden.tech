@@ -77,7 +77,7 @@ const CONFIG = {
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>身体记录卡</title>
+<title>♀ 身体记录卡</title>
 <link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
 <script src="https://fastly.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
@@ -171,15 +171,17 @@ const CONFIG = {
   .fat-strip img { width: 100%; height: auto; display: block; }
   .fat-strip .box { position: absolute; top: 0; bottom: 0; border-radius: 10px; pointer-events: none; }
   .fat-strip .box .current-badge, .fat-strip .box .target-badge {
-    position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+    position: absolute; right: 2px; top: 2px;  /* CL109: 默认右上角 */
     color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+    opacity: .7;  /* CL108: 徽章 70% 透明度 */
   }
   /* 现状身材：蓝色，仅圈本排 */
   .box-current-f { border: 2.5px solid #2f7cf6; box-shadow: 0 0 0 4px rgba(47,124,246,.15); }
-  .box-current-f .current-badge { background: #2f7cf6; top: -10px; }
-  /* 目标身材：绿色，徽章置于框内顶部，避免与现状徽章叠压 */
+  .box-current-f .current-badge { background: #2f7cf6; }
+  .box-current-f.same .current-badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 左下角 */
+  /* 目标身材：绿色；徽章置于框内顶部（与当前徽章顶/底错开，同档位不重叠） */
   .box-target { border: 2.5px solid #35c759; box-shadow: 0 0 0 4px rgba(53,199,89,.18); }
-  .box-target .target-badge { background: #35c759; top: 6px; bottom: auto; }
+  .box-target .target-badge { background: #35c759; }
   .fat-level-bar { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; }
   .fat-level-btn {
     flex: none; border: 1px solid #dde1e8; background: #fafbfc; border-radius: 10px;
@@ -250,6 +252,13 @@ const CONFIG = {
   .br-btn.primary { background: #16a34a; color: #fff; }
   .br-btn:active { opacity: .8; }
 
+  /* ---------- CL104：BWH 待核实提示条 ---------- */
+  .bwhqc { margin: 8px 0; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.55;
+    border-left: 3px solid transparent; word-break: break-word; }
+  .bwhqc b { font-weight: 700; }
+  .bwhqc.pending { background: #fff7e6; border-left-color: #f59e0b; color: #8a5a00; }
+  .bwhqc.flagged { background: #fdecea; border-left-color: #d0342b; color: #8f1d14; }
+  .bwhqc.approved { background: #eaf7ee; border-left-color: #27ae60; color: #1c6b3c; }
 </style>
 </head>
 <body>
@@ -297,14 +306,14 @@ const CONFIG = {
     <div class="fat-strip-wrap">
       <div class="fat-strip" id="fatStrip">
         <img id="fatFemaleImg" alt="女性体脂率身材" loading="lazy" decoding="async">
-        <div class="box box-current-f" id="fatCurrent"><span class="current-badge">现状</span></div>
-        <div class="box box-target" id="fatTarget"><span class="target-badge" id="fatTargetBadge">目标身材</span></div>
+        <div class="box box-current-f" id="fatCurrent"><span class="current-badge">当前</span></div>
+        <div class="box box-target" id="fatTarget"><span class="target-badge" id="fatTargetBadge">目标</span></div>
       </div>
     </div>
     <div class="fat-level-bar" id="fatLevelBar"></div>
     <div class="fat-meta">
-      <span>现状身材：<b id="fatCurText"></b></span>
-      <span>目标身材：<b id="fatTgtText"></b></span>
+      <span>当前：<b id="fatCurText"></b></span>
+      <span>目标：<b id="fatTgtText"></b></span>
     </div>
   </div>
 
@@ -513,10 +522,11 @@ function renderFatFigure() {
   // 现状框（橙）
   $("fatCurrent").style.left = boxLeft(curLevel, cols) + "%";
   $("fatCurrent").style.width = (1 / cols) * 100 + "%";
+  $("fatCurrent").classList.toggle("same", curLevel === F.targetLevel);  /* CL109: 同档 → 当前徽章到左下角 */
   // 目标框（绿）
   $("fatTarget").style.left = boxLeft(F.targetLevel, cols) + "%";
   $("fatTarget").style.width = (1 / cols) * 100 + "%";
-  $("fatTargetBadge").textContent = "目标身材"; // F.targetName + " · 目标身材";
+  $("fatTargetBadge").textContent = "目标"; // F.targetName + " · 目标";
 
   // 现状 / 目标文案
   const curLv = F.levels[curLevel - 1];
@@ -581,10 +591,28 @@ function renderHist() {
   ];
   // 历史按日期倒序，取近三次
   const rows = CONFIG.bwhHistory.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  /* CL104d：daily_bwh_records 最新提交行并入历史表（bwhHistory 未含该日时；待核实/已核实都展示） */
+  (function () {
+    var q = BWH_QC_LATEST;
+    if (!q || !q.date) return;
+    var qd = String(q.date);
+    if (rows.some(function (r) { return String(r.date) === qd; })) return;
+    rows.push({ date: qd, waist: q.waist, hip: q.hip, chest: q.chest,
+      armRelax: q.arm_relax, armFlex: q.arm_flex, thigh: q.thigh, calf: q.calf, _qc: q.qc_status });
+    rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  })();
   const prev3 = rows.slice(0, 3);
 
-  let h = '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>当前</th><th>目标</th>';
-  prev3.forEach(r => { h += "<th>" + histDate(r.date) + "</th>"; });
+  let h = bwhQcNoteHtml(function (row) {
+    return ["waist", "hip", "chest"].every(function (k) {
+      return row[k] != null && d[k] != null && Number(row[k]) === Number(d[k]);
+    });
+  });
+  h += '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>当前</th><th>目标</th>';
+  prev3.forEach(r => {
+    const mk = r._qc === "pending" ? "⏳" : (r._qc === "flagged" || r._qc === "rejected") ? "⚠️" : "";
+    h += "<th>" + mk + histDate(r.date) + "</th>";
+  });
   h += "</tr></thead><tbody>";
   defs.forEach(df => {
     const cur = current[df.k];
@@ -659,7 +687,7 @@ function render() {
   const statusColor = STATUS_COLOR[status];
 
   // 标题
-  const pageTitle = "身体记录卡 · " + dateStr;
+  const pageTitle = "♀ 身体记录卡 · " + dateStr;
   $("titleText").innerText = pageTitle;
   document.title = pageTitle;
 
@@ -733,6 +761,46 @@ render();
     url: "https://wbbjgpsxkhomvwxgjfov.supabase.co",
     key: "sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS"  // gitleaks:allow
   };
+  /* CL104：BWH 待核实提示条（daily_bwh_records 最新一行；pending/flagged 必显，approved 且已并入则不显） */
+  var _BWH_QC_FIELDS = [["waist", "腰"], ["hip", "臀"], ["chest", "胸"], ["arm_relax", "臂松"],
+    ["arm_flex", "臂紧"], ["thigh", "腿"], ["calf", "小腿"]];
+  var BWH_QC_LATEST = null;
+  function bwhQcValsText(row) {
+    return _BWH_QC_FIELDS.filter(function (f) { return row[f[0]] != null; })
+      .map(function (f) { return f[1] + " " + Number(row[f[0]]).toFixed(1); }).join(" · ");
+  }
+  function bwhQcNoteHtml(isSame) {
+    var row = BWH_QC_LATEST;
+    if (!row || typeof row !== "object") return "";
+    var st = String(row.qc_status || "");
+    var d0 = String(row.date || "");
+    var dtxt = d0.length === 8 ? d0.slice(0, 4) + "-" + d0.slice(4, 6) + "-" + d0.slice(6) : d0;
+    var vals = bwhQcValsText(row);
+    var same = false;
+    try { same = !!(isSame && isSame(row)); } catch (e) {}
+    if (st === "pending")
+      return '<div class="bwhqc pending"><b>⏳ 待核实</b> · ' + dtxt + ' 提交：' + vals + '（AI 复核中，核实前不并入当前数据）</div>';
+    if (st === "flagged" || st === "rejected")
+      return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
+        (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
+    if (st === "approved" && !same)
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+    return "";
+  }
+  function supaBwhLatest(url, key) {
+    try {
+      if (!url || !key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      var u = url + "/rest/v1/daily_bwh_records?select=*&order=updated_at.desc&limit=1";
+      return fetch(u, { headers: { apikey: key } }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (rows) {
+        return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      }).catch(function () { return null; });
+    } catch (e) { return null; }
+  }
+
   function brToast(msg) {
     let el = document.getElementById("brToastEl");
     if (!el) {
@@ -792,6 +860,8 @@ render();
       if (!res) return;
       if (res.code === 200 && (res.state === "created" || res.state === "updated")) {
         window.closeBwhAdd();
+        if (res.row) BWH_QC_LATEST = res.row;   /* CL104：提交后立刻显示待核实条 */
+        try { renderHist(); } catch (e) {}
         const notes = res.notes || [];
         TOAST(notes.length ? ("已提交（" + notes.join("；") + "），待 AI 复核") : "已提交，待 AI 复核");
       } else if (res.code === 200 && res.state === "duplicate_same") {
@@ -805,6 +875,10 @@ render();
     });
   };
 
+  (function () {
+    var q = supaBwhLatest(SUPA_CFG_BWH.url, SUPA_CFG_BWH.key) || Promise.resolve(null);
+    q.then(function (row) { if (row) { BWH_QC_LATEST = row; try { renderHist(); } catch (e) {} } });
+  })();
 </script>
   <!-- BWH 录入抽屉（CL104） -->
   <div class="br-sheet-mask" id="bwhAddMask" onclick="closeBwhAdd()">
