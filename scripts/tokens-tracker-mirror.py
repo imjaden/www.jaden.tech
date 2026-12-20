@@ -136,12 +136,13 @@ NAV_TAG_TEXT = "上游产物"
 NAV_TAG_TITLE = "公开镜像 ｜ public mirror"
 NAV_ITEM_CSS = (
     ".wc-nav .wc-nav-item{padding:4px 10px;border-radius:6px;white-space:nowrap;}"
-    # 2026-12-16（用户裁定）：徽章文案「上游产物」，样式与 bmi 页 span.jt-tag 同款
-    # （11px / #8b949e / 1px #2a2a3e / radius 10px / padding 1px 8px），位置改到品牌正下方（品牌块纵向）。
-    ".wc-nav .wc-brand{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;}"
-    ".wc-nav .wc-brand .wc-tag{margin-top:3px;padding:1px 8px;border-radius:10px;"
-    "border:1px solid #2a2a3e;color:#8b949e;font-size:11px;font-weight:400;line-height:1.5;"
-    "white-space:nowrap;}"
+    # 2026-12-16（用户裁定）：徽章文案「上游产物」，样式与 bmi 页 span.jt-tag 同款，
+    # 标题单行垂直居中 + 徽章抬到标题右上角（照 bmi .jt-tag 的 position:relative;top:-9px 取值，
+    # 2026-12-16 二轮裁定；此前一轮是 flex 纵向放正下方，把 48px 顶栏撑成两行、标题偏上）。
+    ".wc-nav .wc-brand{display:flex;align-items:center;line-height:1.15;}"
+    ".wc-nav .wc-brand .wc-tag{font-size:10px;line-height:1.5;color:#8b949e;border:1px solid #2a2a3e;"
+    "border-radius:10px;padding:0 8px;width:max-content;position:relative;top:-9px;margin-left:2px;"
+    "font-weight:400;white-space:nowrap;}"
     ".wc-nav .wc-nav-item.is-active{background:var(--cobalt-600,#4f46e5);color:#fff;}"
     ".wc-nav .wc-nav-item.is-disabled{color:#9ca3af;opacity:.45;cursor:not-allowed;}"
     ".wc-nav .wc-nav-item.is-disabled:hover{background:transparent;color:#9ca3af;}"
@@ -1115,6 +1116,11 @@ def _dash_selftest():
                '<span class="wc-tag" title="公开镜像 ｜ public mirror">上游产物</span></span>')
     cases.append(("品牌徽章幂等：已带徽章的品牌块不再被正则命中（不套第二枚）",
                   NAV_BRAND_RE.search(_tagged) is None))
+    cases.append(("徽章位置钉：标题单行居中 + 徽章抬右上（照 bmi .jt-tag 的 top:-9px）",
+                  "flex-direction:column" not in NAV_ITEM_CSS
+                  and ".wc-nav .wc-brand{display:flex;align-items:center;line-height:1.15;}" in NAV_ITEM_CSS
+                  and "position:relative;top:-9px" in NAV_ITEM_CSS
+                  and "font-size:10px" in NAV_ITEM_CSS))
     # 夹具必须带 .dash-wrap 规则：2026-11-17 起 inject 会把容器宽改绑 --page-max，
     # 缺规则即 fail-closed（这条本身也是判据，见下一条用例）
     _stamped_html = inject_chrome(
