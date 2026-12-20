@@ -397,8 +397,10 @@ def check_s20(config_path=None):
 # 也不违 JT-SEC-018。项数钉死：上游改菜单必须同步改这里（否则红）。
 BOARD_NAV = ROOT / "tokens-tracker" / "index.html"
 NAV_DISABLED_TITLE = "仅本地服务可访问"
-NAV_DISABLED_EXPECT = 8      # 10 项 - 本页 1 项 - 「飞书」1 项（命中敏感词，整项不列）
+NAV_DISABLED_EXPECT = 10     # 12 项 - 本页 1 项 - 「飞书」1 项（命中敏感词，整项不列）
 NAV_ACTIVE_EXPECT = 1
+# 2026-12-20：上游 hermes-manager 顶栏加了两项（项目列表 / 进度治理），12-17~12-19 的自动同步把
+# 11 项带进镜像页 ⇒ 期望值 8 → 10；上游再加项仍要走这里跟着改（S22 的设计意图）。
 NAV_ACTIVE_LABEL = "Dashboard"   # 2026-11-16 A 方案：镜像源 = Dashboard 页
 
 
