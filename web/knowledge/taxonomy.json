@@ -1,17 +1,12 @@
 {
-  "version": 1,
-  "updated": "2026-12-14",
+  "version": 2,
+  "updated": "2026-12-21",
   "note": "知识库模式 A 单源映射：source → group/section/order。只收本仓真实存在的文件；group 取值必须是下方 groups[].key。title = 目录短名（显示宽 ≤24 列、汉字 ≤8，机检）；未收 documents/（该目录不入公开仓，只作本地台账）。",
   "groups": [
     {
       "key": "overview",
       "label": "总览",
       "icon": "📌"
-    },
-    {
-      "key": "ops",
-      "label": "站点细则",
-      "icon": "🚑"
     }
   ],
   "items": [
@@ -41,10 +36,10 @@
     },
     {
       "source": "docs/site-notes.md",
-      "group": "ops",
-      "section": "站点细则",
-      "section_icon": "🚑",
-      "order": 10,
+      "group": "overview",
+      "section": "总览",
+      "section_icon": "📌",
+      "order": 40,
       "title": "站点运维细则"
     }
   ]

@@ -503,7 +503,7 @@ pre code { background: none; padding: 0; }
         <div class="sidebar-title" title="回到知识库根页">📚 JT 仓库知识库</div>
         <button class="kw-copy-path" id="kwCopyPathBtn" title="复制页面路径">⧉</button>
       </div>
-      <div class="sub">documents + skills-governance · 4 篇 / 2 组</div>
+      <div class="sub">documents + skills-governance · 4 篇 / 1 组</div>
     </div>
     <div id="kwSectionsContainer"></div>
     <div class="kw-sidebar-footer">
@@ -546,8 +546,8 @@ pre code { background: none; padding: 0; }
 
 <script>
 (function() {
-  const GROUPS = [{"key": "overview", "label": "总览", "icon": "📌"}, {"key": "ops", "label": "站点细则", "icon": "🚑"}];  // [{key, label, icon}]
-  const ITEMS  = [{"title": "站点运维细则", "group": "ops", "section": "站点细则", "desc": "由根 AGENTS.md 外移（2026-12-11，hermes-manager A3 件）。AGENTS.md 只留三档边界与一屏速查，", "section_icon": "🚑", "width": "xwide", "url": "pages/site-notes.html"}, {"title": "站点说明", "group": "overview", "section": "总览", "desc": "Personal site — www.jaden.tech", "section_icon": "📌", "width": "xwide", "url": "pages/readme.html"}, {"title": "协作边界", "group": "overview", "section": "总览", "desc": "Static personal homepage on GitHub Pages (www.jaden.tech), no build tools, no package manager.", "section_icon": "📌", "width": "xwide", "url": "pages/agents.html"}, {"title": "功能清单", "group": "overview", "section": "总览", "desc": "＜!--", "section_icon": "📌", "width": "xwide", "url": "pages/features.html"}];   // [{title, group, section?, badge?, url?, desc?, page_title?}]  page_title = 侧栏 tooltip 全名（缺省用 title）
+  const GROUPS = [{"key": "overview", "label": "总览", "icon": "📌"}];  // [{key, label, icon}]
+  const ITEMS  = [{"title": "站点说明", "group": "overview", "section": "总览", "desc": "Personal site — www.jaden.tech", "section_icon": "📌", "width": "xwide", "url": "pages/readme.html"}, {"title": "协作边界", "group": "overview", "section": "总览", "desc": "Static personal homepage on GitHub Pages (www.jaden.tech), no build tools, no package manager.", "section_icon": "📌", "width": "xwide", "url": "pages/agents.html"}, {"title": "功能清单", "group": "overview", "section": "总览", "desc": "＜!--", "section_icon": "📌", "width": "xwide", "url": "pages/features.html"}, {"title": "站点运维细则", "group": "overview", "section": "总览", "desc": "由根 AGENTS.md 外移（2026-12-11，hermes-manager A3 件）。AGENTS.md 只留三档边界与一屏速查，", "section_icon": "📌", "width": "xwide", "url": "pages/site-notes.html"}];   // [{title, group, section?, badge?, url?, desc?, page_title?}]  page_title = 侧栏 tooltip 全名（缺省用 title）
 
   let activeGroup = GROUPS.length > 0 ? GROUPS[0].key : '';
   let activeItem = null;
