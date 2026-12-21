@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: ec44545ce1716bbc10d24707f5211628039af4ed0043a3750aa734c00348feb5 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>站点运维细则</title>
@@ -517,7 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>站点运维细则</h1>
       <div class="meta">字数: 1,422 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>site-notes.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由根 <code>AGENTS.md</code> 外移（2026-12-11，hermes-manager A3 件）。<code>AGENTS.md</code> 只留三档边界与一屏速查，</div><div class="bq-line">细节、页面清单与运维步骤放在这里。两者冲突时以 <code>AGENTS.md</code> 的边界为准。</div></blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由根 <code>AGENTS.md</code> 外移（2026-12-11，hermes-manager A3 件）。<code>AGENTS.md</code> 只留三档边界与一屏速查，细节、页面清单与运维步骤放在这里。两者冲突时以 <code>AGENTS.md</code> 的边界为准。</div></blockquote>
 <h2 id="一-页面清单">一 页面清单</h2>
 <table><thead><tr>
 <th>文件</th>
@@ -569,19 +569,13 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <h2 id="二-部署与缓存">二 部署与缓存</h2>
 <ul>
 <li>push <code>main</code> → GitHub Pages 自动发布到 <code>www.jaden.tech</code>；自定义域名由 <code>CNAME</code> 承载。</li>
-<li>静态资源全部带 <code>?t=＜unix＞</code> 戳；改任一资产后跑 <code>python3 scripts/timestamp-manager.py force</code>，</li>
-</ul>
-<p>  <code>index.html</code> 与 <code>wechat.html</code> 必须同戳。URL <code>?t=</code> 刷新用 <code>history.replaceState</code>，不重载页面。</p>
-<ul>
+<li>静态资源全部带 <code>?t=＜unix＞</code> 戳；改任一资产后跑 <code>python3 scripts/timestamp-manager.py force</code>， <code>index.html</code> 与 <code>wechat.html</code> 必须同戳。URL <code>?t=</code> 刷新用 <code>history.replaceState</code>，不重载页面。</li>
 <li>gitee 镜像仓同步范式（既有授权动作）：<code>git fetch gh main &amp;&amp; git reset --hard gh/main &amp;&amp; git push --force origin HEAD:master</code>。</li>
 </ul>
 <h2 id="三-站点外壳-jt-home-jt-gh">三 站点外壳（`.jt-home` / `.jt-gh`）</h2>
 <ul>
 <li>2026-11-21 起两个上游都<strong>原生输出</strong>外壳：daily-tracker 对 <code>bmi-tracker.html</code>，script-miner 对 <code>daily-poetry.html</code>。</li>
-<li>因此本仓零注入，原 <code>site-chrome-refresh</code> cron 已删除；<code>scripts/site_chrome.py</code> 退为手工抢修工具</li>
-</ul>
-<p>  （已含 <code>.jt-home</code> / <code>.jt-gh</code> 的页面直接跳过；上游拥有的页面保持逐字节不变）。</p>
-<ul>
+<li>因此本仓零注入，原 <code>site-chrome-refresh</code> cron 已删除；<code>scripts/site_chrome.py</code> 退为手工抢修工具（已含 <code>.jt-home</code> / <code>.jt-gh</code> 的页面直接跳过；上游拥有的页面保持逐字节不变）。</li>
 <li><code>--paths</code> 是受管清单的唯一来源；任一面板丢按钮，夜间链仍会转红。</li>
 <li>首页按钮来自 <code>scripts/chrome_assets.py</code>（40×40、<code>right:10px</code>、<code>box-sizing:border-box</code>，<code>#fff</code>）。</li>
 </ul>
@@ -589,15 +583,11 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <pre><code class="language-bash">python3 scripts/ssl-manager.py --dns          # 签发（certbot 手动 DNS 挑战）
 python3 scripts/ssl-manager.py --check-remote # 查线上到期
 python3 scripts/ssl-manager.py --list         # 列本地证书</code></pre>
-<p>证书落本地 <code>certs/YYYYMMDD/</code>（仓外，不发布）；fullchain + privkey 上传到注册商 SSL 控制台（人工步骤，细节留仓外）。</p>
-<p>域名：<code>www.jaden.tech</code>、<code>cloudwise.archived.jaden.tech</code>、<code>intfocus.archived.jaden.tech</code>。</p>
+<p>证书落本地 <code>certs/YYYYMMDD/</code>（仓外，不发布）；fullchain + privkey 上传到注册商 SSL 控制台（人工步骤，细节留仓外）。域名：<code>www.jaden.tech</code>、<code>cloudwise.archived.jaden.tech</code>、<code>intfocus.archived.jaden.tech</code>。</p>
 <h2 id="五-首屏与站点特性">五 首屏与站点特性</h2>
 <ul>
 <li>首屏 hero 走 <code>＜picture＞</code>：avif → webp → jpg；body 预设底色 <code>#b0b2b8</code>。</li>
-<li>诗词只拉当日标题索引 <code>static/js/poetry-titles-YYYYMM.js</code>（月包留给 <code>daily-poetry.html</code>）；</li>
-</ul>
-<p>  <code>scripts/poetry-titles-gen.py</code> 从月包派生，新月包落地后须重跑（<code>--check</code> 判同步）。</p>
-<ul>
+<li>诗词只拉当日标题索引 <code>static/js/poetry-titles-YYYYMM.js</code>（月包留给 <code>daily-poetry.html</code>）； <code>scripts/poetry-titles-gen.py</code> 从月包派生，新月包落地后须重跑（<code>--check</code> 判同步）。</li>
 <li>Logo：八边形（webp 130px），点击切微信二维码，60s 自动回退。</li>
 <li>GitHub 角标：固定右上，SVG octocat + hover 挥手动画。</li>
 <li>Footer：ICP 备案链接 沪ICP备20021619号-1。</li>
@@ -611,15 +601,10 @@ python3 scripts/sync-check.py                    # rc=0 全绿 / rc=1 过渡态
 python3 scripts/sync-check.py --selftest         # 28/28
 python3 scripts/tokens-tracker-mirror.py --selftest  # 45/45
 python3 scripts/sync-status-gen.py --selftest    # 19/19</code></pre>
-<p><code>LIVE_ANOMALY</code> 守卫是<strong>词法近似</strong>、不是 JS 解析器：唯一赋值形态由生成侧（内部看板生成器的硬编码前缀）</p>
-<p>+ <code>_serialize</code>(=json.dumps) 保证；计算型键名（<code>fromCharCode</code> / <code>["LIVE","_","ANOMALY"].join("")</code>）不在判据内，</p>
-<p>会静默透传且无外层兜底。改生成侧写法前先读这一段。</p>
+<p><code>LIVE_ANOMALY</code> 守卫是<strong>词法近似</strong>、不是 JS 解析器：唯一赋值形态由生成侧（内部看板生成器的硬编码前缀） + <code>_serialize</code>(=json.dumps) 保证；计算型键名（<code>fromCharCode</code> / <code>["LIVE","_","ANOMALY"].join("")</code>）不在判据内，会静默透传且无外层兜底。改生成侧写法前先读这一段。</p>
 <h2 id="七-台账归属">七 台账归属</h2>
 <ul>
-<li><code>review-log.md</code>、<code>.review-level.yaml</code>、<code>documents/</code> 外置到私有台账仓；本仓工作树保留副本作为 review 写入缓冲，</li>
-</ul>
-<p>  但<strong>不再被 git 跟踪</strong>（<code>.gitignore</code> + <code>portal-check</code> <strong>S24</strong> 双钉）。同步用该私有仓自己的 <code>sync.py</code>。</p>
-<ul>
+<li><code>review-log.md</code>、<code>.review-level.yaml</code>、<code>documents/</code> 外置到私有台账仓；本仓工作树保留副本作为 review 写入缓冲，但<strong>不再被 git 跟踪</strong>（<code>.gitignore</code> + <code>portal-check</code> <strong>S24</strong> 双钉）。同步用该私有仓自己的 <code>sync.py</code>。</li>
 <li>边界：外置只做到「不再新增公开」，<strong>不回收历史</strong> —— 2026-11-16 前的提交仍可匿名读取（含台账原文），已流出副本不可回收。</li>
 <li>红线：台账若要写入凭据 / 真实姓名 / 私人联系方式，必须先做历史改写再写（另需一次性授权）。</li>
 <li>本地台账 = <code>cache/draft/TODO-＜date＞.md</code>；轮转用 <code>scripts/draft-rotate.py</code>（旧档进 <code>cache/archived/draft/</code>，完成节不丢）。</li>
@@ -628,13 +613,10 @@ python3 scripts/sync-status-gen.py --selftest    # 19/19</code></pre>
 <ul>
 <li>静态资产在 <code>static/css/</code>、<code>static/js/</code>、<code>static/img/</code>。</li>
 <li>Python 脚本是开发工具，不随站点发布。</li>
-<li>跨仓协同锚点：daily-tracker（bmi 产物）、script-miner（诗词 + 状态页）、hermes-manager（镜像数据源与 hm 工具链），</li>
+<li>跨仓协同锚点：daily-tracker（bmi 产物）、script-miner（诗词 + 状态页）、hermes-manager（镜像数据源与 hm 工具链），转交件在 <code>cache/forwarded/</code> 与 <code>documents/handoff/</code>。</li>
 </ul>
-<p>  转交件在 <code>cache/forwarded/</code> 与 <code>documents/handoff/</code>。</p>
 <h2 id="九-状态页语义-易误读">九 状态页语义（易误读）</h2>
-<p><code>data/site-status.json</code> 的顶层 <code>status</code> 是<strong>聚合值</strong>：任一 component 降级 ⇒ 整体 <code>degraded</code>。</p>
-<p>判断本站是否可用，要看 <code>components</code> 里的 <code>GitHub Pages</code> 与 <code>个人主页</code> 两项，不要只看顶层。</p>
-<p>2026-12-11 09:06 快照即 <code>degraded</code>，成因是 <code>Agent Loop 实验室</code> 组分，与本站页面无关。</p>
+<p><code>data/site-status.json</code> 的顶层 <code>status</code> 是<strong>聚合值</strong>：任一 component 降级 ⇒ 整体 <code>degraded</code>。判断本站是否可用，要看 <code>components</code> 里的 <code>GitHub Pages</code> 与 <code>个人主页</code> 两项，不要只看顶层。 2026-12-11 09:06 快照即 <code>degraded</code>，成因是 <code>Agent Loop 实验室</code> 组分，与本站页面无关。</p>
 <h2 id="十-2026-12-11-裁定与红线">十 2026-12-11 裁定与红线</h2>
 <table><thead><tr>
 <th>编号</th>
