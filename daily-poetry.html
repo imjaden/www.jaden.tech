@@ -1,6 +1,6 @@
-<!-- SYNC id=daily-poetry producer=script-miner/daily-poetry/daily-poetry.py v=1 generated=2026-12-06T12:18:22+08:00 sha256=48f311c270e6d27e -->
+<!-- SYNC id=daily-poetry producer=script-miner/daily-poetry/daily-poetry.py v=1 generated=2026-12-22T14:38:18+08:00 sha256=5a8da50826d22c78 -->
 <!--
-版本说明：v1.3.5@2026/12/04
+版本说明：v1.3.6@2026/12/22
 1. 加载预生成的每日诗词数据（today-poetry-{yymm}.js 按月聚合，简体），缺失时回退 today-poetry.json.js
 2. 展示今日信息（公历/农历/节气/事件）+ 推荐诗词（单首轮播展示）
 3. 卡片顺序：诗词赏鉴 → 今日信息（含四季节气网格，移除独立标题）
@@ -18,6 +18,10 @@
 13. 文案语义化（CL427）：「score: X」→「⭐ X」（title 说明＝匹配度得分，命中权重之和，非星级非百分制）；
     「详情 ›」→「🔍」（去冗余箭头，.75→.9rem + vertical-align）；时辰卡 aria-label 精确为
     「查看十二时辰对照表」并加 aria-haspopup="dialog"
+14. 首屏骨架 + 加载/失败态（CL586）：数据到达前三个数据区（诗词 / 今日信息 / 节气网格）由首帧 HTML 给出
+    骨架条 + 「加载中…」（.is-loading），数据到达即被渲染结果整体替换；全部候选脚本失败、或 5s 未到达、
+    或渲染异常时，三区都给可见文案（⚠️ …）+「重试」按钮，不留空白；数据门 window.WEB_DATA_READY /
+    window.WEB_DATA_STATE（loading|ok|error|timeout），零外链、自包含不变。
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -25,7 +29,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <link rel="shortcut icon" href="static/img/favicon-64.png?t=1796486400">
+    <link rel="shortcut icon" href="static/img/favicon-64.png?t=1797868800">
     <title>每日诗词</title>
     <meta name="description" content="每日一首诗：原文、注释与赏析，随构建快照发布。">
     <meta property="og:title" content="每日诗歌">
@@ -39,6 +43,11 @@
         //   3. today-poetry.json.js          源仓/本地 单日回退
         //   4. static/js/today-poetry.json.js    www 单日回退
         (function () {
+            // 首屏数据门（CL586）：数据到达（成功 / 失败 / 超时）后置 true；状态见 WEB_DATA_STATE
+            window.WEB_DATA_READY = false;
+            window.WEB_DATA_STATE = 'loading';
+            var READY_TIMEOUT_MS = 5000;
+
             function getTodayISO() {
                 var d = new Date();
                 return d.getFullYear() + '-' +
@@ -53,14 +62,24 @@
                     }
                 }
             }
+            function clearReadyTimeout() {
+                if (window._poetryTimeout) {
+                    clearTimeout(window._poetryTimeout);
+                    window._poetryTimeout = null;
+                }
+            }
             function tryInit() {
                 if (window._poetryDomReady && window._poetryDataReady && !window._poetryInited) {
                     window._poetryInited = true;
+                    clearReadyTimeout();
+                    window.WEB_DATA_READY = true;
+                    window.WEB_DATA_STATE = (typeof window.dailyPoetryData !== 'undefined') ? 'ok' : 'error';
                     init();
                 }
             }
             function loadScript(src, onError) {
                 var s = document.createElement('script');
+                s.setAttribute('data-poetry-loader', '1');
                 s.src = src;
                 s.onload = function () {
                     applyArchive();
@@ -91,7 +110,31 @@
                 }
                 loadScript(candidates[idx], function () { tryNext(idx + 1); });
             }
+            // 5s 未到达 ⇒ 失败占位 + 重试入口（数据若随后到达，init() 照常覆盖占位，自愈）
+            function armReadyTimeout() {
+                window._poetryTimeout = setTimeout(function () {
+                    if (window._poetryInited || window.WEB_DATA_STATE !== 'loading') return;
+                    window.WEB_DATA_STATE = 'timeout';
+                    if (typeof window.showPoetryTimeout === 'function') window.showPoetryTimeout();
+                }, READY_TIMEOUT_MS);
+            }
+            // 失败占位上的「重试」按钮入口：复位状态 → 恢复骨架 → 重跑回落链
+            window._poetryRetry = function () {
+                if (window.WEB_DATA_STATE === 'ok') return;
+                clearReadyTimeout();
+                window._poetryInited = false;
+                window._poetryDataReady = false;
+                window.WEB_DATA_READY = false;
+                window.WEB_DATA_STATE = 'loading';
+                window.dailyPoetryData = undefined;
+                if (typeof window.restorePoetrySkeleton === 'function') window.restorePoetrySkeleton();
+                var olds = document.querySelectorAll('script[data-poetry-loader]');
+                for (var i = 0; i < olds.length; i++) olds[i].parentNode.removeChild(olds[i]);
+                tryNext(0);
+                armReadyTimeout();
+            };
             tryNext(0);
+            armReadyTimeout();
             document.addEventListener('DOMContentLoaded', function () {
                 window._poetryDomReady = true;
                 tryInit();
@@ -508,6 +551,72 @@
             margin-left: 4px;
         }
 
+        /* 首屏骨架 + 加载/失败态（CL586）：数据到达前由首帧 HTML 占位，到达后被渲染结果整体覆盖 */
+        .skel {
+            background: linear-gradient(90deg, #eceff4 25%, #f6f7f9 37%, #eceff4 63%);
+            background-size: 400% 100%;
+            animation: skel-shimmer 1.4s ease infinite;
+            border-radius: 6px;
+        }
+        @keyframes skel-shimmer {
+            0% { background-position: 100% 50%; }
+            100% { background-position: 0 50%; }
+        }
+        .poem-skeleton,
+        .realtime-skeleton {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 25px;
+        }
+        .poem-skeleton {
+            justify-content: center;
+            min-height: 320px;
+        }
+        .realtime-skeleton { padding: 8px 0; }
+        .skel-bar { height: 14px; width: 100%; }
+        .skel-bar.skel-title { height: 26px; width: 42%; }
+        .skel-bar.skel-sub { width: 24%; }
+        .skel-bar.skel-line { width: 86%; }
+        .skel-bar.skel-short { width: 56%; }
+        .skel-note {
+            color: #8a8f99;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .season-jieqi-grid > .skel-note {
+            grid-column: 1 / -1;
+            padding: 12px 0;
+        }
+        .data-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 24px 12px;
+            color: #8a6d3b;
+            text-align: center;
+        }
+        .data-state-msg {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .data-retry {
+            border: none;
+            border-radius: 8px;
+            padding: 6px 18px;
+            background: #667eea;
+            color: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .data-retry:hover { background: #5568d3; }
+        @media (prefers-reduced-motion: reduce) {
+            .skel { animation: none; }
+        }
+
         /* 响应式 */
         @media (max-width: 768px) {
             .season-jieqi-grid {
@@ -599,7 +708,18 @@
                     <button class="poem-nav-btn" onclick="nextPoem()" aria-label="下一首">▶</button>
                 </div>
             </div>
-            <div class="poem-list" id="poemList"></div>
+            <div class="poem-list" id="poemList">
+                <!-- CL586 首屏骨架：数据到达前占位，数据到达后由 renderCurrentPoem() 整体替换 -->
+                <div class="poem-skeleton is-loading" role="status" aria-live="polite" aria-busy="true">
+                    <div class="skel skel-bar skel-title"></div>
+                    <div class="skel skel-bar skel-sub"></div>
+                    <div class="skel skel-bar skel-line"></div>
+                    <div class="skel skel-bar skel-line"></div>
+                    <div class="skel skel-bar skel-line"></div>
+                    <div class="skel skel-bar skel-short"></div>
+                    <p class="skel-note">加载中…</p>
+                </div>
+            </div>
         </div>
 
         <!-- 实时信息（含四季节气网格） -->
@@ -607,8 +727,17 @@
             <div class="card-title">
                 📅 今日信息
             </div>
-            <div class="realtime-info" id="realtimeInfo"></div>
-            <div class="season-jieqi-grid" id="seasonJieqiGrid"></div>
+            <div class="realtime-info" id="realtimeInfo">
+                <!-- CL586 首屏骨架：数据到达后由 generateRealtimeInfo() 整体替换 -->
+                <div class="realtime-skeleton is-loading" role="status" aria-live="polite" aria-busy="true">
+                    <div class="skel skel-bar skel-line"></div>
+                    <div class="skel skel-bar skel-short"></div>
+                    <p class="skel-note">加载中…</p>
+                </div>
+            </div>
+            <div class="season-jieqi-grid" id="seasonJieqiGrid">
+                <p class="skel-note is-loading" role="status" aria-live="polite">加载中…</p>
+            </div>
         </div>
     </div>
 
@@ -946,19 +1075,72 @@
             });
         }
 
+        // ── 首屏骨架 / 加载与失败态（CL586）───────────────────────────────
+        // 骨架节点写在首帧 HTML 里（#poemList / #realtimeInfo / #seasonJieqiGrid）；
+        // 这里快照一份供「重试」复位，数据到达后由各 render 函数整体覆盖骨架。
+        const POETRY_DATA_IDS = ['poemList', 'realtimeInfo', 'seasonJieqiGrid'];
+        let poetrySkeletonHtml = null;
+
+        function capturePoetrySkeleton() {
+            if (poetrySkeletonHtml) return;
+            poetrySkeletonHtml = {};
+            POETRY_DATA_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) poetrySkeletonHtml[id] = el.innerHTML;
+            });
+        }
+
+        function restorePoetrySkeleton() {
+            capturePoetrySkeleton();
+            POETRY_DATA_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && poetrySkeletonHtml[id] != null) el.innerHTML = poetrySkeletonHtml[id];
+            });
+        }
+
+        function poetryFailureHtml(message) {
+            return '<div class="data-state is-error" role="status" aria-live="polite">' +
+                `<p class="data-state-msg">⚠️ ${esc(message)}</p>` +
+                '<button type="button" class="data-retry" onclick="retryPoetryLoad()">重试</button>' +
+                '</div>';
+        }
+
+        // 失败 / 超时：三个数据区都给可见文案 + 重试入口（不得留空白）
+        function showPoetryFailure(message) {
+            POETRY_DATA_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = poetryFailureHtml(message);
+            });
+        }
+
+        function retryPoetryLoad() {
+            if (window.WEB_DATA_STATE === 'ok') return;
+            if (typeof window._poetryRetry === 'function') window._poetryRetry();
+        }
+
+        window.showPoetryTimeout = function () {
+            showPoetryFailure('诗词数据加载超时（超过 5 秒未到达）');
+        };
+
+        capturePoetrySkeleton();
+
         function init() {
             if (typeof dailyPoetryData === 'undefined') {
-                document.getElementById('poemList').innerHTML =
-                    '<p style="color:#999;text-align:center;padding:20px;">⚠️ 未找到诗词数据（today-poetry-{yymm}.js / today-poetry.json.js），请先执行 daily-poetry month <yyyy-mm> 或 export</p>';
+                showPoetryFailure('未找到诗词数据（today-poetry-{yymm}.js / today-poetry.json.js 均未加载到），请先执行 daily-poetry month <yyyy-mm> 或 export');
                 return;
             }
             const data = dailyPoetryData;
             const [y, m, d] = data.date_iso.split('-').map(Number);
             const currentDate = new Date(y, m - 1, d);
 
-            generateRealtimeInfo(data);
-            renderCurrentPoem(data);
-            generateSeasonJieqiGrid(currentDate);
+            try {
+                generateRealtimeInfo(data);
+                renderCurrentPoem(data);
+                generateSeasonJieqiGrid(currentDate);
+            } catch (err) {
+                showPoetryFailure('诗词数据渲染失败：' + ((err && err.message) || '未知错误'));
+                return;
+            }
 
             // 十二时辰面板（CL424）：× / 点遮罩 / ESC 均关闭；每 60s 刷新时辰与高亮
             const dlg = document.getElementById('shichenDlg');
