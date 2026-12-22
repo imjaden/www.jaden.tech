@@ -7,14 +7,14 @@ Site facts and how-to detail live in `docs/site-notes.md`; this file only carrie
 
 - 改任何静态资产后跑 `python3 scripts/timestamp-manager.py force`：`index.html` 与 `wechat.html` 必须同戳，`?t=` 刷新走 `history.replaceState`（不重载）。
 - 提交一律 path-scoped（`git add -- <path>`），主题用英文前缀（`feat@` / `fix@` / `docs@` / `data@` / `chore@`）。
-- 改完跑四颗钉子，任一红即停：`python3 scripts/portal-check.py --mode post`（期望 **23/23**）· `python3 scripts/portal-check.py --selftest`（**30/30**）· `python3 scripts/sync-check.py`（`rc=0`；`--selftest` **28/28**）· `python3 scripts/perf-check.py`。
-- 受管产物只改生成器后重出：`scripts/tokens-tracker-mirror.py`（`--selftest` **45/45**）· `scripts/sync-status-gen.py` · `scripts/site_chrome.py --check`。
+- 改完跑四颗钉子，任一红即停：`python3 scripts/portal-check.py --mode post`（期望 **24/24**）· `python3 scripts/portal-check.py --selftest`（**31/31**）· `python3 scripts/sync-check.py`（`rc=0`；`--selftest` **28/28**）· `python3 scripts/perf-check.py`。
+- 受管产物只改生成器后重出：`scripts/tokens-tracker-mirror.py`（`--selftest` **58/58**）· `scripts/sync-status-gen.py` · `scripts/site_chrome.py --check`。
 - 台账轮转用 `python3 scripts/draft-rotate.py --selftest && python3 scripts/draft-rotate.py --apply`（旧档留档、完成节不丢）。
 - 本地预览用 `python3 -m http.server 8099`（8080 长期被 http-server.cli 占用，会拿 404）。
 
 ## Ask First
 
-- 改 `config/sync-manifest.json` 与门禁判据（`portal-check` S1–S29）的语义 —— 会改变夜间链与他仓产物的验收口径。
+- 改 `config/sync-manifest.json` 与门禁判据（`portal-check` S1–S30）的语义 —— 会改变夜间链与他仓产物的验收口径。
 - 改 cron / 夜间链配置（无人值守链路，一改就影响全站收工）。
 - 动上游整页覆盖的页面（`bmi-tracker.html` / `daily-poetry.html` / `status.html` / `tokens-tracker/*`）—— 先与生成侧对齐，再谈改动。
 - 跨仓事项：打印转交 prompt，由责任仓落地；本仓只登记与验收。
