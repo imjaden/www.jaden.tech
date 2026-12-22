@@ -458,12 +458,4 @@ html.intro-skip .intro { animation: none; }
     .intro { animation: none; }
 }
 
-/* 竖屏（窄而高）：背景图改 contain —— 宁可上下留出 LQIP 模糊带，也让人看到整张照片（熊的全身）。
-   宽屏维持 cover（裁掉少量两侧，画面更满）。判据用宽高比，避免只看宽度把平板横屏也算进来。 */
-@media (max-aspect-ratio: 1/1) {
-    #background {
-        object-fit: contain;
-        height: 100%;
-        top: 0;
-    }
-}
+/* 竖屏：2026-12-22 用户裁定 —— 一律 cover（高度撑满、宽度裁切），禁加 contain 覆写（S31 钉住） */

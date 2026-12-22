@@ -47,6 +47,8 @@ python3 scripts/ssl-manager.py --list         # 列本地证书
 ## 五 首屏与站点特性
 
 - 首屏 hero 走 `<picture>`：avif → webp → jpg；body 预设底色 `#b0b2b8`。
+  竖屏（含手机）同样 `object-fit: cover`：高度撑满视口、宽度自动裁切（2026-12-22 用户裁定；原 `max-aspect-ratio:1/1`
+  的 contain 覆写已删，S31 钉住，否则上下露 LQIP 模糊带）。
 - 诗词只拉当日标题索引 `static/js/poetry-titles-YYYYMM.js`（月包留给 `daily-poetry.html`）；
   `scripts/poetry-titles-gen.py` 从月包派生，新月包落地后须重跑（`--check` 判同步）。
 - Logo：八边形（webp 130px），点击切微信二维码，60s 自动回退。
@@ -58,11 +60,11 @@ python3 scripts/ssl-manager.py --list         # 列本地证书
 
 ```bash
 python3 scripts/perf-check.py                    # 体积预算 + 首屏请求集 + ?t= 一致
-python3 scripts/portal-check.py --mode post      # 24/24（S1–S30）
-python3 scripts/portal-check.py --selftest       # 31/31（内嵌变异 46 条）
+python3 scripts/portal-check.py --mode post      # 25/25（S1–S31）
+python3 scripts/portal-check.py --selftest       # 32/32（内嵌变异 49 条）
 python3 scripts/sync-check.py                    # rc=0 全绿 / rc=1 过渡态
 python3 scripts/sync-check.py --selftest         # 28/28
-python3 scripts/tokens-tracker-mirror.py --selftest  # 45/45
+python3 scripts/tokens-tracker-mirror.py --selftest  # 58/58
 python3 scripts/sync-status-gen.py --selftest    # 19/19
 ```
 
@@ -111,8 +113,8 @@ python3 scripts/sync-status-gen.py --selftest    # 19/19
 本仓的落地与判据（改首屏前先跑这两条）：
 
 ```bash
-python3 scripts/perf-check.py          # V2：head 内同步 <script src> == 0（两档期 warn，bmi chart.js 待上游 defer）
-python3 scripts/portal-check.py --mode post   # S30：index 诗词 is-loading 骨架 + 加载中…；tokens 占位/数据门/失败占位
+python3 scripts/perf-check.py          # V2：head 内同步 <script src> == 0（硬判据，V2_WARN_ONLY=False）
+python3 scripts/portal-check.py --mode post   # S30 骨架/数据门/失败占位 · S31 hero 竖屏 cover 满屏（不得 contain）
 ```
 
 - **现状（2026-12-22 晚，上游落地后）**：`index.html` 诗词卡片有骨架（`now-name is-loading` + 加载中…）；

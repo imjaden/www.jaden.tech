@@ -316,6 +316,8 @@ def run(mode, html=None, css=None):
     check_s29()
     # S30 加载体验契约（2026-12-22 规范 v1：骨架占位 + 数据门 + 失败可见）
     check_s30()
+    # S31 首屏主图满屏（2026-12-22 用户裁定：竖屏 cover 撑满、不给 contain 覆写）
+    check_s31()
 
 
 # S17（JT-CL005）：同步面契约齐备 —— 清单存在、公开面脱敏、校验器不红
@@ -916,6 +918,57 @@ def check_s30(root=None):
     return ok
 
 
+def hero_fill_guard(root=None):
+    """返回 (ok, detail)。首屏主图满屏契约（2026-12-22 用户裁定：移动端 hero 高度自适应撑满、宽度自动裁切）。
+
+    实现是 `#background{...;object-fit:cover;height:110%}`（index.html 内联 + static/css/index.css 基础规则）。
+    竖屏若再被 `object-fit: contain` 覆写 ⇒ 图按宽度贴合、上下露 LQIP 模糊带（用户报的「上下一大片空白」）。
+    判据：两份文件**去掉注释后**都必须有 cover、不得再出现 contain。
+    """
+    base = Path(root or ROOT)
+    problems = []
+    inline = None
+    try:
+        html = (base / "index.html").read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        return False, f"index.html 读不到: {exc}"
+    try:
+        css = (base / "static/css/index.css").read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        return False, f"static/css/index.css 读不到: {exc}"
+
+    def _strip_comments(text):
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+    html_code = _strip_comments(html)
+    css_code = _strip_comments(css)
+    if not re.search(r"#background\s*\{[^}]*object-fit:\s*cover", html_code):
+        problems.append("index.html 内联 #background 缺 object-fit: cover")
+    if not re.search(r"#background\s*\{[^}]*object-fit:\s*cover", css_code):
+        problems.append("static/css/index.css #background 缺 object-fit: cover")
+    for name, code in (("index.html", html_code), ("static/css/index.css", css_code)):
+        if re.search(r"object-fit:\s*contain", code):
+            problems.append(f"{name} 出现 object-fit: contain（会覆盖 cover ⇒ 竖屏上下露 LQIP 带）")
+
+    detail = "cover✓ 无 contain✓（index.html 内联 + index.css）"
+    return (not problems), ("; ".join(problems) if problems else detail)
+
+
+def check_s31(root=None):
+    ok, detail = hero_fill_guard(root)
+    check("S31", "首屏主图满屏：#background 保持 object-fit: cover、竖屏不得 contain 覆写", ok, detail)
+    return ok
+
+
+def _seed_hero_css(root):
+    """S31 判据读 index.html（已由 _seed_s25 拷入）+ static/css/index.css（这里补）。"""
+    import shutil
+    dest = Path(root) / "static/css/index.css"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "static/css/index.css", dest)
+
+
 def _seed_poetry(root):
     import shutil
     dest = Path(root) / POETRY_HTML
@@ -1119,20 +1172,32 @@ def status_selftest():
                                      lambda t: t.replace("WEB_DATA_READY", "WEB_DATA_GONE"))),
         ("S30 tokens 缺失败占位", lambda d: _mutate(d, "tokens-tracker/index.html",
                                      lambda t: t.replace("dash-unavailable", "dash-gone"))),
+        # ── S31 首屏主图满屏负控（2026-12-22）：两种回落都必须被 S31 抓到
+        ("S31 首页内联回 contain", lambda d: _mutate(d, "index.html",
+                                     lambda t: t.replace("</style>",
+                                                          "  @media (max-aspect-ratio: 1/1) { #background { object-fit: contain; } }\n</style>", 1))),
+        ("S31 样式表回 contain 覆写", lambda d: _mutate(d, "static/css/index.css",
+                                     lambda t: t + "\n@media (max-aspect-ratio: 1/1) { #background { object-fit: contain; } }\n")),
+        ("S31 首页内联缺 cover", lambda d: _mutate(d, "index.html",
+                                     lambda t: t.replace("object-fit: cover", "object-fit: fill"))),
     ):
         tmp = Path(tempfile.mkdtemp(prefix="s25-"))
         try:
             _seed_s25(tmp)
             _seed_s28(tmp)
             _seed_poetry(tmp)
+            _seed_hero_css(tmp)
             breaker(tmp)
             ok25, _ = status_page_guard(tmp)
             ok27, _ = status_docs_guard(tmp)
             ok28, _ = shell_guard(tmp)
             ok29, _ = poetry_head_guard(tmp)
             ok30, _ = loading_ux_guard(tmp)
+            ok31, _ = hero_fill_guard(tmp)
             # 每条负控必须由自己的判据抓到（不能借别人的红混过去，否则判别力是假的）
-            if name.startswith("S30"):
+            if name.startswith("S31"):
+                caught = not ok31
+            elif name.startswith("S30"):
                 caught = not ok30
             elif name.startswith("S29"):
                 caught = not ok29
@@ -1375,7 +1440,7 @@ def main():
 
         # S25 判别力自证：四种破坏（球色/ favicon / 根绝对 / 少一行）⇒ 判据必红
         _ok26 = status_selftest()
-        check("S26", f"V18 判别力自证：{_MUT_N} 个变异（S25 契约类 + S27 可读性类 + S28 外壳/按钮契约类 + S29 头部声明类 + S30 加载体验类）⇒ 各自判据必红",
+        check("S26", f"V18 判别力自证：{_MUT_N} 个变异（S25 契约类 + S27 可读性类 + S28 外壳/按钮契约类 + S29 头部声明类 + S30 加载体验类 + S31 首屏满屏类）⇒ 各自判据必红",
               _ok26, "")
 
     fails = [r for r in results if not r[2]]
