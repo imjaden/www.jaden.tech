@@ -314,6 +314,8 @@ def run(mode, html=None, css=None):
     check_s28()
     # S29 daily-poetry 头部自指声明（2026-12-06）
     check_s29()
+    # S30 加载体验契约（2026-12-22 规范 v1：骨架占位 + 数据门 + 失败可见）
+    check_s30()
 
 
 # S17（JT-CL005）：同步面契约齐备 —— 清单存在、公开面脱敏、校验器不红
@@ -868,6 +870,52 @@ def check_s29(root=None):
     return ok
 
 
+def loading_ux_guard(root=None):
+    """返回 (ok, detail)。首屏加载体验契约（2026-12-22 用户裁定 / 首屏与加载体验规范 v1 的 L2/L3）。
+
+    只钉「静态可判」的三件事，不量运行时（运行时耗时不进这颗钉子）：
+      L2 结构占位：异步数据区在首帧 HTML 里有骨架节点 + 「加载中」文案
+      L4 数据门  ：数据由脚本后置注入时，页面必须有到达哨兵（WEB_DATA_READY）
+      L3 失败可见：数据未到时必须有显式占位（不用 0 / 空白冒充数据）+ 失败哨兵
+    """
+    base = Path(root or ROOT)
+    problems = []
+    try:
+        idx = (base / "index.html").read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        return False, f"index.html 读不到: {exc}"
+    try:
+        tk = (base / "tokens-tracker/index.html").read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        return False, f"tokens-tracker/index.html 读不到: {exc}"
+
+    # 首页诗词卡片：骨架节点（class token，精确串会被动画类打空）+ 加载中文案
+    if not re.search(r'class="[^"]*\bnow-name\b[^"]*\bis-loading\b', idx):
+        problems.append("index 诗词卡片缺 is-loading 骨架节点")
+    if "加载中…" not in idx:
+        problems.append("index 缺「加载中…」占位文案")
+    # tokens 镜像：壳里的占位段 + 到达哨兵 + 失败占位
+    if not re.search(r'class="[^"]*\bdash-loading\b', tk):
+        problems.append("tokens 缺 dash-loading 首帧占位")
+    if "指标加载中" not in tk:
+        problems.append("tokens 缺「指标加载中」提示文案")
+    if "WEB_DATA_READY" not in tk:
+        problems.append("tokens 缺 WEB_DATA_READY 数据门（壳/数据分层契约）")
+    if "dash-unavailable" not in tk:
+        problems.append("tokens 缺 dash-unavailable 失败占位（dataPlaceholder 运行时建节点 ⇒ 按字面量判）")
+    if "数据暂不可用" not in tk:
+        problems.append("tokens 缺「数据暂不可用」失败文案")
+
+    detail = "index 骨架✓ 加载中✓ ｜ tokens 占位✓ 数据门✓ 失败占位✓"
+    return (not problems), ("; ".join(problems) if problems else detail)
+
+
+def check_s30(root=None):
+    ok, detail = loading_ux_guard(root)
+    check("S30", "加载体验：首屏骨架占位 + 数据门 + 加载中/失败文案（规范 v1 L2/L3）", ok, detail)
+    return ok
+
+
 def _seed_poetry(root):
     import shutil
     dest = Path(root) / POETRY_HTML
@@ -1060,6 +1108,17 @@ def status_selftest():
                                      lambda t: t.replace(f'<meta property="og:url" content="{POETRY_CANONICAL}">', '', 1))),
         ("S28 站点侧双写布局", lambda d: _mutate(d, "scripts/site_chrome.py",
                                      lambda t: t.replace("GH_CSS = \"\"\"", "GH_CSS = \"\"\"body{--jt-maxw:1200px}", 1))),
+        # ── S30 负控（2026-12-22）：每条对应一条加载体验判据（规范 v1 L2/L3）
+        ("S30 首页缺 is-loading 骨架", lambda d: _mutate(d, "index.html",
+                                     lambda t: t.replace("now-name is-loading", "now-name"))),
+        ("S30 首页缺加载中文案", lambda d: _mutate(d, "index.html",
+                                     lambda t: t.replace("加载中…", ""))),
+        ("S30 tokens 缺首帧占位", lambda d: _mutate(d, "tokens-tracker/index.html",
+                                     lambda t: t.replace("dash-loading", "dash-x"))),
+        ("S30 tokens 缺数据门", lambda d: _mutate(d, "tokens-tracker/index.html",
+                                     lambda t: t.replace("WEB_DATA_READY", "WEB_DATA_GONE"))),
+        ("S30 tokens 缺失败占位", lambda d: _mutate(d, "tokens-tracker/index.html",
+                                     lambda t: t.replace("dash-unavailable", "dash-gone"))),
     ):
         tmp = Path(tempfile.mkdtemp(prefix="s25-"))
         try:
@@ -1071,8 +1130,11 @@ def status_selftest():
             ok27, _ = status_docs_guard(tmp)
             ok28, _ = shell_guard(tmp)
             ok29, _ = poetry_head_guard(tmp)
+            ok30, _ = loading_ux_guard(tmp)
             # 每条负控必须由自己的判据抓到（不能借别人的红混过去，否则判别力是假的）
-            if name.startswith("S29"):
+            if name.startswith("S30"):
+                caught = not ok30
+            elif name.startswith("S29"):
                 caught = not ok29
             elif name.startswith("S28"):
                 caught = not ok28
@@ -1313,7 +1375,7 @@ def main():
 
         # S25 判别力自证：四种破坏（球色/ favicon / 根绝对 / 少一行）⇒ 判据必红
         _ok26 = status_selftest()
-        check("S26", f"V18 判别力自证：{_MUT_N} 个变异（S25 契约类 + S27 可读性类 + S28 外壳/按钮契约类 + S29 头部声明类）⇒ 各自判据必红",
+        check("S26", f"V18 判别力自证：{_MUT_N} 个变异（S25 契约类 + S27 可读性类 + S28 外壳/按钮契约类 + S29 头部声明类 + S30 加载体验类）⇒ 各自判据必红",
               _ok26, "")
 
     fails = [r for r in results if not r[2]]

@@ -133,6 +133,31 @@ def main():
     check(r.returncode == 0, "poetry-titles-*.js in sync with monthly archives",
           (r.stderr or r.stdout).strip().splitlines()[-1] if (r.returncode and (r.stderr or r.stdout)) else "")
 
+    # 6. V2 首屏阻塞脚本（首屏与加载体验规范 v1）：<head> 内不得有同步 <script src>
+    #    只有带 defer / async / type="module" 的外部脚本才不阻塞首绘；内联 <script> 不算（无 RTT）。
+    #    2026-12-22 两档期：bmi-tracker.html 的 chart.js 仍是 head 同步（daily-tracker 整页产物，
+    #    转交件 202612221433-from-www.jaden.tech-to-daily-tracker-bmi-chart-defer.md），
+    #    上游落地前这一条只 warn 不红；上游落地后把 V2_WARN_ONLY 置 False 变硬判据。
+    V2_WARN_ONLY = True
+    blocking = []
+    for name in ("index.html", "bmi-tracker.html", "daily-poetry.html", "tokens-tracker/index.html"):
+        p = ROOT / name
+        if not p.exists():
+            continue
+        head = p.read_text(encoding="utf-8", errors="replace").split("</head>")[0]
+        for tag in re.findall(r"<script\b[^>]*>", head, re.I):
+            src = re.search(r'\bsrc\s*=\s*"([^"]*)"', tag, re.I)
+            if not src:
+                continue
+            if re.search(r"\b(?:defer|async)\b", tag, re.I) or re.search(r'type\s*=\s*"module"', tag, re.I):
+                continue
+            blocking.append(f"{name}: {src.group(1)}")
+    if blocking and V2_WARN_ONLY:
+        notes.append("V2 head-blocking <script src>（两档期 warn，上游落地后转红）: " + "; ".join(blocking))
+    else:
+        check(not blocking, "V2 head-blocking <script src> == 0",
+              f"{len(blocking)} 处: {'; '.join(blocking)}" if blocking else "0")
+
     print()
     if failures:
         print(f"FAIL  {len(failures)} assertion(s) failed")

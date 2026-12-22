@@ -58,8 +58,8 @@ python3 scripts/ssl-manager.py --list         # 列本地证书
 
 ```bash
 python3 scripts/perf-check.py                    # 体积预算 + 首屏请求集 + ?t= 一致
-python3 scripts/portal-check.py --mode post      # 23/23（S1–S29）
-python3 scripts/portal-check.py --selftest       # 30/30（内嵌变异 38 条）
+python3 scripts/portal-check.py --mode post      # 24/24（S1–S30）
+python3 scripts/portal-check.py --selftest       # 31/31（内嵌变异 46 条）
 python3 scripts/sync-check.py                    # rc=0 全绿 / rc=1 过渡态
 python3 scripts/sync-check.py --selftest         # 28/28
 python3 scripts/tokens-tracker-mirror.py --selftest  # 45/45
@@ -101,4 +101,24 @@ python3 scripts/sync-status-gen.py --selftest    # 19/19
 | D4 | 代改 / 代推他仓 | **驳回（红线）** | 跨仓只登记 + 打印转交 prompt，落地归责任仓 |
 | D5 | 给 draft 待办补 CL 编号 | **不做** | 上游 `(auto)` 豁免已使编号非阻断；当前待办 0 |
 | D6 | 夜间核对缺 perf 断言 | **待实施**：夜间核对补 `perf-check rc=0` | 12-09 击穿后静默两天，夜间链 6 步不含 perf |
+
+## 十一 首屏与加载体验（规范 v1 · 2026-12-22 用户裁定）
+
+规范真源：`~/CodeSpace/hermes-manager/skills-governance/first-paint-and-loading-spec.md`（跨仓共用，v1）。
+四层顺序：L0 框架（首帧 HTML 给 nav/背景）→ L1 主题（CSS 变量在首个 `<style>` 内）→ L2 结构（骨架/占位 + 文案）
+→ L3 内容（数据后置水合，必须有 数据门 / 失败占位 / 重试上限）。
+
+本仓的落地与判据（改首屏前先跑这两条）：
+
+```bash
+python3 scripts/perf-check.py          # V2：head 内同步 <script src> == 0（两档期 warn，bmi chart.js 待上游 defer）
+python3 scripts/portal-check.py --mode post   # S30：index 诗词 is-loading 骨架 + 加载中…；tokens 占位/数据门/失败占位
+```
+
+- **现状（2026-12-22 实测）**：`index.html` 诗词卡片有骨架（`now-name is-loading` + 加载中…）；
+  `tokens-tracker/` 有 `dash-loading` 占位 + `WEB_DATA_READY` 数据门 + `dash-unavailable` 失败占位（5s 超时自动重试）；
+  `bmi-tracker.html` 的 chart.js 仍是 `<head>` 同步外链（**上游 daily-tracker 产物，本仓不手改**，转交件
+  `cache/forwarded/202612221433-from-www.jaden.tech-to-daily-tracker-bmi-chart-defer.md`）；
+  `daily-poetry.html` 有「加载」提示、无骨架（**上游 script-miner 产物**，转交件同日发出）。
+- **两档期**：V2 先 warn 不红（`perf-check.py` 的 `V2_WARN_ONLY = True`）；上游 defer 落地后置 `False` 转硬判据。
 

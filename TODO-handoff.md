@@ -1,10 +1,12 @@
-<!-- generated: 2026-12-20 · source: cache/draft/TODO-20261220.md · sha256:9dab3160 -->
-> 派生: 待执行 **1** 条 · 最近闭环 **—** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-22 · source: cache/draft/TODO-20261222.md · sha256:6b140d77 -->
+> 派生: 待执行 **3** 条 · 最近闭环 **—** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
-## 一、已登记待执行（来源: live draft cache/draft/TODO-20261220.md）
+## 一、已登记待执行（来源: live draft cache/draft/TODO-20261222.md）
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
+| draft | 4 件跨仓回执待核实 | 待核实 | - | - | - |
+| draft | AGENTS.md 门禁计数待审批 | 待审批 | - | - | - |
 | draft | 本仓 ops 用量收口被 handoff gate 6 卡住（P1） | 阻塞 | bug | high | - |
 <!-- generated end -->
 
