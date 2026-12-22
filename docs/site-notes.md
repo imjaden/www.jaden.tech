@@ -115,10 +115,9 @@ python3 scripts/perf-check.py          # V2：head 内同步 <script src> == 0�
 python3 scripts/portal-check.py --mode post   # S30：index 诗词 is-loading 骨架 + 加载中…；tokens 占位/数据门/失败占位
 ```
 
-- **现状（2026-12-22 实测）**：`index.html` 诗词卡片有骨架（`now-name is-loading` + 加载中…）；
+- **现状（2026-12-22 晚，上游落地后）**：`index.html` 诗词卡片有骨架（`now-name is-loading` + 加载中…）；
   `tokens-tracker/` 有 `dash-loading` 占位 + `WEB_DATA_READY` 数据门 + `dash-unavailable` 失败占位（5s 超时自动重试）；
-  `bmi-tracker.html` 的 chart.js 仍是 `<head>` 同步外链（**上游 daily-tracker 产物，本仓不手改**，转交件
-  `cache/forwarded/202612221433-from-www.jaden.tech-to-daily-tracker-bmi-chart-defer.md`）；
-  `daily-poetry.html` 有「加载」提示、无骨架（**上游 script-miner 产物**，转交件同日发出）。
-- **两档期**：V2 先 warn 不红（`perf-check.py` 的 `V2_WARN_ONLY = True`）；上游 defer 落地后置 `False` 转硬判据。
+  `bmi-tracker.html` 的 chart.js 已带 `defer`（daily-tracker `bdc56d6`）；
+  `daily-poetry.html` 已有首帧骨架（`.poem-skeleton.is-loading` + 数据门 + 失败/重试，script-miner `62e8c8d4`）。
+- **两档期已结束**：`perf-check.py` 的 `V2_WARN_ONLY = False`，V2 为硬判据（先前两档期转档见提交 f4ce6c4）。
 

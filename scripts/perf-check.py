@@ -135,10 +135,9 @@ def main():
 
     # 6. V2 首屏阻塞脚本（首屏与加载体验规范 v1）：<head> 内不得有同步 <script src>
     #    只有带 defer / async / type="module" 的外部脚本才不阻塞首绘；内联 <script> 不算（无 RTT）。
-    #    2026-12-22 两档期：bmi-tracker.html 的 chart.js 仍是 head 同步（daily-tracker 整页产物，
-    #    转交件 202612221433-from-www.jaden.tech-to-daily-tracker-bmi-chart-defer.md），
-    #    上游落地前这一条只 warn 不红；上游落地后把 V2_WARN_ONLY 置 False 变硬判据。
-    V2_WARN_ONLY = True
+    #    2026-12-22 两档期已结束：daily-tracker 落 defer（daily-tracker bdc56d6，bmi-tracker.html:10 带 defer）
+    #    ⇒ V2_WARN_ONLY 置 False，硬判据生效。
+    V2_WARN_ONLY = False
     blocking = []
     for name in ("index.html", "bmi-tracker.html", "daily-poetry.html", "tokens-tracker/index.html"):
         p = ROOT / name
