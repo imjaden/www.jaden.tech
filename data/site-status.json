@@ -2,13 +2,13 @@
   "schema_version": "1.3",
   "service": "jaden-sites",
   "sample_health": {
-    "day": "2026-12-22",
-    "total": 3,
-    "valid": 2,
-    "excluded": 1
+    "day": "2026-12-23",
+    "total": 1,
+    "valid": 1,
+    "excluded": 0
   },
   "status": "operational",
-  "updated_at": "2026-12-22T21:51:20+08:00",
+  "updated_at": "2026-12-23T21:53:13+08:00",
   "components": [
     {
       "id": "gh-pages",
@@ -17,9 +17,9 @@
       "status": "operational",
       "desc": "8 个站点的共同宿主；该层故障时所有站点同时不可用",
       "url": "https://www.githubstatus.com/",
-      "uptime_30d": 0.9219,
-      "uptime_90d": 0.9479,
-      "samples": 96,
+      "uptime_30d": 0.918,
+      "uptime_90d": 0.9485,
+      "samples": 97,
       "extensions": {
         "reach": {
           "state": "operational",
@@ -39,27 +39,27 @@
       "status": "operational",
       "desc": "主页 / 微信封面 / BMI 归档 / Tokens 看板 / 今日诗词",
       "url": "https://www.jaden.tech",
-      "uptime_30d": 0.875,
-      "uptime_90d": 0.9167,
-      "samples": 96,
+      "uptime_30d": 0.8689,
+      "uptime_90d": 0.9175,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1691,
+          "ttfb_ms": 1046,
           "bytes": 10943,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "f404bb7df6986ff7",
-          "tls_days": 45,
+          "tls_days": 44,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "28a41e6",
-          "at": "2026-12-22T21:22:38+08:00",
-          "age_h": 0.4,
+          "sha": "a280d92",
+          "at": "2026-12-23T21:05:33+08:00",
+          "age_h": 0.7,
           "budget_d": 30,
           "state": "operational"
         }
@@ -72,19 +72,19 @@
       "status": "operational",
       "desc": "Think→Act→Observe→Verify 框架与交互式可视化",
       "url": "https://agent-loop.lab.jaden.tech",
-      "uptime_30d": 0.6875,
-      "uptime_90d": 0.7812,
-      "samples": 96,
+      "uptime_30d": 0.6721,
+      "uptime_90d": 0.7835,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1834,
+          "ttfb_ms": 1700,
           "bytes": 28393,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "c1ef48c4e7dc959f",
-          "tls_days": 87,
+          "tls_days": 86,
           "attempt": 1,
           "state": "operational"
         },
@@ -92,7 +92,7 @@
           "anchor": "git",
           "sha": "3d3ddef",
           "at": "2026-12-21T20:21:05+08:00",
-          "age_h": 25.4,
+          "age_h": 49.4,
           "budget_d": 30,
           "state": "operational"
         }
@@ -105,27 +105,27 @@
       "status": "operational",
       "desc": "每日 7 源采集的 LLM 情报雷达（日更）",
       "url": "https://llm-radar.lab.jaden.tech",
-      "uptime_30d": 0.8281,
-      "uptime_90d": 0.8854,
-      "samples": 96,
+      "uptime_30d": 0.8197,
+      "uptime_90d": 0.8866,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 2516,
+          "ttfb_ms": 2599,
           "bytes": 72542,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "000f235a9c842633",
-          "tls_days": null,
+          "tls_days": 31,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "fb834d8",
-          "at": "2026-12-22T20:22:26+08:00",
-          "age_h": 1.4,
+          "sha": "b8f429a",
+          "at": "2026-12-23T21:25:11+08:00",
+          "age_h": 0.4,
           "budget_d": 2,
           "state": "operational"
         }
@@ -138,19 +138,19 @@
       "status": "operational",
       "desc": "零依赖 HTTP 服务管理器文档站",
       "url": "https://http-server.cli.jaden.tech",
-      "uptime_30d": 0.8281,
-      "uptime_90d": 0.8854,
-      "samples": 96,
+      "uptime_30d": 0.8197,
+      "uptime_90d": 0.8866,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1136,
+          "ttfb_ms": 2212,
           "bytes": 29387,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "eb32d77e3f4c06d6",
-          "tls_days": 30,
+          "tls_days": 29,
           "attempt": 1,
           "state": "operational"
         },
@@ -158,7 +158,7 @@
           "anchor": "git",
           "sha": "c6b8956",
           "at": "2026-12-22T17:43:09+08:00",
-          "age_h": 4.1,
+          "age_h": 28.1,
           "budget_d": 30,
           "state": "operational"
         }
@@ -171,19 +171,19 @@
       "status": "operational",
       "desc": "模板驱动静态站生成器文档站",
       "url": "https://html-gen.cli.jaden.tech",
-      "uptime_30d": 0.875,
-      "uptime_90d": 0.9167,
-      "samples": 96,
+      "uptime_30d": 0.8689,
+      "uptime_90d": 0.9175,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1541,
+          "ttfb_ms": 1608,
           "bytes": 31601,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "5211dc83f104182f",
-          "tls_days": 32,
+          "tls_days": 31,
           "attempt": 1,
           "state": "operational"
         },
@@ -191,7 +191,7 @@
           "anchor": "git",
           "sha": "99f4169",
           "at": "2026-12-22T14:57:13+08:00",
-          "age_h": 6.8,
+          "age_h": 30.8,
           "budget_d": 30,
           "state": "operational"
         }
@@ -204,27 +204,27 @@
       "status": "operational",
       "desc": "9 个工具页的公开门户（构建水印即更新锚）",
       "url": "https://tools.cli.jaden.tech",
-      "uptime_30d": 0.7344,
-      "uptime_90d": 0.8229,
-      "samples": 96,
+      "uptime_30d": 0.7377,
+      "uptime_90d": 0.8247,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1888,
-          "bytes": 61562,
+          "ttfb_ms": 1520,
+          "bytes": 61737,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "2c8b8311a840578a",
-          "tls_days": 52,
+          "sha256_16": "6c7c1d25a12c56a9",
+          "tls_days": 51,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "stamp",
-          "sha": "ca74b76e",
-          "at": "2026-12-22T19:25:34+08:00",
-          "age_h": 2.4,
+          "sha": "473cf1d8",
+          "at": "2026-12-22T21:51:20+08:00",
+          "age_h": 23.9,
           "budget_d": 30,
           "state": "operational"
         }
@@ -237,19 +237,19 @@
       "status": "operational",
       "desc": "FDE 方案作品集（归档，不参与时效）",
       "url": "https://cloudwise.archived.jaden.tech",
-      "uptime_30d": 0.7812,
-      "uptime_90d": 0.8542,
-      "samples": 96,
+      "uptime_30d": 0.7705,
+      "uptime_90d": 0.8557,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1338,
+          "ttfb_ms": 2069,
           "bytes": 47059,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "396abde47c100ebf",
-          "tls_days": 72,
+          "tls_days": 71,
           "attempt": 1,
           "state": "operational"
         },
@@ -266,19 +266,19 @@
       "status": "operational",
       "desc": "全栈开发历程（归档，不参与时效）",
       "url": "https://intfocus.archived.jaden.tech",
-      "uptime_30d": 0.875,
-      "uptime_90d": 0.9167,
-      "samples": 96,
+      "uptime_30d": 0.8689,
+      "uptime_90d": 0.9175,
+      "samples": 97,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1892,
+          "ttfb_ms": 2238,
           "bytes": 28718,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "cc192e9f4f777c08",
-          "tls_days": 83,
+          "tls_days": 82,
           "attempt": 1,
           "state": "operational"
         },
@@ -572,8 +572,8 @@
   ],
   "maintenance": [],
   "uptime": {
-    "30d": 0.8214,
-    "90d": 0.8795
+    "30d": 0.815,
+    "90d": 0.8807
   },
   "meta": {
     "schedule": "09:05 / 21:45",
@@ -581,7 +581,7 @@
       "09:05",
       "21:45"
     ],
-    "next_run": "2026-12-23T09:05:00+08:00",
+    "next_run": "2026-12-24T09:05:00+08:00",
     "timezone": "CST",
     "degrade_after": 2,
     "scope": "个人站点 8 个 + 宿主层",
