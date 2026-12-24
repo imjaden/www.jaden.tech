@@ -11,7 +11,7 @@
     ],
     "parentHref": "../../bmi-tracker.html"
   },
-  "layout": {"mode": "auto", "split": true},
+  "layout": {"mode": "auto", "split": true, "detail": false, "zoomLock": true},
   "components": [
     {"id": "sc-daily-report", "type": "frontend", "label": "Daily Report", "sublabel": "健康报告入口", "tag": "SC", "col": 0,
      "file": "render/daily-report.html"},
