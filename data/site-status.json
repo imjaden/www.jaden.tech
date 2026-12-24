@@ -3,12 +3,12 @@
   "service": "jaden-sites",
   "sample_health": {
     "day": "2026-12-24",
-    "total": 1,
-    "valid": 1,
+    "total": 2,
+    "valid": 2,
     "excluded": 0
   },
   "status": "operational",
-  "updated_at": "2026-12-24T09:11:11+08:00",
+  "updated_at": "2026-12-24T21:51:04+08:00",
   "components": [
     {
       "id": "gh-pages",
@@ -17,9 +17,9 @@
       "status": "operational",
       "desc": "8 个站点的共同宿主；该层故障时所有站点同时不可用",
       "url": "https://www.githubstatus.com/",
-      "uptime_30d": 0.9194,
-      "uptime_90d": 0.949,
-      "samples": 98,
+      "uptime_30d": 0.9355,
+      "uptime_90d": 0.9495,
+      "samples": 99,
       "extensions": {
         "reach": {
           "state": "operational",
@@ -40,26 +40,26 @@
       "desc": "主页 / 微信封面 / BMI 归档 / Tokens 看板 / 今日诗词",
       "url": "https://www.jaden.tech",
       "uptime_30d": 0.871,
-      "uptime_90d": 0.9184,
-      "samples": 98,
+      "uptime_90d": 0.9192,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 845,
+          "ttfb_ms": 1341,
           "bytes": 10943,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "f404bb7df6986ff7",
-          "tls_days": 44,
+          "tls_days": null,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "fd76be5",
-          "at": "2026-12-23T21:53:30+08:00",
-          "age_h": 11.2,
+          "sha": "cb5b366",
+          "at": "2026-12-24T21:22:52+08:00",
+          "age_h": 0.4,
           "budget_d": 30,
           "state": "operational"
         }
@@ -73,26 +73,26 @@
       "desc": "Think→Act→Observe→Verify 框架与交互式可视化",
       "url": "https://agent-loop.lab.jaden.tech",
       "uptime_30d": 0.6774,
-      "uptime_90d": 0.7857,
-      "samples": 98,
+      "uptime_90d": 0.7879,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1963,
+          "ttfb_ms": 1500,
           "bytes": 28393,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "c1ef48c4e7dc959f",
-          "tls_days": 86,
+          "tls_days": 85,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "3d3ddef",
-          "at": "2026-12-21T20:21:05+08:00",
-          "age_h": 60.8,
+          "sha": "c3d41da",
+          "at": "2026-12-24T20:50:39+08:00",
+          "age_h": 0.9,
           "budget_d": 30,
           "state": "operational"
         }
@@ -106,26 +106,26 @@
       "desc": "每日 7 源采集的 LLM 情报雷达（日更）",
       "url": "https://llm-radar.lab.jaden.tech",
       "uptime_30d": 0.8226,
-      "uptime_90d": 0.8878,
-      "samples": 98,
+      "uptime_90d": 0.8889,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1676,
+          "ttfb_ms": 1558,
           "bytes": 72542,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "000f235a9c842633",
-          "tls_days": 31,
+          "tls_days": 30,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "8920f0d",
-          "at": "2026-12-24T06:42:36+08:00",
-          "age_h": 2.4,
+          "sha": "4d9b424",
+          "at": "2026-12-24T21:17:57+08:00",
+          "age_h": 0.5,
           "budget_d": 2,
           "state": "operational"
         }
@@ -139,26 +139,26 @@
       "desc": "零依赖 HTTP 服务管理器文档站",
       "url": "https://http-server.cli.jaden.tech",
       "uptime_30d": 0.8226,
-      "uptime_90d": 0.8878,
-      "samples": 98,
+      "uptime_90d": 0.8889,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1273,
+          "ttfb_ms": 1565,
           "bytes": 29387,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "eb32d77e3f4c06d6",
-          "tls_days": null,
+          "tls_days": 89,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "git",
-          "sha": "c6b8956",
-          "at": "2026-12-22T17:43:09+08:00",
-          "age_h": 39.4,
+          "sha": "39c9cf3",
+          "at": "2026-12-24T20:50:39+08:00",
+          "age_h": 0.9,
           "budget_d": 30,
           "state": "operational"
         }
@@ -172,12 +172,12 @@
       "desc": "模板驱动静态站生成器文档站",
       "url": "https://html-gen.cli.jaden.tech",
       "uptime_30d": 0.871,
-      "uptime_90d": 0.9184,
-      "samples": 98,
+      "uptime_90d": 0.9192,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1475,
+          "ttfb_ms": 1305,
           "bytes": 31601,
           "location": "",
           "server": "GitHub.com",
@@ -189,9 +189,9 @@
         },
         "freshness": {
           "anchor": "git",
-          "sha": "99f4169",
-          "at": "2026-12-22T14:57:13+08:00",
-          "age_h": 42.2,
+          "sha": "e40e9d9",
+          "at": "2026-12-24T21:44:15+08:00",
+          "age_h": 0.0,
           "budget_d": 30,
           "state": "operational"
         }
@@ -205,26 +205,26 @@
       "desc": "9 个工具页的公开门户（构建水印即更新锚）",
       "url": "https://tools.cli.jaden.tech",
       "uptime_30d": 0.7419,
-      "uptime_90d": 0.8265,
-      "samples": 98,
+      "uptime_90d": 0.8283,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 785,
+          "ttfb_ms": 1508,
           "bytes": 61737,
           "location": "",
           "server": "GitHub.com",
           "error": null,
-          "sha256_16": "acd22a7a36864e8a",
-          "tls_days": 51,
+          "sha256_16": "ff9859c509262365",
+          "tls_days": 50,
           "attempt": 1,
           "state": "operational"
         },
         "freshness": {
           "anchor": "stamp",
-          "sha": "1b330493",
-          "at": "2026-12-23T21:53:13+08:00",
-          "age_h": 11.2,
+          "sha": "75cfcdfd",
+          "at": "2026-12-24T09:11:11+08:00",
+          "age_h": 12.6,
           "budget_d": 30,
           "state": "operational"
         }
@@ -238,18 +238,18 @@
       "desc": "FDE 方案作品集（归档，不参与时效）",
       "url": "https://cloudwise.archived.jaden.tech",
       "uptime_30d": 0.7742,
-      "uptime_90d": 0.8571,
-      "samples": 98,
+      "uptime_90d": 0.8586,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1881,
+          "ttfb_ms": 1953,
           "bytes": 47059,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "396abde47c100ebf",
-          "tls_days": 71,
+          "tls_days": 70,
           "attempt": 1,
           "state": "operational"
         },
@@ -267,18 +267,18 @@
       "desc": "全栈开发历程（归档，不参与时效）",
       "url": "https://intfocus.archived.jaden.tech",
       "uptime_30d": 0.871,
-      "uptime_90d": 0.9184,
-      "samples": 98,
+      "uptime_90d": 0.9192,
+      "samples": 99,
       "extensions": {
         "reach": {
           "http": 200,
-          "ttfb_ms": 1806,
+          "ttfb_ms": 1997,
           "bytes": 28718,
           "location": "",
           "server": "GitHub.com",
           "error": null,
           "sha256_16": "cc192e9f4f777c08",
-          "tls_days": 82,
+          "tls_days": 81,
           "attempt": 1,
           "state": "operational"
         },
@@ -572,8 +572,8 @@
   ],
   "maintenance": [],
   "uptime": {
-    "30d": 0.818,
-    "90d": 0.8819
+    "30d": 0.8203,
+    "90d": 0.8831
   },
   "meta": {
     "schedule": "09:05 / 21:45",
@@ -581,7 +581,7 @@
       "09:05",
       "21:45"
     ],
-    "next_run": "2026-12-24T21:45:00+08:00",
+    "next_run": "2026-12-25T09:05:00+08:00",
     "timezone": "CST",
     "degrade_after": 2,
     "scope": "个人站点 8 个 + 宿主层",
