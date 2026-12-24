@@ -4,27 +4,27 @@
     "kind": "doc",
     "md_sha256": "0ee10c1978736fb21da4e2def118b6cfe9c411cdeac21887d3a73f0199e46074",
     "page": "pages/readme.html",
-    "page_sha256": "3a60773d5534c2bcda2240825fe1be3f54d2c9ba8d8c7267f9e4c089fef4e05e"
+    "page_sha256": "f2d72a0244f350dbe3e1584d1f335eac8701023d1feb0e1056f515b6bfff7e72"
   },
   "AGENTS.md": {
     "slug": "agents",
     "kind": "doc",
     "md_sha256": "58c1399b98939d0b06bf4cd1f9037cfbecb390cd541438589a7c415104efd8e1",
     "page": "pages/agents.html",
-    "page_sha256": "72dbc4a2524f21b526724f59469d2314f02ea41f013c5c8c0fc7c2b96beb7475"
+    "page_sha256": "d6224ea648fefb4ac9ab5d19492d817f22ef127af51b9d7f7f67b9819acb618d"
   },
   "features.md": {
     "slug": "features",
     "kind": "doc",
     "md_sha256": "41a886dbf2a73e8da9492fba4dce15b5d16e9b144e6e7c5aadf4b1f49e179379",
     "page": "pages/features.html",
-    "page_sha256": "565ff191a3ded6b0e7d66cef3bc1a0ad13ca81d12ef3d135b3fea7b42bc15ac7"
+    "page_sha256": "c3768f7841fc83894f78e4d3a10a92a2d6f13ad5de2cbd63fc519ff841daf237"
   },
   "docs/site-notes.md": {
     "slug": "site-notes",
     "kind": "doc",
     "md_sha256": "a83ef202f52269018268484411c6a28636dbd74548379f7b729717bce2f2f74f",
     "page": "pages/site-notes.html",
-    "page_sha256": "b5664a86062f2a70900c1d8c9de9bde091c53cfe4222ddbb2d5b62533b67fbbb"
+    "page_sha256": "235786f172a59896fea4006b8dc36ccb2f5e8aafe41102d88ba5f82c3e22f590"
   }
 }
