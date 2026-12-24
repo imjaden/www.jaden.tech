@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: ec44545ce1716bbc10d24707f5211628039af4ed0043a3750aa734c00348feb5 -->
+<!-- hm-docs-src-sha256: a83ef202f52269018268484411c6a28636dbd74548379f7b729717bce2f2f74f -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.17+tpl149e036c">
+<meta name="generator" content="html-gen v3.18+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>站点运维细则</title>
@@ -249,6 +249,28 @@ pre code { background: none; padding: 0; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+/* ── Skeleton / Loading（B4：首屏骨架 + 加载态，四模板共用） ──
+   .skel = 占位条（静态写在模板体里，JS 首帧用真实内容整体替换）
+   .is-loading = 容器仍在加载态（配 aria-busy="true" 使用）
+   粒度：.skel-w-25/40/60/80 控制相对宽度；.skel-stack 内相邻条自动留 6px 间距 */
+.skel {
+  display: block; height: 10px; border-radius: var(--radius-sm);
+  background-color: var(--border-strong);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: skel-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skel-shimmer { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
+.skel-w-25 { width: 25%; }
+.skel-w-40 { width: 40%; }
+.skel-w-60 { width: 60%; }
+.skel-w-80 { width: 80%; }
+.skel-stack > .skel + .skel { margin-top: 6px; }
+.skel-pill { display: inline-block; width: 72px; height: 18px; border-radius: var(--radius-full); margin-right: 8px; }
+.skel-text { display: block; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.is-loading { cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
 </style>
 <style>
@@ -515,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>站点运维细则</h1>
-      <div class="meta">字数: 1,422 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>site-notes.md</code></span></div>
+      <div class="meta">字数: 1,725 · 阅读约 5 分钟<span class="meta-path"> · 路径: <code>site-notes.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由根 <code>AGENTS.md</code> 外移（2026-12-11，hermes-manager A3 件）。<code>AGENTS.md</code> 只留三档边界与一屏速查，细节、页面清单与运维步骤放在这里。两者冲突时以 <code>AGENTS.md</code> 的边界为准。</div></blockquote>
 <h2 id="一-页面清单">一 页面清单</h2>
@@ -586,7 +608,7 @@ python3 scripts/ssl-manager.py --list         # 列本地证书</code></pre>
 <p>证书落本地 <code>certs/YYYYMMDD/</code>（仓外，不发布）；fullchain + privkey 上传到注册商 SSL 控制台（人工步骤，细节留仓外）。域名：<code>www.jaden.tech</code>、<code>cloudwise.archived.jaden.tech</code>、<code>intfocus.archived.jaden.tech</code>。</p>
 <h2 id="五-首屏与站点特性">五 首屏与站点特性</h2>
 <ul>
-<li>首屏 hero 走 <code>＜picture＞</code>：avif → webp → jpg；body 预设底色 <code>#b0b2b8</code>。</li>
+<li>首屏 hero 走 <code>＜picture＞</code>：avif → webp → jpg；body 预设底色 <code>#b0b2b8</code>。竖屏（含手机）同样 <code>object-fit: cover</code>：高度撑满视口、宽度自动裁切（2026-12-22 用户裁定；原 <code>max-aspect-ratio:1/1</code> 的 contain 覆写已删，S31 钉住，否则上下露 LQIP 模糊带）。</li>
 <li>诗词只拉当日标题索引 <code>static/js/poetry-titles-YYYYMM.js</code>（月包留给 <code>daily-poetry.html</code>）； <code>scripts/poetry-titles-gen.py</code> 从月包派生，新月包落地后须重跑（<code>--check</code> 判同步）。</li>
 <li>Logo：八边形（webp 130px），点击切微信二维码，60s 自动回退。</li>
 <li>GitHub 角标：固定右上，SVG octocat + hover 挥手动画。</li>
@@ -595,11 +617,11 @@ python3 scripts/ssl-manager.py --list         # 列本地证书</code></pre>
 </ul>
 <h2 id="六-门禁口径">六 门禁口径</h2>
 <pre><code class="language-bash">python3 scripts/perf-check.py                    # 体积预算 + 首屏请求集 + ?t= 一致
-python3 scripts/portal-check.py --mode post      # 23/23（S1–S29）
-python3 scripts/portal-check.py --selftest       # 30/30（内嵌变异 38 条）
+python3 scripts/portal-check.py --mode post      # 25/25（S1–S31）
+python3 scripts/portal-check.py --selftest       # 32/32（内嵌变异 49 条）
 python3 scripts/sync-check.py                    # rc=0 全绿 / rc=1 过渡态
 python3 scripts/sync-check.py --selftest         # 28/28
-python3 scripts/tokens-tracker-mirror.py --selftest  # 45/45
+python3 scripts/tokens-tracker-mirror.py --selftest  # 58/58
 python3 scripts/sync-status-gen.py --selftest    # 19/19</code></pre>
 <p><code>LIVE_ANOMALY</code> 守卫是<strong>词法近似</strong>、不是 JS 解析器：唯一赋值形态由生成侧（内部看板生成器的硬编码前缀） + <code>_serialize</code>(=json.dumps) 保证；计算型键名（<code>fromCharCode</code> / <code>["LIVE","_","ANOMALY"].join("")</code>）不在判据内，会静默透传且无外层兜底。改生成侧写法前先读这一段。</p>
 <h2 id="七-台账归属">七 台账归属</h2>
@@ -660,7 +682,16 @@ python3 scripts/sync-status-gen.py --selftest    # 19/19</code></pre>
 <td><strong>待实施</strong>：夜间核对补 <code>perf-check rc=0</code></td>
 <td>12-09 击穿后静默两天，夜间链 6 步不含 perf</td>
 </tr>
-</tbody></table></div>
+</tbody></table>
+<h2 id="十一-首屏与加载体验-规范-v1-2026-12-22-用户裁定">十一 首屏与加载体验（规范 v1 · 2026-12-22 用户裁定）</h2>
+<p>规范真源：<code>~/CodeSpace/hermes-manager/skills-governance/first-paint-and-loading-spec.md</code>（跨仓共用，v1）。四层顺序：L0 框架（首帧 HTML 给 nav/背景）→ L1 主题（CSS 变量在首个 <code>＜style＞</code> 内）→ L2 结构（骨架/占位 + 文案） → L3 内容（数据后置水合，必须有 数据门 / 失败占位 / 重试上限）。</p>
+<p>本仓的落地与判据（改首屏前先跑这两条）：</p>
+<pre><code class="language-bash">python3 scripts/perf-check.py          # V2：head 内同步 ＜script src＞ == 0（硬判据，V2_WARN_ONLY=False）
+python3 scripts/portal-check.py --mode post   # S30 骨架/数据门/失败占位 · S31 hero 竖屏 cover 满屏（不得 contain）</code></pre>
+<ul>
+<li><strong>现状（2026-12-22 晚，上游落地后）</strong>：<code>index.html</code> 诗词卡片有骨架（<code>now-name is-loading</code> + 加载中…）； <code>tokens-tracker/</code> 有 <code>dash-loading</code> 占位 + <code>WEB_DATA_READY</code> 数据门 + <code>dash-unavailable</code> 失败占位（5s 超时自动重试）； <code>bmi-tracker.html</code> 的 chart.js 已带 <code>defer</code>（daily-tracker <code>bdc56d6</code>）； <code>daily-poetry.html</code> 已有首帧骨架（<code>.poem-skeleton.is-loading</code> + 数据门 + 失败/重试，script-miner <code>62e8c8d4</code>）。</li>
+<li><strong>两档期已结束</strong>：<code>perf-check.py</code> 的 <code>V2_WARN_ONLY = False</code>，V2 为硬判据（先前两档期转档见提交 f4ce6c4）。</li>
+</ul></div>
   </div>
 </div>
 <script>

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 2176c7a84d2354be2613464903342b9b9918d8a668833603fd88ceedf89b4b12 -->
+<!-- hm-docs-src-sha256: 58c1399b98939d0b06bf4cd1f9037cfbecb390cd541438589a7c415104efd8e1 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.17+tpl149e036c">
+<meta name="generator" content="html-gen v3.18+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>协作边界</title>
@@ -249,6 +249,28 @@ pre code { background: none; padding: 0; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+/* ── Skeleton / Loading（B4：首屏骨架 + 加载态，四模板共用） ──
+   .skel = 占位条（静态写在模板体里，JS 首帧用真实内容整体替换）
+   .is-loading = 容器仍在加载态（配 aria-busy="true" 使用）
+   粒度：.skel-w-25/40/60/80 控制相对宽度；.skel-stack 内相邻条自动留 6px 间距 */
+.skel {
+  display: block; height: 10px; border-radius: var(--radius-sm);
+  background-color: var(--border-strong);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: skel-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skel-shimmer { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
+.skel-w-25 { width: 25%; }
+.skel-w-40 { width: 40%; }
+.skel-w-60 { width: 60%; }
+.skel-w-80 { width: 80%; }
+.skel-stack > .skel + .skel { margin-top: 6px; }
+.skel-pill { display: inline-block; width: 72px; height: 18px; border-radius: var(--radius-full); margin-right: 8px; }
+.skel-text { display: block; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.is-loading { cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
 </style>
 <style>
@@ -522,14 +544,14 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li>改任何静态资产后跑 <code>python3 scripts/timestamp-manager.py force</code>：<code>index.html</code> 与 <code>wechat.html</code> 必须同戳，<code>?t=</code> 刷新走 <code>history.replaceState</code>（不重载）。</li>
 <li>提交一律 path-scoped（<code>git add -- ＜path＞</code>），主题用英文前缀（<code>feat@</code> / <code>fix@</code> / <code>docs@</code> / <code>data@</code> / <code>chore@</code>）。</li>
-<li>改完跑四颗钉子，任一红即停：<code>python3 scripts/portal-check.py --mode post</code>（期望 <strong>23/23</strong>）· <code>python3 scripts/portal-check.py --selftest</code>（<strong>30/30</strong>）· <code>python3 scripts/sync-check.py</code>（<code>rc=0</code>；<code>--selftest</code> <strong>28/28</strong>）· <code>python3 scripts/perf-check.py</code>。</li>
-<li>受管产物只改生成器后重出：<code>scripts/tokens-tracker-mirror.py</code>（<code>--selftest</code> <strong>45/45</strong>）· <code>scripts/sync-status-gen.py</code> · <code>scripts/site_chrome.py --check</code>。</li>
+<li>改完跑四颗钉子，任一红即停：<code>python3 scripts/portal-check.py --mode post</code>（期望 <strong>25/25</strong>）· <code>python3 scripts/portal-check.py --selftest</code>（<strong>32/32</strong>）· <code>python3 scripts/sync-check.py</code>（<code>rc=0</code>；<code>--selftest</code> <strong>28/28</strong>）· <code>python3 scripts/perf-check.py</code>。</li>
+<li>受管产物只改生成器后重出：<code>scripts/tokens-tracker-mirror.py</code>（<code>--selftest</code> <strong>58/58</strong>）· <code>scripts/sync-status-gen.py</code> · <code>scripts/site_chrome.py --check</code>。</li>
 <li>台账轮转用 <code>python3 scripts/draft-rotate.py --selftest &amp;&amp; python3 scripts/draft-rotate.py --apply</code>（旧档留档、完成节不丢）。</li>
 <li>本地预览用 <code>python3 -m http.server 8099</code>（8080 长期被 http-server.cli 占用，会拿 404）。</li>
 </ul>
 <h2 id="ask-first">Ask First</h2>
 <ul>
-<li>改 <code>config/sync-manifest.json</code> 与门禁判据（<code>portal-check</code> S1–S29）的语义 —— 会改变夜间链与他仓产物的验收口径。</li>
+<li>改 <code>config/sync-manifest.json</code> 与门禁判据（<code>portal-check</code> S1–S31）的语义 —— 会改变夜间链与他仓产物的验收口径。</li>
 <li>改 cron / 夜间链配置（无人值守链路，一改就影响全站收工）。</li>
 <li>动上游整页覆盖的页面（<code>bmi-tracker.html</code> / <code>daily-poetry.html</code> / <code>status.html</code> / <code>tokens-tracker/*</code>）—— 先与生成侧对齐，再谈改动。</li>
 <li>跨仓事项：打印转交 prompt，由责任仓落地；本仓只登记与验收。</li>
