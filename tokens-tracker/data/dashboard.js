@@ -1,8 +1,8 @@
-/* SYNC id=tokens-live producer=hermes-manager/dashboard-gen v=1 generated=2026-12-25T20:30:01+08:00 sha256=2c078036a4b1b26b */
+/* SYNC id=tokens-live producer=hermes-manager/dashboard-gen v=1 generated=2026-12-26T20:30:06+08:00 sha256=4f7ab216fd0764e2 */
 window.WEB_DATA_META = {
-  "generated_at": "2026-12-25T20:30:01+08:00",
+  "generated_at": "2026-12-26T20:30:06+08:00",
   "generator": "hub-build",
-  "generator_version": "976a8956",
+  "generator_version": "56500ebb",
   "max_age_ms": 86400000,
   "pages": [
     "dashboard"
@@ -11,75 +11,23 @@ window.WEB_DATA_META = {
 window.DASHBOARD = {
   "board": {
     "counts": {
-      "anomaly_total": 24,
+      "anomaly_total": 1,
       "committed": 10,
       "doc_hint": 12,
-      "doc_missing": 23,
+      "doc_missing": 0,
       "idle": 0,
-      "ledger_total": 52,
+      "ledger_total": 29,
       "pending": 15,
       "pickup": 1,
-      "prompt": "【已过滤】19 条非白名单项目的异常明细（公开面不列）\n\n【任务】hermes-manager · HERMES-MANAGER-CL1041\n【现状】台账状态=active；进度=[6/6] 收尾复盘；最近更新=2026-12-24（距今 1.26 天）\n【异常】下一步待接续 —— 该步没有派发记录（无锁/无进程）—— 需要接棒方接手，调度器不会自动补派\n【期望】由接棒方接手该步（需 ops 人工收尾 · 复盘 + 勾选）：先用 `（本地命令）HERMES-MANAGER-CL1041` 取该步 prompt，再按 1A 闭环推进；不要等调度器自动补派\n【验收】`（本地命令）HERMES-MANAGER-CL1041` 该步出现推进记录（步骤件/新锁），板上该行不再标 pickup\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】daily-checker · DAILY-CHECKER-CL491\n【现状】台账状态=done；进度=[6/6]；最近更新=2026-12-25（距今 0.85 天）\n【异常】复盘文档缺失 —— 台账进度已到 [6/6]，但没有可读的复盘文档\n【期望】补齐该笔的复盘文档，或把台账状态回退到与实际一致的阶段（二选一，别只改状态）\n【验收】`（本地命令）` 中含该条且带复盘文档；板上该行不再标 doc-missing\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】daily-checker · DAILY-CHECKER-CL490\n【现状】台账状态=done；进度=[6/6]；最近更新=2026-12-25（距今 0.85 天）\n【异常】复盘文档缺失 —— 台账进度已到 [6/6]，但没有可读的复盘文档\n【期望】补齐该笔的复盘文档，或把台账状态回退到与实际一致的阶段（二选一，别只改状态）\n【验收】`（本地命令）` 中含该条且带复盘文档；板上该行不再标 doc-missing\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】daily-checker · DAILY-CHECKER-CL489\n【现状】台账状态=done；进度=[6/6]；最近更新=2026-12-25（距今 0.85 天）\n【异常】复盘文档缺失 —— 台账进度已到 [6/6]，但没有可读的复盘文档\n【期望】补齐该笔的复盘文档，或把台账状态回退到与实际一致的阶段（二选一，别只改状态）\n【验收】`（本地命令）` 中含该条且带复盘文档；板上该行不再标 doc-missing\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】daily-checker · DAILY-CHECKER-CL488\n【现状】台账状态=done；进度=[6/6]；最近更新=2026-12-25（距今 0.85 天）\n【异常】复盘文档缺失 —— 台账进度已到 [6/6]，但没有可读的复盘文档\n【期望】补齐该笔的复盘文档，或把台账状态回退到与实际一致的阶段（二选一，别只改状态）\n【验收】`（本地命令）` 中含该条且带复盘文档；板上该行不再标 doc-missing\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态",
-      "prompt_count": 24,
+      "prompt": "【任务】hermes-manager · HERMES-MANAGER-CL1041\n【现状】台账状态=active；进度=[6/6] 收尾复盘；最近更新=2026-12-24（距今 2.26 天）\n【异常】下一步待接续 —— 该步没有派发记录（无锁/无进程）—— 需要接棒方接手，调度器不会自动补派\n【期望】由接棒方接手该步（需 ops 人工收尾 · 复盘 + 勾选）：先用 `（本地命令）HERMES-MANAGER-CL1041` 取该步 prompt，再按 1A 闭环推进；不要等调度器自动补派\n【验收】`（本地命令）HERMES-MANAGER-CL1041` 该步出现推进记录（步骤件/新锁），板上该行不再标 pickup\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态",
+      "prompt_count": 1,
       "skipped": 3,
       "timeout": 0,
-      "total": 49,
+      "total": 26,
       "unknown": 0
     },
-    "note": "台账 52 条 · 可判定任务 49 条（跳过无闭环编号 3 条）· 已提交待核实 10 条 · 仅文档笔提示 12 条 · 项目映射 13 个 · 异常 24 条（0 超时 / 23 文档不全 / 0 搁置）",
+    "note": "台账 29 条 · 可判定任务 26 条（跳过无闭环编号 3 条）· 已提交待核实 10 条 · 仅文档笔提示 12 条 · 项目映射 13 个 · 异常 1 条（0 超时 / 0 文档不全 / 0 搁置）",
     "rows": [
-      {
-        "number": "DAILY-CHECKER-CL491",
-        "project": "daily-checker",
-        "status": "done",
-        "level": "critical",
-        "progress": "[6/6]",
-        "updated_at": "2026-12-25",
-        "signals": [
-          "doc-missing"
-        ],
-        "desc": "**DAILY-CHECKER-CL491 转交 其他项目（补…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL490",
-        "project": "daily-checker",
-        "status": "done",
-        "level": "critical",
-        "progress": "[6/6]",
-        "updated_at": "2026-12-25",
-        "signals": [
-          "doc-missing"
-        ],
-        "desc": "**DAILY-CHECKER-CL490 转交 其他项目 + …",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL489",
-        "project": "daily-checker",
-        "status": "done",
-        "level": "critical",
-        "progress": "[6/6]",
-        "updated_at": "2026-12-25",
-        "signals": [
-          "doc-missing"
-        ],
-        "desc": "**DAILY-CHECKER-CL489 批量转交 4 仓 — CLI wra…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL488",
-        "project": "daily-checker",
-        "status": "done",
-        "level": "critical",
-        "progress": "[6/6]",
-        "updated_at": "2026-12-25",
-        "signals": [
-          "doc-missing"
-        ],
-        "desc": "**DAILY-CHECKER-CL488 转交 hermes-manager …",
-        "copy_cmd": "（本地命令）"
-      },
       {
         "number": "HERMES-MANAGER-CL1041",
         "project": "hermes-manager",
@@ -94,210 +42,12 @@ window.DASHBOARD = {
         "copy_cmd": "（本地命令）"
       },
       {
-        "number": "HERMES-MANAGER-CL852",
-        "project": "hermes-manager",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**CL852 进度任务层 S7/S8 收尾**",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1042",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1042 消息通道决策类消息模板登记 + 归档…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1043",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1043 早报晚报时限表（去 daily …",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1045",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1045 归档补收 hermes send…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1049",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1049 未推 4 笔审计 FAIL 修复…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1050",
-        "project": "hermes-manager",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1050 口令主题件两处扫尾文案（🟡-A/…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1051",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1051 清残留 sm-governanc…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1052",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1052 知识库菜单分组重排（合并 CLI…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1054",
-        "project": "hermes-manager",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1054 知识库新增顶部菜单分组「外部评审…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HTML-GEN-CL081",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**跨仓号登记 HTML-GEN-CL081 其他项目 3.19 知识库…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1055",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1055 方案 A 实施 · 对外聚合知识…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1056",
-        "project": "hermes-manager",
-        "status": "committed",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1056 对外知识库入口空心化（11 入口…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "HERMES-MANAGER-CL1057",
-        "project": "hermes-manager",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 20:12",
-        "signals": [],
-        "desc": "**HERMES-MANAGER-CL1057 治理维护成本 vs 自用收益盘点…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL475",
-        "project": "daily-checker",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 09:05",
-        "signals": [],
-        "desc": "**DAILY-CHECKER-CL475 info-digest --cron…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL205",
-        "project": "daily-checker",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 09:05",
-        "signals": [],
-        "desc": "**DAILY-CHECKER-CL205 gold DNS hang 根因未消…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL476",
-        "project": "daily-checker",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 09:05",
-        "signals": [],
-        "desc": "**DAILY-CHECKER-CL476 notify_tiers.burst…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL477",
-        "project": "daily-checker",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 09:05",
-        "signals": [],
-        "desc": "**DAILY-CHECKER-CL477 资源告警 TOP 进程 %CPU 口…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
-        "number": "DAILY-CHECKER-CL483",
-        "project": "daily-checker",
-        "status": "pending",
-        "level": "ok",
-        "progress": "-",
-        "updated_at": "2026-12-25 09:05",
-        "signals": [],
-        "desc": "**DAILY-CHECKER-CL483 顶部导航单源 nav.js + 设计…",
-        "copy_cmd": "（本地命令）"
-      },
-      {
         "number": "LLM-RADAR-CL039",
         "project": "llm-radar",
         "status": "pending",
         "level": "ok",
         "progress": "-",
-        "updated_at": "2026-12-24 13:43",
+        "updated_at": "2026-12-26 00:04",
         "signals": [],
         "desc": "**ops-hub 面板改两页 + llm-radar crontab 只读分区…",
         "copy_cmd": "（本地命令）"
@@ -308,7 +58,7 @@ window.DASHBOARD = {
         "status": "committed",
         "level": "ok",
         "progress": "-",
-        "updated_at": "2026-12-24 13:43",
+        "updated_at": "2026-12-26 00:04",
         "signals": [],
         "desc": "**存量失败测试 test_main_still_alerts_when_awa…",
         "copy_cmd": "（本地命令）"
@@ -319,9 +69,207 @@ window.DASHBOARD = {
         "status": "pending",
         "level": "ok",
         "progress": "-",
-        "updated_at": "2026-12-24 13:43",
+        "updated_at": "2026-12-26 00:04",
         "signals": [],
         "desc": "**cli-registry wrapper 去 conda activate …",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL852",
+        "project": "hermes-manager",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**CL852 进度任务层 S7/S8 收尾**",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1042",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1042 消息通道决策类消息模板登记 + 归档…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1043",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1043 早报晚报时限表（去 daily …",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1045",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1045 归档补收 hermes send…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1049",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1049 未推 4 笔审计 FAIL 修复…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1050",
+        "project": "hermes-manager",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1050 口令主题件两处扫尾文案（🟡-A/…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1051",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1051 清残留 sm-governanc…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1052",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1052 知识库菜单分组重排（合并 CLI…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1054",
+        "project": "hermes-manager",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1054 知识库新增顶部菜单分组「外部评审…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HTML-GEN-CL081",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**跨仓号登记 HTML-GEN-CL081 其他项目 3.19 知识库…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1055",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1055 方案 A 实施 · 对外聚合知识…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1056",
+        "project": "hermes-manager",
+        "status": "committed",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1056 对外知识库入口空心化（11 入口…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "HERMES-MANAGER-CL1057",
+        "project": "hermes-manager",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:03",
+        "signals": [],
+        "desc": "**HERMES-MANAGER-CL1057 治理维护成本 vs 自用收益盘点…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "DAILY-CHECKER-CL475",
+        "project": "daily-checker",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:00",
+        "signals": [],
+        "desc": "**DAILY-CHECKER-CL475 info-digest --cron…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "DAILY-CHECKER-CL205",
+        "project": "daily-checker",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:00",
+        "signals": [],
+        "desc": "**DAILY-CHECKER-CL205 gold DNS hang 根因未消…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "DAILY-CHECKER-CL476",
+        "project": "daily-checker",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:00",
+        "signals": [],
+        "desc": "**DAILY-CHECKER-CL476 notify_tiers.burst…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "DAILY-CHECKER-CL477",
+        "project": "daily-checker",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:00",
+        "signals": [],
+        "desc": "**DAILY-CHECKER-CL477 资源告警 TOP 进程 %CPU 口…",
+        "copy_cmd": "（本地命令）"
+      },
+      {
+        "number": "DAILY-CHECKER-CL483",
+        "project": "daily-checker",
+        "status": "pending",
+        "level": "ok",
+        "progress": "-",
+        "updated_at": "2026-12-26 00:00",
+        "signals": [],
+        "desc": "**DAILY-CHECKER-CL483 顶部导航单源 nav.js + 设计…",
         "copy_cmd": "（本地命令）"
       }
     ],
@@ -329,16 +277,6 @@ window.DASHBOARD = {
   },
   "caliber": "口径：四域指标由本机 Dashboard 生成器按 C1 新口径聚合（独占会话归因 + 共享池单列 + 上限 + model 分布）。公开镜像只列白名单项目的任务行与聚合数字，不列项目明细与本地命令。",
   "cards": [
-    {
-      "key": "task_doc",
-      "label": "Task 复盘文档",
-      "level": "critical",
-      "action_label": "复制补记 Prompt",
-      "value": "23 条缺文档",
-      "note": "到 [6/6] 但无可用 retro 文件",
-      "copy_cmd": "（本地命令）",
-      "prompt": "【任务】有 23 个任务已经走到 [6/6] 收尾，但没有可用的 retro（复盘）文件\nWho：Hermes ops（profile=ops）会话；读数由本仓 Dashboard 生成器汇总\nWhat：有 23 个任务已经走到 [6/6] 收尾，但没有可用的 retro（复盘）文件\nWhen：数据窗口见卡片 note（页面刷新时刻见页脚）\n仓 hermes-manager；页面 页面壳；数据 数据层；真值源 本地会话库 与 台账\nWhy：闭环缺最后一笔就不算完成；台账判 done 的判据里含 retro 件，缺件会让「已收口」变成假绿\nHow：用 `（本地命令）` 列出这些任务键，逐个确认 retro 文档是否真的不存在（而不是换了路径），再决定补文档还是补台账登记；不要凭空新造复盘内容\nHow much：1 次只读列举 + 每缺件 1 次补记；补记属写操作，须我点头"
-    },
     {
       "key": "memory_usage",
       "label": "Memory 使用率",
@@ -354,10 +292,20 @@ window.DASHBOARD = {
       "label": "Task 实施进度",
       "level": "ok",
       "action_label": "复制排查 Prompt",
-      "value": "0 / 49 超时",
+      "value": "0 / 26 超时",
       "note": "阈值 >1.5h（自最近一次步骤推进起算）· 全台账口径",
       "copy_cmd": "（本地命令）",
-      "prompt": "【任务】台账里有 0/49 个任务超过 1.5h 没有步骤推进\nWho：Hermes ops（profile=ops）会话；读数由本仓 Dashboard 生成器汇总\nWhat：台账里有 0/49 个任务超过 1.5h 没有步骤推进\nWhen：数据窗口见卡片 note（页面刷新时刻见页脚）\n仓 hermes-manager；页面 页面壳；数据 数据层；真值源 本地会话库 与 台账\nWhy：超时任务会占住队列、拖住复盘与收口；但卡住的原因可能是等授权、等窗口或真跑飞了\nHow：先跑 `（本地命令）` 定位超时任务键，再看每条停在哪个步骤（[N/6]）与最后一次动作时间；只读判断，不要直接改台账\nHow much：1 次只读查询；如需推进某条，走「开工 <编号>」，任何写操作须我点头"
+      "prompt": "【任务】台账里有 0/26 个任务超过 1.5h 没有步骤推进\nWho：Hermes ops（profile=ops）会话；读数由本仓 Dashboard 生成器汇总\nWhat：台账里有 0/26 个任务超过 1.5h 没有步骤推进\nWhen：数据窗口见卡片 note（页面刷新时刻见页脚）\n仓 hermes-manager；页面 页面壳；数据 数据层；真值源 本地会话库 与 台账\nWhy：超时任务会占住队列、拖住复盘与收口；但卡住的原因可能是等授权、等窗口或真跑飞了\nHow：先跑 `（本地命令）` 定位超时任务键，再看每条停在哪个步骤（[N/6]）与最后一次动作时间；只读判断，不要直接改台账\nHow much：1 次只读查询；如需推进某条，走「开工 <编号>」，任何写操作须我点头"
+    },
+    {
+      "key": "task_doc",
+      "label": "Task 复盘文档",
+      "level": "ok",
+      "action_label": "复制补记 Prompt",
+      "value": "0 条缺文档",
+      "note": "到 [6/6] 但无可用 retro 文件",
+      "copy_cmd": "（本地命令）",
+      "prompt": "【任务】有 0 个任务已经走到 [6/6] 收尾，但没有可用的 retro（复盘）文件\nWho：Hermes ops（profile=ops）会话；读数由本仓 Dashboard 生成器汇总\nWhat：有 0 个任务已经走到 [6/6] 收尾，但没有可用的 retro（复盘）文件\nWhen：数据窗口见卡片 note（页面刷新时刻见页脚）\n仓 hermes-manager；页面 页面壳；数据 数据层；真值源 本地会话库 与 台账\nWhy：闭环缺最后一笔就不算完成；台账判 done 的判据里含 retro 件，缺件会让「已收口」变成假绿\nHow：用 `（本地命令）` 列出这些任务键，逐个确认 retro 文档是否真的不存在（而不是换了路径），再决定补文档还是补台账登记；不要凭空新造复盘内容\nHow much：1 次只读列举 + 每缺件 1 次补记；补记属写操作，须我点头"
     },
     {
       "key": "session_usage",
@@ -374,10 +322,10 @@ window.DASHBOARD = {
       "label": "待核实积压",
       "level": "critical",
       "action_label": "复制待核实积压排查 Prompt",
-      "value": "14",
-      "note": "doing 中 交付待验收 14 + 自证通过·待核实 0（共 8 个项目）；与 done 分开：done 只算已核实完成",
+      "value": "13",
+      "note": "doing 中 交付待验收 13 + 自证通过·待核实 0（共 8 个项目）；与 done 分开：done 只算已核实完成",
       "copy_cmd": "（本地命令）",
-      "prompt": "【任务】清掉 14 条待核实积压\nWho：Hermes ops（profile=ops）会话；读数由本仓 Dashboard 生成器汇总\nWhat：清掉 14 条待核实积压\nWhen：数据窗口见卡片 note（页面刷新时刻见页脚）\n仓 hermes-manager；页面 页面壳；数据 数据层；真值源 `（本地命令）`\nWhy：实现已完成但没人核 ⇒ done 长期滞后，治理视图失真\nHow：按项目列 doing 的 blockers，逐条跑验收并把回执写进 draft\nHow much：积压 14 条；阈值 1/10"
+      "prompt": "【任务】清掉 13 条待核实积压\nWho：Hermes ops（profile=ops）会话；读数由本仓 Dashboard 生成器汇总\nWhat：清掉 13 条待核实积压\nWhen：数据窗口见卡片 note（页面刷新时刻见页脚）\n仓 hermes-manager；页面 页面壳；数据 数据层；真值源 `（本地命令）`\nWhy：实现已完成但没人核 ⇒ done 长期滞后，治理视图失真\nHow：按项目列 doing 的 blockers，逐条跑验收并把回执写进 draft\nHow much：积压 13 条；阈值 1/10"
     },
     {
       "key": "automation_red",
@@ -385,7 +333,7 @@ window.DASHBOARD = {
       "level": "critical",
       "action_label": "复制自动化红排查 Prompt",
       "value": "红 1 · 瞬态 0",
-      "note": "red = 同一 job 反复失败（1 个）；瞬态 = 单次失败（0 个） —— 分开列，别把瞬态当真断链；总执行 985，失败 1",
+      "note": "red = 同一 job 反复失败（1 个）；瞬态 = 单次失败（0 个） —— 分开列，别把瞬态当真断链；总执行 935，失败 2",
       "copy_cmd": "（本地命令）",
       "prompt": "【任务】处置 1 个真红 job 与 0 个瞬态失败\nWho：Hermes ops（profile=ops）会话；读数由本仓 Dashboard 生成器汇总\nWhat：处置 1 个真红 job 与 0 个瞬态失败\nWhen：数据窗口见卡片 note（页面刷新时刻见页脚）\n仓 hermes-manager；页面 页面壳；数据 数据层；真值源 `（本地命令）`\nWhy：无人值守链路断点靠它暴露；瞬态混进真红会让告警失去信噪比\nHow：按 failed_by_job 取 err 原文定位，真红修根因，瞬态登记观察\nHow much：红 1 / 瞬态 0"
     },
@@ -429,8 +377,8 @@ window.DASHBOARD = {
         {
           "key": "task",
           "label": "Task",
-          "window": "近 30 天 · 展示窗 30 天 / 归因扫描窗 400 天（filename_date 起 20251121；域 = registered 注册项目）",
-          "headline": "58 个任务键在账上，34 个会话已到 refs 上限（5）；未归属 1033 件成本不可考",
+          "window": "近 30 天 · 展示窗 30 天 / 归因扫描窗 400 天（filename_date 起 20251122；域 = registered 注册项目）",
+          "headline": "58 个任务键在账上，34 个会话已到 refs 上限（5）；未归属 1041 件成本不可考",
           "href": "",
           "unavailable": null,
           "stats": [
@@ -442,9 +390,9 @@ window.DASHBOARD = {
             },
             {
               "label": "归因成本（独占 + 共享）",
-              "value": "¥776.4",
-              "raw": 109.042703,
-              "note": "独占 $74.1275（678 会话）/ 共享池 $34.9152（57 会话，单列不重复计）；口径 = 会话归约 session_reduce_v1（件级 Σ 旧口径已于 2026-12-10 退役，不再提供对照值）；归因扫描窗 400 天"
+              "value": "¥771.5",
+              "raw": 108.359217,
+              "note": "独占 $74.1275（678 会话）/ 共享池 $34.2317（55 会话，单列不重复计）；口径 = 会话归约 session_reduce_v1（件级 Σ 旧口径已于 2026-12-10 退役，不再提供对照值）；归因扫描窗 400 天"
             },
             {
               "label": "超限会话（上限 5）",
@@ -454,15 +402,15 @@ window.DASHBOARD = {
             },
             {
               "label": "未归属件",
-              "value": "1,033",
-              "raw": 1033,
+              "value": "1,041",
+              "raw": 1041,
               "note": "会话查无 / 无 session_id ⇒ 成本不可知（不猜测、不计入任务级）；口径 = 归因扫描窗 400 天"
             },
             {
               "label": "归因占比（对全 profile 真值）",
               "value": "2.9%",
               "raw": 2.89,
-              "note": "真值（同 400 天扫描窗）¥26,819.20 ≈ $3,766.74（@7.12）；占比 = 归因合计 / 真值"
+              "note": "真值（同 400 天扫描窗）¥26,685.24 ≈ $3,747.93（@7.12）；占比 = 归因合计 / 真值"
             }
           ],
           "analysis": [
@@ -591,7 +539,7 @@ window.DASHBOARD = {
           "key": "task_runtime",
           "label": "Task 运行态",
           "window": "近 7 日 · 快照",
-          "headline": "今日 0 tokens（¥0.0），近 7 日合计 95.15M，运行中 1 个任务",
+          "headline": "今日 0 tokens（¥0.0），近 7 日合计 91.33M，运行中 1 个任务",
           "href": "",
           "unavailable": null,
           "stats": [
@@ -603,8 +551,8 @@ window.DASHBOARD = {
             },
             {
               "label": "近 7 日合计",
-              "value": "95.15M",
-              "raw": 95150842.0,
+              "value": "91.33M",
+              "raw": 91325793.0,
               "note": "7 自然日 · 含今日（部分日）"
             },
             {
@@ -623,7 +571,7 @@ window.DASHBOARD = {
               "label": "最近一件落盘",
               "value": "2026-12-",
               "raw": "2026-12-",
-              "note": "cache/closed-loop/2026-12-25-hermes-manager-review-HERMES-MANAGER-CL353-recheck5-usage.json（mtime 12-25 12:41；口径 = 目录扫描 1410 件全体最大，含日聚合件）"
+              "note": "cache/closed-loop/2026-12-25-hermes-manager-review-HERMES-MANAGER-CL353-recheck6-usage.json（mtime 12-25 21:19；口径 = 目录扫描 1411 件全体最大，含日聚合件）"
             },
             {
               "label": "最近一件 step 本体",
@@ -637,11 +585,6 @@ window.DASHBOARD = {
               "title": "近 7 日 tokens 趋势（逐日）",
               "note": "口径 = in+out+reasoning（cache_read 单列不计入）；与 Task 页 BOARD_STATS 同源同算",
               "rows": [
-                {
-                  "label": "12-19",
-                  "value": "3.83M",
-                  "raw": 3825049
-                },
                 {
                   "label": "12-20",
                   "value": "614.9K",
@@ -671,6 +614,11 @@ window.DASHBOARD = {
                   "label": "12-25",
                   "value": "0",
                   "raw": 0
+                },
+                {
+                  "label": "12-26",
+                  "value": "0",
+                  "raw": 0
                 }
               ]
             }
@@ -680,32 +628,32 @@ window.DASHBOARD = {
           "key": "session",
           "label": "Session",
           "window": "近 30 天 · 会话 started_at 滚动窗（本地会话库 sessions 真源; Session 页展示窗 = 近 14 天 / 每 profile ≤60 条）",
-          "headline": "2703 个会话花了 ¥599.8，cache 命中 97.5% —— 钱主要花在上下文复用，不是新读",
+          "headline": "2778 个会话花了 ¥605.6，cache 命中 97.5% —— 钱主要花在上下文复用，不是新读",
           "href": "",
           "unavailable": null,
           "stats": [
             {
               "label": "会话数（未结束）",
-              "value": "2,703（6）",
-              "raw": 2703,
+              "value": "2,778（6）",
+              "raw": 2778,
               "note": "未结束 = ended_at 缺失，耗时/成本仍在增长"
             },
             {
               "label": "成本合计",
-              "value": "¥599.8",
-              "raw": 84.246054,
-              "note": "本地会话库 sessions 真源；原值 $84.2461"
+              "value": "¥605.6",
+              "raw": 85.049744,
+              "note": "本地会话库 sessions 真源；原值 $85.0497"
             },
             {
               "label": "tokens(in+out+reasoning)",
-              "value": "232,241,208",
-              "raw": 232241208,
+              "value": "234,977,838",
+              "raw": 234977838,
               "note": "cache_read 单列，不计入"
             },
             {
               "label": "cache_read tokens（占全部 tokens）",
-              "value": "97.5% ≈ 8,968,201,288 / 9,200,442,496",
-              "raw": 97.48,
+              "value": "97.5% ≈ 8,997,362,564 / 9,232,340,402",
+              "raw": 97.45,
               "note": "会话级不重复计数；其中 4 / 40 个到点会话在本窗内，占 7.5%"
             }
           ],
@@ -716,18 +664,18 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "deepseek-v4-flash",
-                  "value": "2,643",
-                  "raw": 2643
+                  "value": "2,705",
+                  "raw": 2705
                 },
                 {
                   "label": "deepseek-v4-pro",
-                  "value": "39",
-                  "raw": 39
+                  "value": "40",
+                  "raw": 40
                 },
                 {
                   "label": "mimo-v2.6-flash",
-                  "value": "15",
-                  "raw": 15
+                  "value": "27",
+                  "raw": 27
                 },
                 {
                   "label": "mimo-v2.6-pro",
@@ -742,13 +690,13 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ops",
-                  "value": "¥380.2",
-                  "raw": 53.403352
+                  "value": "¥385.9",
+                  "raw": 54.199352
                 },
                 {
                   "label": "review",
-                  "value": "¥144.7",
-                  "raw": 20.329587
+                  "value": "¥144.8",
+                  "raw": 20.333801
                 },
                 {
                   "label": "personal",
@@ -767,8 +715,8 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "default",
-                  "value": "¥0.4",
-                  "raw": 0.062896
+                  "value": "¥0.5",
+                  "raw": 0.066371
                 },
                 {
                   "label": "personal-private",
@@ -870,21 +818,21 @@ window.DASHBOARD = {
           "key": "cron",
           "label": "Cron Job",
           "window": "状态快照（不受时间范围影响）",
-          "headline": "71 条定时任务（68 在跑），4 条连续失败 —— 无人值守链路有断点",
+          "headline": "72 条定时任务（68 在跑），5 条连续失败 —— 无人值守链路有断点",
           "href": "",
           "unavailable": null,
           "stats": [
             {
               "label": "任务总数（启用 / 暂停）",
-              "value": "71（68 / 3）",
-              "raw": 71,
+              "value": "72（68 / 4）",
+              "raw": 72,
               "note": "9 profile cron/jobs.json 聚合"
             },
             {
               "label": "连续失败 >0",
-              "value": "4",
-              "raw": 4,
-              "note": "failure_streak；另有 4 条 last_error 非空（原文见 Cron 页详情）"
+              "value": "5",
+              "raw": 5,
+              "note": "failure_streak；另有 5 条 last_error 非空（原文见 Cron 页详情）"
             }
           ],
           "analysis": [
@@ -899,8 +847,8 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "error",
-                  "value": "4",
-                  "raw": 4
+                  "value": "5",
+                  "raw": 5
                 },
                 {
                   "label": "-",
@@ -924,12 +872,17 @@ window.DASHBOARD = {
                   "raw": 2
                 },
                 {
-                  "label": "ops nightly-chain-verify",
+                  "label": "personal llm-radar-host-health",
+                  "value": "2",
+                  "raw": 2
+                },
+                {
+                  "label": "ops hm-cl852-s7-review-20261226",
                   "value": "1",
                   "raw": 1
                 },
                 {
-                  "label": "personal llm-radar-host-health",
+                  "label": "review daily-tracker-review",
                   "value": "1",
                   "raw": 1
                 }
@@ -941,8 +894,8 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ops",
-                  "value": "61",
-                  "raw": 61
+                  "value": "62",
+                  "raw": 62
                 },
                 {
                   "label": "personal",
@@ -972,7 +925,7 @@ window.DASHBOARD = {
           "key": "progress",
           "label": "进度治理",
           "window": "状态快照（24h 慢报 + 1 分钟快照；两档范围共用一次采集）",
-          "headline": "待核实积压 14 · 自动化红 1（瞬态 0） · 门禁 rc=1 —— 台账 78 条：todo 4 / doing 24 / done 36",
+          "headline": "待核实积压 13 · 自动化红 1（瞬态 0） · 门禁 rc=1 —— 台账 75 条：todo 4 / doing 23 / done 34",
           "href": "",
           "unavailable": null,
           "stats": [],
@@ -983,8 +936,8 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "daily-checker",
-                  "value": "待核实 10",
-                  "raw": 10
+                  "value": "待核实 9",
+                  "raw": 9
                 },
                 {
                   "label": "hermes-manager",
@@ -1029,20 +982,20 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "9b4bfd327b19",
-                  "value": "2 次",
-                  "raw": 2
+                  "value": "8 次",
+                  "raw": 8
+                },
+                {
+                  "label": "69ffc83a9622",
+                  "value": "1 次",
+                  "raw": 1
                 }
               ]
             },
             {
               "title": "数据缺失 · 局部（未进卡片口径）",
-              "note": "共 2 项；此处列出是因为卡片值只覆盖已取到的记录",
+              "note": "共 1 项；此处列出是因为卡片值只覆盖已取到的记录",
               "rows": [
-                {
-                  "label": "任务级 usage 缺失：no_session_id ×3",
-                  "value": "缺",
-                  "raw": 1
-                },
                 {
                   "label": "未映射子状态变体 6 个（只报不猜，补表须 governor 裁）",
                   "value": "缺",
@@ -1052,7 +1005,7 @@ window.DASHBOARD = {
             },
             {
               "title": "自动化队列",
-              "note": "running=True；next=—",
+              "note": "running=False；next=SCRIPT-MINER-CL594",
               "rows": [
                 {
                   "label": "（队列空）",
@@ -1072,8 +1025,8 @@ window.DASHBOARD = {
         {
           "key": "task",
           "label": "Task",
-          "window": "近 7 天 · 展示窗 7 天 / 归因扫描窗 400 天（filename_date 起 20251121；域 = registered 注册项目）",
-          "headline": "5 个任务键在账上，34 个会话已到 refs 上限（5）；未归属 1033 件成本不可考",
+          "window": "近 7 天 · 展示窗 7 天 / 归因扫描窗 400 天（filename_date 起 20251122；域 = registered 注册项目）",
+          "headline": "5 个任务键在账上，34 个会话已到 refs 上限（5）；未归属 1041 件成本不可考",
           "href": "",
           "unavailable": null,
           "stats": [
@@ -1085,9 +1038,9 @@ window.DASHBOARD = {
             },
             {
               "label": "归因成本（独占 + 共享）",
-              "value": "¥776.4",
-              "raw": 109.042703,
-              "note": "独占 $74.1275（678 会话）/ 共享池 $34.9152（57 会话，单列不重复计）；口径 = 会话归约 session_reduce_v1（件级 Σ 旧口径已于 2026-12-10 退役，不再提供对照值）；归因扫描窗 400 天"
+              "value": "¥771.5",
+              "raw": 108.359217,
+              "note": "独占 $74.1275（678 会话）/ 共享池 $34.2317（55 会话，单列不重复计）；口径 = 会话归约 session_reduce_v1（件级 Σ 旧口径已于 2026-12-10 退役，不再提供对照值）；归因扫描窗 400 天"
             },
             {
               "label": "超限会话（上限 5）",
@@ -1097,15 +1050,15 @@ window.DASHBOARD = {
             },
             {
               "label": "未归属件",
-              "value": "1,033",
-              "raw": 1033,
+              "value": "1,041",
+              "raw": 1041,
               "note": "会话查无 / 无 session_id ⇒ 成本不可知（不猜测、不计入任务级）；口径 = 归因扫描窗 400 天"
             },
             {
               "label": "归因占比（对全 profile 真值）",
               "value": "2.9%",
               "raw": 2.89,
-              "note": "真值（同 400 天扫描窗）¥26,819.20 ≈ $3,766.74（@7.12）；占比 = 归因合计 / 真值"
+              "note": "真值（同 400 天扫描窗）¥26,685.24 ≈ $3,747.93（@7.12）；占比 = 归因合计 / 真值"
             }
           ],
           "analysis": [
@@ -1224,7 +1177,7 @@ window.DASHBOARD = {
           "key": "task_runtime",
           "label": "Task 运行态",
           "window": "近 7 日 · 快照",
-          "headline": "今日 0 tokens（¥0.0），近 7 日合计 95.15M，运行中 1 个任务",
+          "headline": "今日 0 tokens（¥0.0），近 7 日合计 91.33M，运行中 1 个任务",
           "href": "",
           "unavailable": null,
           "stats": [
@@ -1236,8 +1189,8 @@ window.DASHBOARD = {
             },
             {
               "label": "近 7 日合计",
-              "value": "95.15M",
-              "raw": 95150842.0,
+              "value": "91.33M",
+              "raw": 91325793.0,
               "note": "7 自然日 · 含今日（部分日）"
             },
             {
@@ -1256,7 +1209,7 @@ window.DASHBOARD = {
               "label": "最近一件落盘",
               "value": "2026-12-",
               "raw": "2026-12-",
-              "note": "cache/closed-loop/2026-12-25-hermes-manager-review-HERMES-MANAGER-CL353-recheck5-usage.json（mtime 12-25 12:41；口径 = 目录扫描 1410 件全体最大，含日聚合件）"
+              "note": "cache/closed-loop/2026-12-25-hermes-manager-review-HERMES-MANAGER-CL353-recheck6-usage.json（mtime 12-25 21:19；口径 = 目录扫描 1411 件全体最大，含日聚合件）"
             },
             {
               "label": "最近一件 step 本体",
@@ -1270,11 +1223,6 @@ window.DASHBOARD = {
               "title": "近 7 日 tokens 趋势（逐日）",
               "note": "口径 = in+out+reasoning（cache_read 单列不计入）；与 Task 页 BOARD_STATS 同源同算",
               "rows": [
-                {
-                  "label": "12-19",
-                  "value": "3.83M",
-                  "raw": 3825049
-                },
                 {
                   "label": "12-20",
                   "value": "614.9K",
@@ -1304,6 +1252,11 @@ window.DASHBOARD = {
                   "label": "12-25",
                   "value": "0",
                   "raw": 0
+                },
+                {
+                  "label": "12-26",
+                  "value": "0",
+                  "raw": 0
                 }
               ]
             }
@@ -1313,33 +1266,33 @@ window.DASHBOARD = {
           "key": "session",
           "label": "Session",
           "window": "近 7 天 · 会话 started_at 滚动窗（本地会话库 sessions 真源; Session 页展示窗 = 近 14 天 / 每 profile ≤60 条）",
-          "headline": "858 个会话花了 ¥157.1，cache 命中 97.4% —— 钱主要花在上下文复用，不是新读",
+          "headline": "900 个会话花了 ¥156.2，cache 命中 97.3% —— 钱主要花在上下文复用，不是新读",
           "href": "",
           "unavailable": null,
           "stats": [
             {
               "label": "会话数（未结束）",
-              "value": "858（3）",
-              "raw": 858,
+              "value": "900（3）",
+              "raw": 900,
               "note": "未结束 = ended_at 缺失，耗时/成本仍在增长"
             },
             {
               "label": "成本合计",
-              "value": "¥157.1",
-              "raw": 22.06049,
-              "note": "本地会话库 sessions 真源；原值 $22.0605"
+              "value": "¥156.2",
+              "raw": 21.942074,
+              "note": "本地会话库 sessions 真源；原值 $21.9421"
             },
             {
               "label": "tokens(in+out+reasoning)",
-              "value": "58,276,132",
-              "raw": 58276132,
+              "value": "58,478,717",
+              "raw": 58478717,
               "note": "cache_read 单列，不计入"
             },
             {
               "label": "cache_read tokens（占全部 tokens）",
-              "value": "97.4% ≈ 2,174,742,490 / 2,233,018,622",
-              "raw": 97.39,
-              "note": "会话级不重复计数；其中 1 / 40 个到点会话在本窗内，占 9.8%"
+              "value": "97.3% ≈ 2,143,687,958 / 2,202,166,675",
+              "raw": 97.34,
+              "note": "会话级不重复计数；其中 1 / 40 个到点会话在本窗内，占 10.0%"
             }
           ],
           "analysis": [
@@ -1349,8 +1302,8 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "deepseek-v4-flash",
-                  "value": "827",
-                  "raw": 827
+                  "value": "857",
+                  "raw": 857
                 },
                 {
                   "label": "deepseek-v4-pro",
@@ -1359,8 +1312,8 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "mimo-v2.6-flash",
-                  "value": "5",
-                  "raw": 5
+                  "value": "17",
+                  "raw": 17
                 },
                 {
                   "label": "mimo-v2.6-pro",
@@ -1375,13 +1328,13 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ops",
-                  "value": "¥103.3",
-                  "raw": 14.511831
+                  "value": "¥106.3",
+                  "raw": 14.923003
                 },
                 {
                   "label": "review",
-                  "value": "¥33.4",
-                  "raw": 4.684825
+                  "value": "¥29.7",
+                  "raw": 4.167949
                 },
                 {
                   "label": "personal",
@@ -1390,8 +1343,8 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "dev",
-                  "value": "¥7.9",
-                  "raw": 1.111525
+                  "value": "¥7.8",
+                  "raw": 1.098382
                 },
                 {
                   "label": "summarizer",
@@ -1401,7 +1354,7 @@ window.DASHBOARD = {
                 {
                   "label": "default",
                   "value": "¥0.1",
-                  "raw": 0.016277
+                  "raw": 0.016708
                 }
               ]
             }
@@ -1498,21 +1451,21 @@ window.DASHBOARD = {
           "key": "cron",
           "label": "Cron Job",
           "window": "状态快照（不受时间范围影响）",
-          "headline": "71 条定时任务（68 在跑），4 条连续失败 —— 无人值守链路有断点",
+          "headline": "72 条定时任务（68 在跑），5 条连续失败 —— 无人值守链路有断点",
           "href": "",
           "unavailable": null,
           "stats": [
             {
               "label": "任务总数（启用 / 暂停）",
-              "value": "71（68 / 3）",
-              "raw": 71,
+              "value": "72（68 / 4）",
+              "raw": 72,
               "note": "9 profile cron/jobs.json 聚合"
             },
             {
               "label": "连续失败 >0",
-              "value": "4",
-              "raw": 4,
-              "note": "failure_streak；另有 4 条 last_error 非空（原文见 Cron 页详情）"
+              "value": "5",
+              "raw": 5,
+              "note": "failure_streak；另有 5 条 last_error 非空（原文见 Cron 页详情）"
             }
           ],
           "analysis": [
@@ -1527,8 +1480,8 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "error",
-                  "value": "4",
-                  "raw": 4
+                  "value": "5",
+                  "raw": 5
                 },
                 {
                   "label": "-",
@@ -1552,12 +1505,17 @@ window.DASHBOARD = {
                   "raw": 2
                 },
                 {
-                  "label": "ops nightly-chain-verify",
+                  "label": "personal llm-radar-host-health",
+                  "value": "2",
+                  "raw": 2
+                },
+                {
+                  "label": "ops hm-cl852-s7-review-20261226",
                   "value": "1",
                   "raw": 1
                 },
                 {
-                  "label": "personal llm-radar-host-health",
+                  "label": "review daily-tracker-review",
                   "value": "1",
                   "raw": 1
                 }
@@ -1569,8 +1527,8 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ops",
-                  "value": "61",
-                  "raw": 61
+                  "value": "62",
+                  "raw": 62
                 },
                 {
                   "label": "personal",
@@ -1600,7 +1558,7 @@ window.DASHBOARD = {
           "key": "progress",
           "label": "进度治理",
           "window": "状态快照（24h 慢报 + 1 分钟快照；两档范围共用一次采集）",
-          "headline": "待核实积压 14 · 自动化红 1（瞬态 0） · 门禁 rc=1 —— 台账 78 条：todo 4 / doing 24 / done 36",
+          "headline": "待核实积压 13 · 自动化红 1（瞬态 0） · 门禁 rc=1 —— 台账 75 条：todo 4 / doing 23 / done 34",
           "href": "",
           "unavailable": null,
           "stats": [],
@@ -1611,8 +1569,8 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "daily-checker",
-                  "value": "待核实 10",
-                  "raw": 10
+                  "value": "待核实 9",
+                  "raw": 9
                 },
                 {
                   "label": "hermes-manager",
@@ -1657,20 +1615,20 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "9b4bfd327b19",
-                  "value": "2 次",
-                  "raw": 2
+                  "value": "8 次",
+                  "raw": 8
+                },
+                {
+                  "label": "69ffc83a9622",
+                  "value": "1 次",
+                  "raw": 1
                 }
               ]
             },
             {
               "title": "数据缺失 · 局部（未进卡片口径）",
-              "note": "共 2 项；此处列出是因为卡片值只覆盖已取到的记录",
+              "note": "共 1 项；此处列出是因为卡片值只覆盖已取到的记录",
               "rows": [
-                {
-                  "label": "任务级 usage 缺失：no_session_id ×3",
-                  "value": "缺",
-                  "raw": 1
-                },
                 {
                   "label": "未映射子状态变体 6 个（只报不猜，补表须 governor 裁）",
                   "value": "缺",
@@ -1680,7 +1638,7 @@ window.DASHBOARD = {
             },
             {
               "title": "自动化队列",
-              "note": "running=True；next=—",
+              "note": "running=False；next=SCRIPT-MINER-CL594",
               "rows": [
                 {
                   "label": "（队列空）",
