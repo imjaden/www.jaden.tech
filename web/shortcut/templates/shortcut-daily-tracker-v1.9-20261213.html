@@ -334,6 +334,9 @@ const SUPA_CFG = {
   .ov-row.stale .ov-state   { color: #c97412; }
   .ov-row.missing .ov-state { color: #d0342b; }
   .ov-metric { margin: 3px 0 0 22px; font-size: 11px; color: #4e5969; line-height: 1.55; }
+  @media (max-width: 560px) {
+    .ov-metric { margin: 3px 0 0 3px; }
+  }
   .modal-tip { font-size: 11px; color: #86909c; margin-top: 12px; line-height: 1.6; }
   .modal-close.solid { background: #1d2129; color: #fff; }
   /* ---------- CL104 BWH 录入表单 ---------- */
@@ -2075,14 +2078,6 @@ function lazyImgSrc(el, url) {
   /* ---------- 新鲜度 ---------- */
   function renderFresh() {
     const d = state.data;
-    const diff = dayDiff(d.date);
-    let cls = "missing", stateTxt = "未注入", dateTxt = d.date || "--";
-    if (state.injected) {
-      if (diff === 0) { cls = "ok"; stateTxt = "今天"; }
-      else if (diff > 0) { cls = "stale"; stateTxt = "过期 " + diff + " 天"; }
-      else { cls = "stale"; stateTxt = "未来 " + (-diff) + " 天"; }
-      dateTxt = diff === 0 ? (todayRelText(d.updatedAt) || "今天") : dateLabel(d.date);
-    }
     const stamp = parseStamp(d.updatedAt);
     const groups = [
       { k: "sleep", n: "睡眠" }, { k: "weight", n: "体重" },
@@ -2095,11 +2090,9 @@ function lazyImgSrc(el, url) {
     }).join(" · ");
     const totalAll = state.list.length;
     const totalHas = state.list.filter(m => m.v != null).length;
-    const reportDateTxt = d.date ? dateLabel(d.date) : "";
-    const reportDatePart = reportDateTxt ? ("报告日期 " + reportDateTxt) : "";
     const updRel = todayRelText(stamp.text) || relTime(parseLocal(stamp.text)) || stamp.text;
-    const updMetric = [updRel + (stamp.note ? " " + stamp.note : ""), reportDatePart,
-      "覆盖 " + totalHas + "/" + totalAll + " 项（" + cover + "）"].filter(Boolean).join(" · ");
+    const updMetric = updRel + (stamp.note ? " " + stamp.note : "") +
+      " · 覆盖 " + totalHas + "/" + totalAll + " 项（" + cover + "）";
     const agoShort = v => {
       const p = parseStamp(v);
       if (p.text === "--") return "--";
@@ -2131,14 +2124,7 @@ function lazyImgSrc(el, url) {
     }[(SUPA_STATUS && SUPA_STATUS.kind) || "idle"] || { cls: "missing", st: "未检查" };
     const supaText = (SUPA_STATUS && SUPA_STATUS.text) || "尚未同步 Supabase";
 
-    const reportDateRowHtml =
-      '<div class="ov-row ' + cls + '">' +
-        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">报告日期</span>' +
-        '<span class="ov-state">' + stateTxt + "</span></div>" +
-        '<div class="ov-metric">' + dateTxt + "</div>" +
-      "</div>";
     $("freshList").innerHTML =
-      (updMetric.indexOf("报告日期") !== -1 ? "" : reportDateRowHtml) +
       '<div class="ov-row ' + (stamp.text === "--" ? "missing" : "ok") + '">' +
         '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">数据更新</span>' +
         '<span class="ov-state">' + (stamp.text === "--" ? "缺失" : "已写入") + "</span></div>" +
