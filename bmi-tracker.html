@@ -186,6 +186,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 .tab-btn{position:relative}
 .tab-btn.has-tag{padding-right:64px}
 .tab-tag{font-size:10px;line-height:1.5;color:#8b949e;border:1px solid var(--jt-line);border-radius:10px;padding:0 8px;width:max-content;white-space:nowrap;position:absolute;top:1px;right:2px;pointer-events:none}
+@media(max-width:820px){.tab-tag{top:-5px}}
 /* ── end TabTags ── */
 /* ── CL103 fatFig：体脂率形象卡 ── */
 .fatfig{margin-top:10px;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px}
@@ -214,7 +215,8 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 .jt-nav-tabs{height:100%;display:flex;align-items:stretch;min-width:0}
 .jt-nav-tabs .tab-btn{height:100%}
 .jt-foot{max-width:var(--jt-maxw);margin:24px auto 40px;padding:0 16px;font-size:12px;color:#6b7280}
-@media(max-width:820px){.jt-nav{flex-wrap:wrap;height:auto;min-height:48px;padding:4px 56px;gap:0 8px}
+@media(max-width:820px){.jt-nav{flex-wrap:wrap;height:auto;min-height:48px;padding:4px;gap:0 8px}
+.jt-brandwrap{display:none}
 .jt-brand{font-size:13px}
 .jt-nav-tabs{width:100%;height:auto;flex-wrap:wrap;justify-content:center}
 .jt-nav-tabs .tab-btn{height:32px;padding:0 10px;font-size:12.5px}}
@@ -225,7 +227,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
   <button class="tab-btn active" role="tab" data-tab="today" onclick="switchTab('today')">📊 BMI/BWH</button>
   <button class="tab-btn" role="tab" data-tab="faq" onclick="switchTab('faq')">❓ FAQ</button>
   <button class="tab-btn has-tag" role="tab" data-tab="shortcut" onclick="switchTab('shortcut')">🧭 Shortcut<span class="tab-tag">raw</span></button>
-  <button class="tab-btn has-tag" role="tab" data-tab="shortcut-graph" onclick="switchTab('shortcut-graph')">🧭 Shortcut<span class="tab-tag">hg graph</span></button>
+  <button class="tab-btn has-tag" role="tab" data-tab="shortcut-graph" onclick="switchTab('shortcut-graph')">🧭 Shortcut<span class="tab-tag">hg</span></button>
   </div>
 </nav>
 <script>
