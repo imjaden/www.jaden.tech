@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-28T00:00:00+08:00 sha256=996ea292af53080c -->
+<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-28T00:00:00+08:00 sha256=008f6ea8ee7637a0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -179,9 +179,14 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
    嵌 web/shortcut/index.html（ShortcutViewer 依赖拓扑导航，iframe 内自管拓扑+预览）
    --jt-subnav-h：portal 本地有 div.jt-subnav（44px）；站点面 tab 已并入 nav.jt-nav、无 subnav（nav 块 :root 置 0px） */
 :root{--jt-subnav-h:44px}
-#tab-shortcut{max-width:none;padding:0px;}
-#tab-shortcut .shortcut-frame{display:block;width:100%;height:calc(100vh - var(--jt-nav-h) - var(--jt-subnav-h) - 26px);min-height:540px;border:1px solid var(--jt-line);border-radius:14px;background:#0b0e1a}
+#tab-shortcut,#tab-shortcut-graph{max-width:none;padding:0px;}
+#tab-shortcut .shortcut-frame,#tab-shortcut-graph .shortcut-frame{display:block;width:100%;height:calc(100vh - var(--jt-nav-h) - var(--jt-subnav-h) - 26px);min-height:540px;border:1px solid var(--jt-line);border-radius:14px;background:#0b0e1a}
 /* ── end ShortcutTab ── */
+/* ── TabTags（2026-12-28）：Shortcut 菜单右上角 raw / hg graph 标签（样式同「上游产物」）── */
+.tab-btn{position:relative}
+.tab-btn.has-tag{padding-right:64px}
+.tab-tag{font-size:10px;line-height:1.5;color:#8b949e;border:1px solid var(--jt-line);border-radius:10px;padding:0 8px;width:max-content;white-space:nowrap;position:absolute;top:1px;right:2px;pointer-events:none}
+/* ── end TabTags ── */
 /* ── CL103 fatFig：体脂率形象卡 ── */
 .fatfig{margin-top:10px;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px}
 .fatfig-strip{position:relative;max-width:360px;margin:0 auto}
@@ -217,11 +222,10 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 <nav class="jt-nav">
   <div class="jt-brandwrap"><a class="jt-brand" href="./">减脂增肌</a><span class="jt-tag">上游产物</span></div>
   <div class="jt-nav-tabs" role="tablist">
-  <button class="tab-btn active" role="tab" onclick="switchTab('today')">📊 BMI/BWH</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('omad')">🍽 OMAD</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('faq')">❓ FAQ</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('refs')">🔗 References</button>
-  <button class="tab-btn" role="tab" onclick="switchTab('shortcut')">🧭 Shortcut</button>
+  <button class="tab-btn active" role="tab" data-tab="today" onclick="switchTab('today')">📊 BMI/BWH</button>
+  <button class="tab-btn" role="tab" data-tab="faq" onclick="switchTab('faq')">❓ FAQ</button>
+  <button class="tab-btn has-tag" role="tab" data-tab="shortcut" onclick="switchTab('shortcut')">🧭 Shortcut<span class="tab-tag">raw</span></button>
+  <button class="tab-btn has-tag" role="tab" data-tab="shortcut-graph" onclick="switchTab('shortcut-graph')">🧭 Shortcut<span class="tab-tag">hg graph</span></button>
   </div>
 </nav>
 <script>
@@ -296,6 +300,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 (function(){
   var PLUGIN_SRC = 'web/lockscreen/lock-screen-plugin@2.0.js';
   var loading = false, unlocked = false;
+  var pendingTab = 'shortcut';
 
   function armInstance(){
     /* 注意：`class LockScreen` 在经典脚本顶层是全局词法绑定，不是 window 属性 ⇒ 必须裸标识符 typeof（portal 同款） */
@@ -313,7 +318,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
         setTimeout(function(){
           try { if (window.lockScreenInstance && window.lockScreenInstance.clearLockTimer) window.lockScreenInstance.clearLockTimer(); } catch (e) {}
         }, 0);
-        try { window.switchTab('shortcut'); } catch (e) {}
+        try { window.switchTab(pendingTab); } catch (e) {}
       }
     });
   }
@@ -331,8 +336,9 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 
   window.__dtShortcutGate = {
     openNow: function(){ return unlocked; },
-    request: function(){
-      if (unlocked) { try { window.switchTab('shortcut'); } catch (e) {} return; }
+    request: function(tab){
+      pendingTab = (tab === 'shortcut-graph') ? 'shortcut-graph' : 'shortcut';
+      if (unlocked) { try { window.switchTab(pendingTab); } catch (e) {} return; }
       loadPlugin();
     }
   };
@@ -392,83 +398,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 
 
 
-<!-- DT:dtFooter:start --><div class="footer" id="dtFooter">DailyTracker · 2026-12-28 · <a href="javascript:switchTab('omad')">🍽 OMAD 计划</a> · <a href="javascript:switchTab('faq')">❓ FAQ</a> · 逐日明细见站点 BWH/BMI 页</div><!-- DT:dtFooter:end -->
-</div>
-
-<!-- ═══════ OMAD TAB ═══════ -->
-
-<div id="tab-omad" class="page">
-<h1>🍽 OMAD + Home Workout Plan</h1>
-<p class="sub">OMAD 一日一餐 + 居家健身 · 跑步日 1·3·5·7 / 力量日 2·4 / 恢复日 6</p>
-
-<h2>🏃 Weekly Workout Schedule <span class="badge badge-blue">🏃 1·3·5·7 run · 2·4 lift · 6 recover</span></h2>
-<p class="today-tip" id="omadTip"></p>
-<div class="schedule-grid">
-  <div class="card run" data-days="1,3,5,7"><div class="day">周一 · 周三 · 周五 · 周日</div><h4>🏃 跑步日（空腹）</h4><ul><li>晚上 5-7km，配速 7:00-7:30</li><li>最后 1km 变速冲刺</li><li>跑后冷茉莉茶 / 淡盐水 / 盐汽水</li></ul></div>
-  <div class="card strength" data-days="2,4"><div class="day">周二 · 周四</div><h4>🏋️ 力量日（居家）</h4><ul><li>壶铃摇摆 4×15</li><li>壶铃深蹲 3×15</li><li>俯卧撑 4×12（支架）</li><li>单臂划船 3×12/侧</li><li>卷腹 3×15</li><li>握力器 3×15（间隙做）</li></ul></div>
-  <div class="card rest" data-days="6"><div class="day">周六</div><h4>🧘 主动恢复</h4><ul><li>散步 30min + 拉伸 10min</li><li>握力器随意</li><li>OMAD 可提前到 12:00</li></ul></div>
-</div>
-
-<h2 style="margin-top:20px">🍽 OMAD Meal Plan</h2>
-<p class="today-tip" id="omadMealTip"></p>
-<div class="meal-grid">
-  <div class="meal-card run" data-days="1,3,5,7">
-    <h4>方案 A · 跑步日 <span class="tag tag-blue">需能量</span></h4>
-    <div class="kcal">≈ 800-900 kcal</div>
-    <ul><li>酱牛肉 100g（30g蛋白）</li><li>去皮鸡腿 1只（25g蛋白）</li><li>煮红薯 1个（中）— 慢碳</li><li>黄瓜 1根 + 生菜不限</li><li>香菇酱少许调味</li><li>生抽+醋+蒜</li></ul>
-  </div>
-  <div class="meal-card strength" data-days="2,4">
-    <h4>方案 B · 力量日 <span class="tag tag-yellow">轻食</span></h4>
-    <div class="kcal">≈ 650-750 kcal</div>
-    <ul><li>煮鸡蛋 3个（21g蛋白）</li><li>火龙果 1个 — 纤维+甜味</li><li>黄瓜 1根 + 胡萝卜 1根</li><li>生菜不限 + 油醋汁</li><li>青汁粉 1杯（饱腹）</li></ul>
-  </div>
-  <div class="meal-card recovery" data-days="6">
-    <h4>方案 C · 周六换口味</h4>
-    <div class="kcal">≈ 750-850 kcal</div>
-    <ul><li>酱牛肉 + 煮鸡蛋 2个</li><li>火龙果半个</li><li>黄瓜生菜沙拉</li><li>或：鸡腿肉撕碎拌香菇酱</li><li>牛乳冰淇淋 1份（奖励）</li></ul>
-  </div>
-</div>
-
-<h2>☕ Drinks & Snacks</h2>
-<table class="danger-table">
-  <thead><tr><th>饮品</th><th>用途</th><th>建议</th></tr></thead>
-  <tbody>
-    <tr><td>黑咖啡（0糖0脂）</td><td>食欲抑制 + 提神</td><td>空腹跑步前 30min 喝 · 禁食窗口最佳饮品</td></tr>
-    <tr><td>青汁粉冲水</td><td>纤维+饱腹 + 维生素</td><td>饥饿感时喝 1杯 · 午餐前/跑步前</td></tr>
-    <tr><td>盐汽水</td><td>电解质补充</td><td>跑步后喝 1瓶 · 替代运动饮料（几乎 0 卡）</td></tr>
-    <tr><td>冷茉莉茶 / 淡盐水</td><td>跑后补水</td><td>不破坏禁食 · 随便喝</td></tr>
-    <tr><td>牛乳冰淇淋</td><td>奖励 / 放纵</td><td>每周最多 1 次 · 放在周六 OMAD 餐内</td></tr>
-  </tbody>
-</table>
-
-<h2>⚠️ Diet Red Lines</h2>
-<table class="danger-table">
-  <thead><tr><th>食材</th><th>风险</th><th>建议</th></tr></thead>
-  <tbody>
-    <tr><td>壮馍</td><td>面粉+油，1/4张≈350 kcal</td><td>一周最多1次，替代红薯</td></tr>
-    <tr><td>芝麻酱米线</td><td>芝麻酱=纯脂肪，一碗≈600 kcal</td><td>芝麻酱减半，醋蒜调味</td></tr>
-    <tr><td>蟹黄干脆面</td><td>油炸碳水，1包≈400 kcal</td><td>建议不吃，或当放纵餐</td></tr>
-    <tr><td>五香花生米</td><td>100g≈550 kcal，脂肪炸弹</td><td>OMAD 期间不吃</td></tr>
-    <tr><td>牛乳冰淇淋</td><td>糖+脂肪</td><td>一周最多1次，不单独吃</td></tr>
-  </tbody>
-</table>
-
-<h2>🏋️ Equipment Usage</h2>
-<div class="eq-card"><h4>6kg 壶铃</h4><div class="moves"><div>🍑 壶铃摇摆 → 臀+腿+心肺</div><div>🦵 壶铃深蹲 → 股四+臀</div><div>💪 单臂划船 → 背+二头</div><div>☝️ 单臂推举 → 肩</div></div></div>
-<div class="eq-card"><h4>俯卧撑架</h4><div class="moves"><div>标准架 → 胸大肌</div><div>窄距架 → 三头</div><div>宽距架 → 胸外侧</div><div>脚抬高 → 上胸</div></div></div>
-<div class="eq-card"><h4>握力器</h4><div class="moves"><div>办公/看视频时做</div><div>3组×15次 / 侧</div><div>提升前臂+减压</div></div></div>
-
-<h2>💡 Key Reminders</h2>
-<div class="tip-box"><ul>
-<li><strong>进食窗口</strong>：跑步日 15:00-23:00 / 非跑步日 12:00-20:00</li>
-<li><strong>跑后不进食</strong>：只喝冷茉莉茶/淡盐水/盐汽水/黑咖啡</li>
-<li><strong>花生米是隐形陷阱</strong>：100g=550 kcal，一顿 OMAD 的热量</li>
-<li><strong>红薯是好碳水</strong>：跑前 3h 吃，给肌肉充糖原</li>
-<li><strong>饮水 ≥ 2L/天</strong>，尤其跑后补充 500ml+</li>
-<li><strong>黑咖啡可空腹喝</strong>：提升运动表现 + 抑制食欲</li>
-<li><strong>青汁粉</strong>：饥饿感时冲 1 杯，填充胃部</li>
-</ul></div>
-<div class="footer">OMAD Plan v1.0 · <a href="javascript:switchTab('faq')">❓ FAQ</a></div>
+<!-- DT:dtFooter:start --><div class="footer" id="dtFooter">DailyTracker · 2026-12-28 · <a href="javascript:switchTab('faq')">❓ FAQ</a> · 逐日明细见站点 BWH/BMI 页</div><!-- DT:dtFooter:end -->
 </div>
 
 <!-- ═══════ FAQ TAB ═══════ -->
@@ -630,35 +560,15 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
   </div>
 </div>
 
-<div class="footer">FAQ v2.1 · 2026-10-25 更新 · 点击问题可折叠／展开 · <a href="javascript:switchTab('refs')">🔗 References</a></div>
-</div>
-
-<!-- ═══════ REFERENCES TAB ═══════ -->
-
-<div id="tab-refs" class="page">
-<h1>🔗 References</h1>
-<p class="sub">本项目资源 + 推荐阅读 / 观看</p>
-
-<h2>📂 Project Files</h2>
-<div class="ref-grid">
-  <div class="ref-card"><h4>📈 站点主页</h4><a href="https://www.jaden.tech/daily-tracker.html">www.jaden.tech/daily-tracker.html</a><div class="desc">线上部署版（需 review push）</div></div>
-  <div class="ref-card"><h4>🤖 GitHub</h4><a href="https://github.com/imjaden">github.com/imjaden</a><div class="desc">Jaden Li · 项目源码</div></div>
-</div>
-
-<h2>📚 Further Reading</h2>
-<div class="ref-grid">
-  <div class="ref-card"><h4>📖 OMAD 入门</h4><a href="https://youtu.be/example" target="_blank" rel="noopener">Dr. Fung — 间歇性断食完全指南</a><div class="desc">Jason Fung 的断食理论基础，解释了为什么 OMAD 能有效减脂</div></div>
-  <div class="ref-card"><h4>📖 空腹运动</h4><a href="https://youtu.be/example" target="_blank" rel="noopener">空腹有氧 vs 力量训练时机</a><div class="desc">Jeff Nippard / Renaissance Periodization 关于空腹训练的科学研究</div></div>
-  <div class="ref-card"><h4>📖 居家力量</h4><a href="https://youtu.be/example" target="_blank" rel="noopener">哑铃/壶铃家庭训练计划</a><div class="desc">6kg 壶铃能做哪些有效动作；新手渐进方案</div></div>
-  <div class="ref-card"><h4>📖 OMAD 食谱</h4><a href="https://youtu.be/example" target="_blank" rel="noopener">OMAD 一天一餐吃什么</a><div class="desc">高蛋白低卡 OMAD 备餐思路，跟你的食材清单类似</div></div>
-</div>
-
-<div class="footer">References · 推荐链接待补充具体 URL · <a href="javascript:switchTab('faq')">❓ FAQ</a></div>
+<div class="footer">FAQ v2.1 · 2026-10-25 更新 · 点击问题可折叠／展开</div>
 </div>
 
 <!-- ═══════ SHORTCUT TAB（portal 与站点 bmi-tracker.html 共享；站点仓 web/shortcut/ 由流水线 Step 6 同步）═══════ -->
 <div id="tab-shortcut" class="page">
   <iframe class="shortcut-frame" src="web/shortcut/index.html" title="Shortcut · 依赖拓扑导航" loading="lazy"></iframe>
+</div>
+<div id="tab-shortcut-graph" class="page">
+  <iframe class="shortcut-frame" src="web/shortcut/graph/index.html" title="Shortcut · hg graph 拓扑" loading="lazy"></iframe>
 </div>
 
 <script>
@@ -671,16 +581,25 @@ function toggleFaq(qEl){
   if(chev) chev.textContent = a.classList.contains('collapse') ? '▶' : '▼';
 }
 
-// Tab switching — saves preference to localStorage
+// Tab switching — saves preference to localStorage + mirrors to ?tab= for bookmarks
 function switchTab(name) {
   /* 站点面 Shortcut 闸门（LockScreen）：由镜像注入的 __dtShortcutGate 提供；portal 面 undefined ⇒ 无感 */
   var _g = window.__dtShortcutGate;
-  if (name === 'shortcut' && _g && !_g.openNow()) { _g.request(); return; }
+  var _isShortcut = (name === 'shortcut' || name === 'shortcut-graph');
+  if (_isShortcut && _g && !_g.openNow()) { _g.request(name); return; }
+  var _btn = document.querySelector('.tab-btn[data-tab="'+name+'"]');
+  var _page = document.getElementById('tab-'+name);
+  if (!_btn || !_page) return;
   document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
-  document.querySelector('.tab-btn[onclick*="'+name+'"]').classList.add('active');
-  document.getElementById('tab-'+name).classList.add('active');
+  _btn.classList.add('active');
+  _page.classList.add('active');
   localStorage.setItem('dt_active_tab', name);
+  try {
+    var _u = new URL(location.href);
+    if (name === 'today') _u.searchParams.delete('tab'); else _u.searchParams.set('tab', name);
+    history.replaceState(null, '', _u.toString());
+  } catch (e) {}
   // Re-render chart if switching to today tab
   if(name==='today' && document.getElementById('wtChart')) renderChart();
   if(name==='today' && document.getElementById('wtChart1')) renderChart1();
@@ -721,11 +640,14 @@ function renderChart1(){
   else { _p1.addEventListener('toggle', function(){ if(_p1.open) renderChart1(); }); }
 })();
 
-// Restore last tab on load — 站点镜像守卫（JT-SEC-029）：只恢复本页确实存在的 tab
+// Restore tab on load — 站点镜像守卫（JT-SEC-029）：?tab= 优先，只恢复本页确实存在的 tab
 (function(){
-  var saved = localStorage.getItem('dt_active_tab');
+  function validTab(n){ return !!n && !!document.getElementById('tab-' + n) && !!document.querySelector('.tab-btn[data-tab="' + n + '"]'); }
+  var param = null;
+  try { param = new URLSearchParams(location.search).get('tab'); } catch (e) {}
+  var saved = validTab(param) ? param : localStorage.getItem('dt_active_tab');
   if(!saved || saved === 'today') return;
-  if(!document.getElementById('tab-' + saved)){ localStorage.removeItem('dt_active_tab'); return; }
+  if(!validTab(saved)){ localStorage.removeItem('dt_active_tab'); return; }
   switchTab(saved);
 })();
 
@@ -765,22 +687,6 @@ function renderChart(){
     }
   });
 }
-
-// OMAD tab auto-highlight
-(function(){
-  var d=new Date();
-  var dow=d.getDay();
-  var dayNum={0:7,1:1,2:2,3:3,4:4,5:5,6:6}[dow];
-  var dayNames={1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',7:'周日'};
-  var woLabel={1:'🏃 跑步日',2:'🏋️ 力量日',3:'🏃 跑步日',4:'🏋️ 力量日',5:'🏃 跑步日',6:'🧘 恢复日',7:'🏃 跑步日'};
-  var mealLabel={1:'🍽 方案 A（跑步日）',2:'🍽 方案 B（力量日）',3:'🍽 方案 A（跑步日）',4:'🍽 方案 B（力量日）',5:'🍽 方案 A（跑步日）',6:'🍽 方案 C 周六换口味',7:'🍽 方案 A（跑步日）'};
-  document.getElementById('omadTip').textContent='📌 今天 '+dayNames[dayNum]+' — '+woLabel[dayNum];
-  document.getElementById('omadMealTip').textContent='今天推荐 '+mealLabel[dayNum];
-  document.querySelectorAll('#tab-omad .card[data-days],#tab-omad .meal-card[data-days]').forEach(function(el){
-    var days=el.getAttribute('data-days').split(',');
-    if(days.indexOf(String(dayNum))!==-1) el.classList.add('highlight');
-  });
-})();
 
 // Render chart on page load
 document.addEventListener('DOMContentLoaded', renderChart);
