@@ -1896,36 +1896,62 @@ const BF_FIGURE = {
     }
     return o;
   }
+  var SUPA_CFG_BY_VIEW = { sleep: "INJECT_SLEEP", weight: "INJECT_WEIGHT", checkin: "INJECT_CHECKIN", bwh: "INJECT_BWH" };
   var supaBusy = false;
+  function supaApplyDomain(viewKey, row, applied) {
+    var mapped = supaViewObj(row, viewKey);
+    if (!mapped) return;
+    var cfgKey = SUPA_CFG_BY_VIEW[viewKey];
+    var curRaw = parseInjected(CFG[cfgKey]);
+    var sts = supaTsMs(mapped.timestamp);
+    var ets = supaMaxTsMs(curRaw, SUPA_VIEW_TS[viewKey].tsKeys);
+    if (sts > ets) {
+      CFG[cfgKey] = mapped;
+      if (viewKey === "sleep" && mapped.date) INJECT_DATE = String(mapped.date);
+      if (applied && applied.indexOf(viewKey) === -1) applied.push(viewKey);
+    }
+  }
+  function supaApplyRow(row, applied) {
+    if (!row) return;
+    Object.keys(SUPA_CFG_BY_VIEW).forEach(function (k) { supaApplyDomain(k, row, applied); });
+  }
+  function supaFetchDomainLatest(base, hdr, col) {
+    return supaFetchRows(base + "?select=*&order=date.desc&limit=1&" + col + "=not.is.null", hdr).then(function (rows) {
+      return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+    });
+  }
   function supaSyncView() {
     if (supaBusy) return;
     if (!/^https?:$/.test(location.protocol)) return;
     if (typeof SUPA_CFG === "undefined" || !SUPA_CFG || !SUPA_CFG.url || !SUPA_CFG.key) return;
     var viewKey = META.key;
-    var cfgView = SUPA_VIEW_TS[viewKey];
-    if (!cfgView) return;
+    if (!SUPA_VIEW_TS[viewKey]) return;
     supaBusy = true;
     supaSetStatus("loading", "正在同步 Supabase 今日数据…");
     var base = SUPA_CFG.url + "/rest/v1/" + SUPA_CFG.table;
     var hdr = { apikey: SUPA_CFG.key };
     var today = todayYmd();
+    var applied = [];
     supaFetchRows(base + "?select=*&date=eq." + today + "&limit=1", hdr).then(function (rows) {
       var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
-      if (row && row[cfgView.col] != null && row[cfgView.col] !== "") return row;
-      return supaFetchRows(base + "?select=*&order=date.desc&limit=1&" + cfgView.col + "=not.is.null", hdr).then(function (rows2) {
-        return (Array.isArray(rows2) && rows2.length) ? rows2[0] : null;
+      supaApplyRow(row, applied);
+      /* 今日行缺失/缺某域：仅对该域回退该域最新有值行（今天优先，缺则最新） */
+      var missing = Object.keys(SUPA_CFG_BY_VIEW).filter(function (k) {
+        var col = SUPA_VIEW_TS[k].col;
+        return !row || row[col] == null || row[col] === "";
       });
-    }).then(function (row) {
-      var mapped = supaViewObj(row, viewKey);
-      var curRaw = parseInjected(CFG[META.cfgKey]);
-      if (!mapped) { supaSetStatus("same", "☁️ 当前已是最新"); return; }
-      var sts = supaTsMs(mapped.timestamp);
-      var ets = supaMaxTsMs(curRaw, cfgView.tsKeys);
-      if (sts > ets) {
-        CFG[META.cfgKey] = mapped;
-        if (viewKey === "sleep" && mapped.date) INJECT_DATE = String(mapped.date);
+      if (!missing.length) return [];
+      return Promise.all(missing.map(function (k) {
+        return supaFetchDomainLatest(base, hdr, SUPA_VIEW_TS[k].col).then(function (r2) {
+          return { key: k, row: r2 };
+        });
+      }));
+    }).then(function (fallbacks) {
+      (fallbacks || []).forEach(function (x) {
+        if (x.row) supaApplyDomain(x.key, x.row, applied);
+      });
+      if (applied.length) {
         render();
-        // 重新取 BWH 复核状态（数据/日期变化后提示条同步）
         if (viewKey === "bwh" && typeof supaBwhLatest === "function") {
           var q = supaBwhLatest(SUPA_CFG.url, SUPA_CFG.key);
           if (q) q.then(function (qc) { if (qc) { BWH_QC_LATEST = qc; render(); } });
@@ -1941,6 +1967,7 @@ const BF_FIGURE = {
       supaSetStatus("err", "⚠️ 离线快照（Supabase 获取失败）");
     }).then(function () { supaBusy = false; });
   }
+
   function bootWithSupa() {
     render();
     /* CL104d：BWH 提交状态串行取（不与主取数抢并发）；拿到后重渲补提示条 */
