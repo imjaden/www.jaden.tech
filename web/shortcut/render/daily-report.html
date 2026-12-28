@@ -1035,6 +1035,7 @@ function lazyImgSrc(el, url) {
     d.sleepTs = s(["sleep-timestamp", "sleep-updated-at"]);
     d.weightTs = s(["weight-timestamp", "weight-updated-at"]);
     d.bwhTs = s(["bwh-timestamp", "bwh-updated-at"]);
+    d.checkinTs = s(["checkin-timestamp", "checkin-updated-at"]);
     d.calTs = s(["calories-timestamp", "activity-timestamp", "activity-updated-at"]);
     d.weight = g0(["weight", "Weight"]);
     d.totalCal = g0(["total-calories", "active-calories", "calories", "totalCalories"]);
@@ -2132,24 +2133,65 @@ function lazyImgSrc(el, url) {
     }).join(" · ");
     const totalAll = state.list.length;
     const totalHas = state.list.filter(m => m.v != null).length;
+    const reportDateTxt = d.date ? dateLabel(d.date) : "";
+    const reportDatePart = reportDateTxt ? ("报告日期 " + reportDateTxt) : "";
+    const updRel = todayRelText(stamp.text) || relTime(parseLocal(stamp.text)) || stamp.text;
+    const updMetric = [updRel + (stamp.note ? " " + stamp.note : ""), reportDatePart,
+      "覆盖 " + totalHas + "/" + totalAll + " 项（" + cover + "）"].filter(Boolean).join(" · ");
+    const agoShort = v => {
+      const p = parseStamp(v);
+      if (p.text === "--") return "--";
+      const dt = parseLocal(p.text);
+      if (!dt) return p.text;
+      const mins = Math.round((Date.now() - dt.getTime()) / 60000);
+      if (mins < 0) {
+        const f = -mins;
+        if (f < 60) return f + "分钟后";
+        if (f < 1440) return Math.round(f / 60) + "小时后";
+        return Math.round(f / 1440) + "天后";
+      }
+      if (mins < 1) return "刚刚";
+      if (mins < 60) return mins + "分钟前";
+      if (mins < 1440) return Math.round(mins / 60) + "小时前";
+      return Math.round(mins / 1440) + "天前";
+    };
+    const modDefs = [
+      ["睡眠", d.sleepTs], ["体重", d.weightTs], ["打卡", d.checkinTs], ["BWH", d.bwhTs]
+    ];
+    const modOk = modDefs.filter(x => parseStamp(x[1]).text !== "--").length;
+    const modText = modDefs.map(x => x[0] + " " + agoShort(x[1])).join("；");
+    const supaMeta = {
+      idle: { cls: "missing", st: "未检查" },
+      loading: { cls: "stale", st: "同步中" },
+      ok: { cls: "ok", st: "已更新" },
+      same: { cls: "ok", st: "已是最新" },
+      err: { cls: "missing", st: "离线回退" }
+    }[(SUPA_STATUS && SUPA_STATUS.kind) || "idle"] || { cls: "missing", st: "未检查" };
+    const supaText = (SUPA_STATUS && SUPA_STATUS.text) || "尚未同步 Supabase";
 
-    $("freshList").innerHTML =
+    const reportDateRowHtml =
       '<div class="ov-row ' + cls + '">' +
         '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">报告日期</span>' +
         '<span class="ov-state">' + stateTxt + "</span></div>" +
         '<div class="ov-metric">' + dateTxt + "</div>" +
-      "</div>" +
-      '<div class="ov-row ok">' +
+      "</div>";
+    $("freshList").innerHTML =
+      (updMetric.indexOf("报告日期") !== -1 ? "" : reportDateRowHtml) +
+      '<div class="ov-row ' + (stamp.text === "--" ? "missing" : "ok") + '">' +
         '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">数据更新</span>' +
         '<span class="ov-state">' + (stamp.text === "--" ? "缺失" : "已写入") + "</span></div>" +
-        '<div class="ov-metric">' + (todayRelText(stamp.text) || stamp.text) + (stamp.note ? " " + stamp.note : "") + "</div>" +
+        '<div class="ov-metric">' + updMetric + "</div>" +
       "</div>" +
-      '<div class="ov-row ' + (totalHas === totalAll ? "ok" : "stale") + '">' +
-        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">覆盖范围</span>' +
-        '<span class="ov-state">' + totalHas + "/" + totalAll + " 项</span></div>" +
-        '<div class="ov-metric">' + cover + "</div>" +
+      '<div class="ov-row ' + (modOk === modDefs.length ? "ok" : "stale") + '">' +
+        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">模块更新</span>' +
+        '<span class="ov-state">' + modOk + "/" + modDefs.length + " 项</span></div>" +
+        '<div class="ov-metric">' + modText + "</div>" +
       "</div>" +
-      submitRowHtml();
+      '<div class="ov-row ' + supaMeta.cls + '">' +
+        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">Supabase 状态</span>' +
+        '<span class="ov-state">' + supaMeta.st + "</span></div>" +
+        '<div class="ov-metric">' + supaText + "</div>" +
+      "</div>";
 
     const btn = $("freshBtn");
     const pct = totalAll ? totalHas / totalAll : 0;
@@ -2770,7 +2812,9 @@ function lazyImgSrc(el, url) {
 
   /* 顶部非阻塞状态条：加载中 spinner / 成功 / 已最新 / 离线回退 */
   var supaBarTimer = null;
+  var SUPA_STATUS = { kind: "idle", text: "尚未同步 Supabase" };
   function supaSetStatus(kind, text) {
+    SUPA_STATUS = { kind: kind, text: text };
     var bar = document.getElementById("supaSyncBar");
     if (!bar) {
       var st = document.createElement("style");
@@ -2785,10 +2829,11 @@ function lazyImgSrc(el, url) {
     bar.classList.remove("hide");
     if (kind === "loading") {
       bar.innerHTML = '<span class="sp"></span><span>' + text + '</span>';
-      return;
+    } else {
+      bar.textContent = text;
+      supaBarTimer = setTimeout(function () { bar.classList.add("hide"); }, 3200);
     }
-    bar.textContent = text;
-    supaBarTimer = setTimeout(function () { bar.classList.add("hide"); }, 3200);
+    try { if (state && state.data) renderFresh(); } catch (e) {}
   }
   function supaTsMs(v) {
     if (v == null) return 0;
