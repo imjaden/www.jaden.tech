@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 来源: html-gen.cli/demos/graph-shortcut.html (9095 demo 快照) · 站点副本: 节点 file 路径改写为 ../render/ 与 ../templates/，其余逐字一致 -->
+<!-- 来源: html-gen.cli/demos/graph-shortcut.html (8095 demo 快照) · 站点副本: 节点 file 路径改写为 ../render/ 与 ../templates/；classic 外壳按 shortcut/index.html v1.4 对齐（split 左右分栏 + 图标按钮行为一致） -->
 
 <html lang="zh-CN">
 <head>
@@ -469,9 +469,11 @@ body.shell-classic .g-zoom { position: static; left: auto; bottom: auto; z-index
 body.shell-classic .g-zoom .g-btn { width: 24px; height: 24px; min-width: 24px; padding: 0; border-radius: 6px; font-size: 13px; }
 body.shell-classic .g-zoom .g-btn.on { color: #f0f6fc; border-color: #4b5a8e; background: #222949; }
 body.shell-classic .g-zoom .g-zv { min-width: 34px; font-family: "SF Mono","JetBrains Mono",monospace; font-size: 10px; color: var(--text-muted); }
-body.shell-classic .g-preview { flex: 1 1 auto; min-width: 0; margin-left: 10px; overflow: hidden;
+body.shell-classic { line-height: normal; }
+body.shell-classic::-webkit-scrollbar { width: 0; height: 0; }
+body.shell-classic .g-preview { flex: 1 1 auto; min-width: 0; margin-left: 20px; overflow: hidden;
   border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface-900); }
-body.shell-classic .g-pv-resize { left: -10px; width: 10px; }
+body.shell-classic .g-pv-resize { left: -20px; width: 10px; }
 body.shell-classic .g-pv-resize::after { content: ""; position: absolute; top: 12%; bottom: 12%; left: 4px; width: 2px;
   background: var(--border-strong); border-radius: 2px; transition: background .18s; }
 body.shell-classic .g-pv-resize:hover::after { background: #4b5a8e; }
@@ -606,7 +608,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
           <button type="button" class="g-btn" id="gPvErrRetry" data-icon="refresh" title="重试" aria-label="重试"></button>
           <button type="button" class="g-btn" id="gPvErrOpen" data-icon="extLink" title="新页签打开" aria-label="新页签打开"></button>
           <button type="button" class="g-btn" id="gPvErrCopy" data-icon="copy" title="复制路径" aria-label="复制路径"></button>
-          <button type="button" class="g-btn" id="gPvErrIgnore" data-icon="eyeOff" title="忽略并继续" aria-label="忽略并继续"></button>
+          <button type="button" class="g-btn" id="gPvErrIgnore" data-icon="eyeOff" title="忽略并显示" aria-label="忽略并显示"></button>
         </div>
         <div class="g-pv-err-tip">请确认该 html 与本页在同一目录，或节点 file 路径正确。</div>
       </div>
@@ -619,7 +621,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
   <span class="g-sp"></span>
   <span id="gFootLive"></span>
 </footer>
-<script type="application/json" id="graph-ir">{"schema_version": "1", "diagram_type": "architecture", "meta": {"title": "Shortcut 视图导航", "legend": [{"type": "messagebus", "label": "Shortcut"}, {"type": "frontend", "label": "模板"}, {"type": "backend", "label": "产出"}], "columns": [{"label": "SHORTCUT 实例"}, {"label": "HTML 模板"}, {"label": "HTML 产出"}], "colors": {"messagebus": "#fb923c", "frontend": "#93c5fd", "backend": "#34d399"}, "stateKey": "gather-view:v1.3", "versionTag": "v1.4 · 20261217", "home": {"href": "/index.html", "label": "Shortcut", "title": "返回 Daily Tracker 首页"}, "chips": {"messagebus": "SC", "frontend": "TPL", "backend": "OUT"}, "empty": {"icon": "◧", "title": "暂无预览", "body": "从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML。", "noFile": "该 Shortcut 实例暂无匹配的 HTML 产出。"}}, "layout": {"mode": "auto", "gapX": 74, "gapY": 27, "nodeW": 176, "nodeH": 56, "split": false, "detail": true, "zoomLock": true, "edgePorts": "fan", "edgeStyle": "sourceType", "edgeLabels": "selected", "edgeDim": true, "highlight": "hop2", "toggleSelect": false, "nodeVariant": "soft", "nodeTooltip": true, "openBadge": false, "shell": "classic", "splitRatio": 0.46}, "components": [{"id": "sc-daily-report", "type": "messagebus", "label": "Daily Report", "sublabel": "健康报告入口", "col": 0, "pos": [22, 34.0], "file": "../render/daily-report.html"}, {"id": "sc-daily-tracker", "type": "messagebus", "label": "Daily Tracker", "sublabel": "依赖 体脂秤 · iWatch", "col": 0, "pos": [22, 117.0], "file": "../render/daily-report.html"}, {"id": "sc-body-record", "type": "messagebus", "label": "Body Record", "sublabel": "身体数据记录", "col": 0, "pos": [22, 200.0]}, {"id": "sc-daily-checkin", "type": "messagebus", "label": "Daily Checkin", "sublabel": "每日打卡", "col": 0, "pos": [22, 283.0], "file": "../render/checkin-report.html"}, {"id": "sc-bwh", "type": "messagebus", "label": "BWH Tracker", "sublabel": "围度记录", "col": 0, "pos": [22, 366.0], "file": "../render/bwh-report.html"}, {"id": "sc-weight", "type": "messagebus", "label": "Weight Tracker", "sublabel": "依赖 体脂秤", "col": 0, "pos": [22, 449.0], "file": "../render/weight-report.html"}, {"id": "sc-sleep", "type": "messagebus", "label": "Sleep Tracker", "sublabel": "依赖 iWatch", "col": 0, "pos": [22, 532.0], "file": "../render/sleep-report.html"}, {"id": "sc-gather", "type": "messagebus", "label": "Gather View", "sublabel": "汇总入口", "col": 0, "pos": [22, 615.0], "file": "../render/gather-view.html"}, {"id": "tpl-multi", "type": "frontend", "label": "多视图报告模板", "sublabel": "templates/shortcut-multi-viewer-v3.2-20261213.html", "col": 1, "pos": [272, 117.0], "file": "../templates/shortcut-multi-viewer-v3.2-20261213.html"}, {"id": "tpl-daily-tracker", "type": "frontend", "label": "日常追踪模板", "sublabel": "templates/shortcut-daily-tracker-v1.9-20261213.html", "col": 1, "pos": [272, 200.0], "file": "../templates/shortcut-daily-tracker-v1.9-20261213.html"}, {"id": "tpl-body-male", "type": "frontend", "label": "身体记录模板 · 男", "sublabel": "templates/shortcut-body-record-male-v2.4-20261213.html", "col": 1, "pos": [272, 283.0], "file": "../templates/shortcut-body-record-male-v2.4-20261213.html"}, {"id": "tpl-body-female", "type": "frontend", "label": "身体记录模板 · 女", "sublabel": "templates/shortcut-body-record-female-v2.4-20261213.html", "col": 1, "pos": [272, 366.0], "file": "../templates/shortcut-body-record-female-v2.4-20261213.html"}, {"id": "tpl-body-figure", "type": "frontend", "label": "体脂率形象图模板", "sublabel": "templates/body-fat-percentage-figure-v1.4-20261213.html", "col": 1, "pos": [272, 449.0], "file": "../templates/body-fat-percentage-figure-v1.4-20261213.html"}, {"id": "tpl-gather", "type": "frontend", "label": "汇总视图模板（本页上一版）", "sublabel": "templates/shortcut-gather-view-v1.1-20261209.html", "col": 1, "pos": [272, 532.0], "file": "../templates/shortcut-gather-view-v1.1-20261209.html"}, {"id": "out-daily", "type": "backend", "label": "身体健康报告", "sublabel": "render/daily-report.html", "col": 2, "pos": [522, 117.0], "file": "../render/daily-report.html"}, {"id": "out-checkin", "type": "backend", "label": "每日打卡", "sublabel": "render/checkin-report.html", "col": 2, "pos": [522, 200.0], "file": "../render/checkin-report.html"}, {"id": "out-bwh", "type": "backend", "label": "BWH 记录卡", "sublabel": "render/bwh-report.html", "col": 2, "pos": [522, 283.0], "file": "../render/bwh-report.html"}, {"id": "out-weight", "type": "backend", "label": "体重报告", "sublabel": "render/weight-report.html", "col": 2, "pos": [522, 366.0], "file": "../render/weight-report.html"}, {"id": "out-sleep", "type": "backend", "label": "睡眠报告", "sublabel": "render/sleep-report.html", "col": 2, "pos": [522, 449.0], "file": "../render/sleep-report.html"}, {"id": "out-gather", "type": "backend", "label": "汇总视图", "sublabel": "render/gather-view.html", "col": 2, "pos": [522, 532.0], "file": "../render/gather-view.html"}], "connections": [{"from": "sc-daily-tracker", "to": "tpl-daily-tracker", "label": "加载", "variant": "default"}, {"from": "tpl-daily-tracker", "to": "out-daily", "label": "生成", "variant": "dashed"}, {"from": "sc-daily-report", "to": "out-daily", "label": "加载", "variant": "default"}, {"from": "sc-body-record", "to": "tpl-body-male", "label": "加载", "variant": "default"}, {"from": "sc-body-record", "to": "tpl-body-female", "label": "加载", "variant": "default"}, {"from": "sc-body-record", "to": "tpl-body-figure", "label": "加载", "variant": "default"}, {"from": "sc-daily-checkin", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "sc-bwh", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "sc-weight", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "sc-sleep", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "tpl-multi", "to": "out-checkin", "label": "生成", "variant": "dashed"}, {"from": "tpl-multi", "to": "out-bwh", "label": "生成", "variant": "dashed"}, {"from": "tpl-multi", "to": "out-weight", "label": "生成", "variant": "dashed"}, {"from": "tpl-multi", "to": "out-sleep", "label": "生成", "variant": "dashed"}, {"from": "sc-gather", "to": "tpl-gather", "label": "加载", "variant": "default"}, {"from": "tpl-gather", "to": "out-gather", "label": "生成", "variant": "dashed"}]}</script>
+<script type="application/json" id="graph-ir">{"schema_version": "1", "diagram_type": "architecture", "meta": {"title": "Shortcut 视图导航", "legend": [{"type": "messagebus", "label": "Shortcut"}, {"type": "frontend", "label": "模板"}, {"type": "backend", "label": "产出"}], "columns": [{"label": "SHORTCUT 实例"}, {"label": "HTML 模板"}, {"label": "HTML 产出"}], "colors": {"messagebus": "#fb923c", "frontend": "#93c5fd", "backend": "#34d399"}, "stateKey": "gather-view:v1.3", "versionTag": "v1.4 · 20261217", "home": {"href": "/index.html", "label": "Shortcut", "title": "返回 Daily Tracker 首页"}, "chips": {"messagebus": "SC", "frontend": "TPL", "backend": "OUT"}, "empty": {"icon": "◧", "title": "暂无预览", "body": "从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML（Shortcut 实例加载其匹配到的第 1 个产出）。\n本页不内嵌任何子模板源码。", "noFile": "该 Shortcut 实例暂无匹配的 HTML 产出。"}}, "layout": {"mode": "auto", "gapX": 74, "gapY": 27, "nodeW": 176, "nodeH": 56, "split": true, "detail": false, "zoomLock": true, "edgePorts": "fan", "edgeStyle": "sourceType", "edgeLabels": "selected", "edgeDim": true, "highlight": "hop2", "toggleSelect": false, "nodeVariant": "soft", "nodeTooltip": true, "openBadge": false, "shell": "classic", "splitRatio": 0.46}, "components": [{"id": "sc-daily-report", "type": "messagebus", "label": "Daily Report", "sublabel": "健康报告入口", "col": 0, "pos": [22, 34.0], "file": "../render/daily-report.html"}, {"id": "sc-daily-tracker", "type": "messagebus", "label": "Daily Tracker", "sublabel": "依赖 体脂秤 · iWatch", "col": 0, "pos": [22, 117.0], "file": "../render/daily-report.html"}, {"id": "sc-body-record", "type": "messagebus", "label": "Body Record", "sublabel": "身体数据记录", "col": 0, "pos": [22, 200.0]}, {"id": "sc-daily-checkin", "type": "messagebus", "label": "Daily Checkin", "sublabel": "每日打卡", "col": 0, "pos": [22, 283.0], "file": "../render/checkin-report.html"}, {"id": "sc-bwh", "type": "messagebus", "label": "BWH Tracker", "sublabel": "围度记录", "col": 0, "pos": [22, 366.0], "file": "../render/bwh-report.html"}, {"id": "sc-weight", "type": "messagebus", "label": "Weight Tracker", "sublabel": "依赖 体脂秤", "col": 0, "pos": [22, 449.0], "file": "../render/weight-report.html"}, {"id": "sc-sleep", "type": "messagebus", "label": "Sleep Tracker", "sublabel": "依赖 iWatch", "col": 0, "pos": [22, 532.0], "file": "../render/sleep-report.html"}, {"id": "sc-gather", "type": "messagebus", "label": "Gather View", "sublabel": "汇总入口", "col": 0, "pos": [22, 615.0], "file": "../render/gather-view.html"}, {"id": "tpl-multi", "type": "frontend", "label": "多视图报告模板", "sublabel": "templates/shortcut-multi-viewer-v3.2-20261213.html", "col": 1, "pos": [272, 117.0], "file": "../templates/shortcut-multi-viewer-v3.2-20261213.html"}, {"id": "tpl-daily-tracker", "type": "frontend", "label": "日常追踪模板", "sublabel": "templates/shortcut-daily-tracker-v1.9-20261213.html", "col": 1, "pos": [272, 200.0], "file": "../templates/shortcut-daily-tracker-v1.9-20261213.html"}, {"id": "tpl-body-male", "type": "frontend", "label": "身体记录模板 · 男", "sublabel": "templates/shortcut-body-record-male-v2.4-20261213.html", "col": 1, "pos": [272, 283.0], "file": "../templates/shortcut-body-record-male-v2.4-20261213.html"}, {"id": "tpl-body-female", "type": "frontend", "label": "身体记录模板 · 女", "sublabel": "templates/shortcut-body-record-female-v2.4-20261213.html", "col": 1, "pos": [272, 366.0], "file": "../templates/shortcut-body-record-female-v2.4-20261213.html"}, {"id": "tpl-body-figure", "type": "frontend", "label": "体脂率形象图模板", "sublabel": "templates/body-fat-percentage-figure-v1.4-20261213.html", "col": 1, "pos": [272, 449.0], "file": "../templates/body-fat-percentage-figure-v1.4-20261213.html"}, {"id": "tpl-gather", "type": "frontend", "label": "汇总视图模板（本页上一版）", "sublabel": "templates/shortcut-gather-view-v1.1-20261209.html", "col": 1, "pos": [272, 532.0], "file": "../templates/shortcut-gather-view-v1.1-20261209.html"}, {"id": "out-daily", "type": "backend", "label": "身体健康报告", "sublabel": "render/daily-report.html", "col": 2, "pos": [522, 117.0], "file": "../render/daily-report.html"}, {"id": "out-checkin", "type": "backend", "label": "每日打卡", "sublabel": "render/checkin-report.html", "col": 2, "pos": [522, 200.0], "file": "../render/checkin-report.html"}, {"id": "out-bwh", "type": "backend", "label": "BWH 记录卡", "sublabel": "render/bwh-report.html", "col": 2, "pos": [522, 283.0], "file": "../render/bwh-report.html"}, {"id": "out-weight", "type": "backend", "label": "体重报告", "sublabel": "render/weight-report.html", "col": 2, "pos": [522, 366.0], "file": "../render/weight-report.html"}, {"id": "out-sleep", "type": "backend", "label": "睡眠报告", "sublabel": "render/sleep-report.html", "col": 2, "pos": [522, 449.0], "file": "../render/sleep-report.html"}, {"id": "out-gather", "type": "backend", "label": "汇总视图", "sublabel": "render/gather-view.html", "col": 2, "pos": [522, 532.0], "file": "../render/gather-view.html"}], "connections": [{"from": "sc-daily-tracker", "to": "tpl-daily-tracker", "label": "加载", "variant": "default"}, {"from": "tpl-daily-tracker", "to": "out-daily", "label": "生成", "variant": "dashed"}, {"from": "sc-daily-report", "to": "out-daily", "label": "加载", "variant": "default"}, {"from": "sc-body-record", "to": "tpl-body-male", "label": "加载", "variant": "default"}, {"from": "sc-body-record", "to": "tpl-body-female", "label": "加载", "variant": "default"}, {"from": "sc-body-record", "to": "tpl-body-figure", "label": "加载", "variant": "default"}, {"from": "sc-daily-checkin", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "sc-bwh", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "sc-weight", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "sc-sleep", "to": "tpl-multi", "label": "加载", "variant": "default"}, {"from": "tpl-multi", "to": "out-checkin", "label": "生成", "variant": "dashed"}, {"from": "tpl-multi", "to": "out-bwh", "label": "生成", "variant": "dashed"}, {"from": "tpl-multi", "to": "out-weight", "label": "生成", "variant": "dashed"}, {"from": "tpl-multi", "to": "out-sleep", "label": "生成", "variant": "dashed"}, {"from": "sc-gather", "to": "tpl-gather", "label": "加载", "variant": "default"}, {"from": "tpl-gather", "to": "out-gather", "label": "生成", "variant": "dashed"}]}</script>
 <script>
 (function() {
   'use strict';
@@ -1302,6 +1304,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
     pvTitle.textContent = c.label || c.id;
     var em = (IR.meta && IR.meta.empty) || {};
     var f = tgt.file ? ('./' + String(tgt.file).replace(/^\.\//, '')) : '';
+    if (shellClassic()) f = f.replace(/^\.\/\.\.\//, './');
     pvFile.textContent = f || c.sublabel || em.noFile || 'Shortcut 实例，暂无匹配的 HTML 产出';
     pvPath.textContent = f || '—';
   }
@@ -1341,7 +1344,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
       else m = '请确认该 html 与本页放在同一目录；也可修改顶部配置区的 BASE 或节点 file 路径。';
       pvErrMsg.textContent = m;
       var tf = tgt && tgt.file ? tgt.file : (pvCurrent && pvCurrent.file);
-      if (ep) ep.textContent = tf ? ('./' + String(tf).replace(/^\.\//, '')) : '';
+      if (ep) ep.textContent = tf ? ('./' + String(tf).replace(/^\.\//, '')).replace(/^\.\/\.\.\//, './') : '';
     } else {
       pvErrMsg.textContent = msg || '未能加载该页面';
       if (ep) ep.textContent = (pvCurrent && pvCurrent.file) ? pvCurrent.file : '';
@@ -1543,7 +1546,9 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
       try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
       if (!embedded && location.protocol !== 'file:') {
         var hb = document.createElement('a');
-        hb.className = 'g-btn'; hb.id = 'gHomeBtn'; hb.href = meta.home.href;
+        hb.className = 'g-btn'; hb.id = 'gHomeBtn';
+        var host0 = location.hostname || '';
+        hb.href = /(^|\.)jaden\.tech$/.test(host0) ? '/bmi-tracker.html' : '/index.html';
         hb.textContent = meta.home.label || '首页';
         hb.title = meta.home.title || ('返回 ' + (meta.home.label || '首页'));
         hb.style.textDecoration = 'none';
@@ -1568,7 +1573,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
     setIcon(document.getElementById('gPvOpenBtn'), 'eye', '预览页签');
     setIcon(document.getElementById('gPvRetryBtn'), 'refresh', '刷新');
     setPvBtnsEnabled(false);
-    setIcon(document.getElementById('gHdrShowBtn'), 'chevUp', '展示标题栏');
+    setIcon(document.getElementById('gHdrShowBtn'), 'chevDown', '展示标题栏');
     var zOut = document.getElementById('gZoomOutBtn'), zIn = document.getElementById('gZoomInBtn');
     if (zOut) { zOut.textContent = '−'; zOut.title = '缩小'; zOut.setAttribute('aria-label', '缩小'); }
     if (zIn) { zIn.textContent = '+'; zIn.title = '放大'; zIn.setAttribute('aria-label', '放大'); }
@@ -1727,8 +1732,8 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
     fitView(); saveState();
     if (showToast) showToast('已重置为自适应视图');
   });
-  document.getElementById('gZoomInBtn').addEventListener('click', function() { zoomBy(1.2); });
-  document.getElementById('gZoomOutBtn').addEventListener('click', function() { zoomBy(1 / 1.2); });
+  document.getElementById('gZoomInBtn').addEventListener('click', function() { zoomBy(1.18); });
+  document.getElementById('gZoomOutBtn').addEventListener('click', function() { zoomBy(1 / 1.18); });
   document.getElementById('gZoomLockBtn').addEventListener('click', function() {
     zoomLocked = !zoomLocked; applyZoomLock(); S.zoomLocked = zoomLocked; saveState();
     if (showToast) showToast(zoomLocked ? '已锁定缩放（禁用滚轮缩放）' : '已解锁缩放（启用滚轮/双指缩放）');
@@ -1796,7 +1801,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
     if (!embedded) { btn.hidden = true; return; }
     btn.hidden = false;
     btn.addEventListener('click', function() {
-      window.open(location.href.split('#')[0], '_blank', 'noopener');
+      window.open(location.href.split('#')[0].split('?')[0], '_blank', 'noopener');
     });
   })();
   /* 预览栏「复制路径」 */
@@ -1816,7 +1821,9 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
   document.getElementById('gPvOpenBtn').addEventListener('click', pvOpen);
   document.getElementById('gPvErrRetry').addEventListener('click', pvRetry);
   document.getElementById('gPvErrOpen').addEventListener('click', pvOpen);
-  document.getElementById('gPvErrIgnore').addEventListener('click', function() { pvClearErr(); pvEmpty.classList.add('on'); });
+  document.getElementById('gPvErrIgnore').addEventListener('click', function() {
+    pvClearErr(); pvEmpty.classList.remove('on'); setPvLoading(false); pvFrame.classList.add('ready');
+  });
   document.getElementById('gPvErrCopy').addEventListener('click', function() {
     var txt = shellClassic() ? (pvPath.textContent || '') : ((pvCurrent && pvCurrent.file) || '');
     if (txt && txt !== '—') copyText(txt, '路径已复制', '复制失败，请手动选中路径复制');
