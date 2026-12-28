@@ -7,8 +7,8 @@ Site facts and how-to detail live in `docs/site-notes.md`; this file only carrie
 
 - 改任何静态资产后跑 `python3 scripts/timestamp-manager.py force`：`index.html` 与 `wechat.html` 必须同戳，`?t=` 刷新走 `history.replaceState`（不重载）。
 - 提交一律 path-scoped（`git add -- <path>`），主题用英文前缀（`feat@` / `fix@` / `docs@` / `data@` / `chore@`）。
-- 改完跑四颗钉子，任一红即停：`python3 scripts/portal-check.py --mode post`（期望 **25/25**）· `python3 scripts/portal-check.py --selftest`（**32/32**）· `python3 scripts/sync-check.py`（`rc=0`；`--selftest` **28/28**）· `python3 scripts/perf-check.py`。
-- 受管产物只改生成器后重出：`scripts/tokens-tracker-mirror.py`（`--selftest` **58/58**）· `scripts/sync-status-gen.py` · `scripts/site_chrome.py --check`。
+- 改完跑四颗钉子，任一红即停：`python3 scripts/portal-check.py --mode post` · `python3 scripts/portal-check.py --selftest` · `python3 scripts/sync-check.py`（`rc=0`；`--selftest`）· `python3 scripts/perf-check.py`（均以 rc=0 全过为准；断言计数取数：跑对应命令看末尾汇总，落 V 层 `cache/metrics.json`，禁回写本文件）。
+- 受管产物只改生成器后重出：`scripts/tokens-tracker-mirror.py`（`--selftest`，rc=0 全过）· `scripts/sync-status-gen.py` · `scripts/site_chrome.py --check`。
 - 台账轮转用 `python3 scripts/draft-rotate.py --selftest && python3 scripts/draft-rotate.py --apply`（旧档留档、完成节不丢）。
 - 本地预览用 `python3 -m http.server 8099`（8080 长期被 http-server.cli 占用，会拿 404）。
 
@@ -19,7 +19,7 @@ Site facts and how-to detail live in `docs/site-notes.md`; this file only carrie
 - 动上游整页覆盖的页面（`bmi-tracker.html` / `daily-poetry.html` / `status.html` / `tokens-tracker/*`）—— 先与生成侧对齐，再谈改动。
 - 跨仓事项：打印转交 prompt，由责任仓落地；本仓只登记与验收。
 - 改根 `AGENTS.md`、`TODO-handoff.md` 这类「每轮注入」的生效面。
-- 删除页面或静态资产（`bmi-tracker.html` 有 38 处引用面，删名即断链）。
+- 删除页面或静态资产（`bmi-tracker.html` 引用面广，删名即断链；引用数取数：`grep -rl "bmi-tracker.html" . | wc -l`）。
 
 ## Never Do
 
