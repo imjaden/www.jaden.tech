@@ -2768,53 +2768,129 @@ function lazyImgSrc(el, url) {
     lockBody(false);
   };
 
-  /* CL100 · Supabase 取数：http(s) 页面优先读 Supabase 最新一行；失败/超时(2.5s) 回退内嵌 INJECT */
-  function supaRowToDaily(row) {
+  /* 顶部非阻塞状态条：加载中 spinner / 成功 / 已最新 / 离线回退 */
+  var supaBarTimer = null;
+  function supaSetStatus(kind, text) {
+    var bar = document.getElementById("supaSyncBar");
+    if (!bar) {
+      var st = document.createElement("style");
+      st.id = "supaSyncStyle";
+      st.textContent = "#supaSyncBar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(22,27,34,.94);color:#e6edf3;font:12px/1.4 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;border:1px solid #2a2a3e;box-shadow:0 6px 20px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .2s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#supaSyncBar.hide{opacity:0;pointer-events:none}#supaSyncBar .sp{width:12px;height:12px;flex:0 0 auto;border:2px solid rgba(126,231,135,.25);border-top-color:#7ee787;border-radius:50%;animation:supaSpin .8s linear infinite}@keyframes supaSpin{to{transform:rotate(360deg)}}";
+      (document.head || document.documentElement).appendChild(st);
+      bar = document.createElement("div");
+      bar.id = "supaSyncBar";
+      (document.body || document.documentElement).appendChild(bar);
+    }
+    if (supaBarTimer) { clearTimeout(supaBarTimer); supaBarTimer = null; }
+    bar.classList.remove("hide");
+    if (kind === "loading") {
+      bar.innerHTML = '<span class="sp"></span><span>' + text + '</span>';
+      return;
+    }
+    bar.textContent = text;
+    supaBarTimer = setTimeout(function () { bar.classList.add("hide"); }, 3200);
+  }
+  function supaTsMs(v) {
+    if (v == null) return 0;
+    var m = String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) return 0;
+    return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+  }
+  function supaNormObj(row) {
     if (!row || typeof row !== "object") return null;
-    const out = {};
+    var out = {};
     Object.keys(row).forEach(function (k) {
       if (k === "id" || k === "created_at" || k === "updated_at" || row[k] == null) return;
-      out[k.replace(/_/g, "-")] = row[k];
+      out[String(k).toLowerCase().trim().replace(/[_\s]+/g, "-")] = row[k];
     });
     return out;
   }
-  function supaFetchDaily() {
-    try {
-      if (typeof SUPA_CFG === "undefined" || !SUPA_CFG || !SUPA_CFG.url || !SUPA_CFG.key) return null;
-      if (!/^https?:$/.test(location.protocol)) return null;
-      const u = SUPA_CFG.url + "/rest/v1/" + SUPA_CFG.table + "?select=*&order=date.desc&limit=1";
-      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
-      return fetch(u, { headers: { apikey: SUPA_CFG.key }, signal: ctrl ? ctrl.signal : undefined })
-        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-        .then(function (rows) {
-          if (timer) clearTimeout(timer);
-          const row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
-          const d = supaRowToDaily(row);
-          return (d && d.date) ? d : null;
-        })
-        .catch(function (e) {
-          if (timer) clearTimeout(timer);
-          try { console.warn("Supabase 取数失败，回退内嵌数据:", e); } catch (_) {}
-          return null;
-        });
-    } catch (e) { return null; }
+  function supaFetchRows(url, hdr) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 4000) : null;
+    return fetch(url, { headers: hdr, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (rows) { if (timer) clearTimeout(timer); return rows; })
+      .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  /* CL100/2026-12-28 · 先渲染内嵌 INJECT；后台取今日行（缺则最新行），按域时间戳比较后合并 */
+  var SUPA_DOMAINS = [
+    { ts: "weight-timestamp", keys: ["weight", "body-fat-percentage", "body-fat", "weight-timestamp"] },
+    { ts: "sleep-timestamp", keys: ["sleep-duration", "sleep-deep", "sleep-bpm", "sleep-rating", "sleep-balance", "sleep-recharge", "sleep-debt", "sleep-start", "sleep-end", "sleep-timestamp"] },
+    { ts: "bwh-timestamp", keys: ["bwh-waist", "bwh-hip", "bwh-chest", "bwh-arm-relax", "bwh-arm-flex", "bwh-thigh", "bwh-calf", "bwh-timestamp"] },
+    { ts: "checkin-timestamp", keys: ["english-practice", "uni-course", "exercise", "exercise-minutes", "total-calories", "ant-forest", "checkin-timestamp"] },
+    { ts: "calories-timestamp", keys: ["total-calories", "walking-running-distance", "steps", "exercise-minutes", "walking-heart-rate", "stand-minutes", "calories-timestamp"] },
+    { ts: "timestamp", keys: ["temperature", "humidity", "air-quality-index", "wind-speed", "timestamp"] }
+  ];
+  function supaMergeDaily(embeddedRaw, row) {
+    var src = supaNormObj(row);
+    if (!src) return { merged: null, updated: false };
+    var base = buildRec(embeddedRaw || {});
+    var out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    var updated = false;
+    SUPA_DOMAINS.forEach(function (dom) {
+      var sts = supaTsMs(src[dom.ts]);
+      if (!sts) return;
+      var ets = supaTsMs(out[dom.ts]);
+      if (sts <= ets) return;
+      dom.keys.forEach(function (k) {
+        if (src[k] !== undefined && src[k] !== null && src[k] !== "") out[k] = src[k];
+      });
+      out[dom.ts] = src[dom.ts];
+      updated = true;
+    });
+    if (updated && src["date"]) out["date"] = src["date"];
+    return { merged: updated ? out : null, updated: updated };
+  }
+  var supaBusy = false;
+  function supaSyncDaily() {
+    if (supaBusy) return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    if (typeof SUPA_CFG === "undefined" || !SUPA_CFG || !SUPA_CFG.url || !SUPA_CFG.key) return;
+    supaBusy = true;
+    supaSetStatus("loading", "正在同步 Supabase 今日数据…");
+    var base = SUPA_CFG.url + "/rest/v1/" + SUPA_CFG.table;
+    var hdr = { apikey: SUPA_CFG.key };
+    var today = todayYmd();
+    supaFetchRows(base + "?select=*&date=eq." + today + "&limit=1", hdr).then(function (rows) {
+      var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      if (row) return row;
+      return supaFetchRows(base + "?select=*&order=date.desc&limit=1", hdr).then(function (rows2) {
+        return (Array.isArray(rows2) && rows2.length) ? rows2[0] : null;
+      });
+    }).then(function (row) {
+      var cur = CFG.INJECT_DATA != null ? CFG.INJECT_DATA
+        : (CFG.INJECT_DAILY_ONE != null ? CFG.INJECT_DAILY_ONE : CFG.INJECT_DAILY_TRACKER);
+      var res = supaMergeDaily(cur, row);
+      if (res.updated) {
+        CFG.INJECT_DATA = res.merged;
+        if (res.merged["date"]) CFG.INJECT_DATE = String(res.merged["date"]);
+        boot();
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
+        supaSetStatus("ok", "✅ 已加载最新数据 (" + hh + ")");
+      } else {
+        supaSetStatus("same", "☁️ 当前已是最新");
+      }
+    }).catch(function (e) {
+      try { console.warn("Supabase 取数失败，回退内嵌数据:", e); } catch (_) {}
+      supaSetStatus("err", "⚠️ 离线快照（Supabase 获取失败）");
+    }).then(function () { supaBusy = false; });
   }
   function bootWithSupa() {
-    const afterData = function (d) {
-      if (d) { CFG.INJECT_DATA = d; if (d.date) CFG.INJECT_DATE = String(d.date); }
-      boot();
-      /* CL104d：BWH 提交状态串行取（不与主取数抢并发）；拿到后重渲补提示条 */
-      const q = (typeof SUPA_CFG !== "undefined" && SUPA_CFG && SUPA_CFG.url) ? supaBwhLatest(SUPA_CFG.url, SUPA_CFG.key) : null;
-      if (q) q.then(function (qc) {
-        if (!qc) return;
-        BWH_QC_LATEST = qc;
-        try { if (state.data) renderPage(); } catch (e) {}
-      });
-    };
-    const p = supaFetchDaily();
-    if (!p) { afterData(null); return; }
-    p.then(afterData);
+    boot();
+    /* CL104d：BWH 提交状态串行取（不与主取数抢并发）；拿到后重渲补提示条 */
+    var q = (typeof SUPA_CFG !== "undefined" && SUPA_CFG && SUPA_CFG.url) ? supaBwhLatest(SUPA_CFG.url, SUPA_CFG.key) : null;
+    if (q) q.then(function (qc) {
+      if (!qc) return;
+      BWH_QC_LATEST = qc;
+      try { if (state.data) renderPage(); } catch (e) {}
+    });
+    supaSyncDaily();
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") supaSyncDaily();
+    });
   }
 
   /* ============================================================
