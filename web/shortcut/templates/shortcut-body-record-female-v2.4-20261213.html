@@ -558,6 +558,10 @@ function histDate(ds) {
   const m = String(ds).match(/^(\d{4})(\d{2})(\d{2})/);
   return m ? m[2] + "-" + m[3] : String(ds);
 }
+function histMmdd(ds) {
+  const m = String(ds || "").match(/^(\d{4})[-/]?(\d{2})[-/]?(\d{2})/);
+  return m ? m[2] + "-" + m[3] : "";
+}
 function histVal(rec, k) {
   if (k === "whr") {
     const w = parseFloat(rec.waist), h = parseFloat(rec.hip);
@@ -602,13 +606,16 @@ function renderHist() {
     rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   })();
   const prev3 = rows.slice(0, 3);
+  const _baseHist = CONFIG.bwhHistory.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  const curDateTxt = histMmdd(_baseHist[0] && _baseHist[0].date) || histMmdd(CONFIG.recordDate);
+  const curTh = "当前" + (curDateTxt ? "（" + curDateTxt + "）" : "");
 
   let h = bwhQcNoteHtml(function (row) {
     return ["waist", "hip", "chest"].every(function (k) {
       return row[k] != null && d[k] != null && Number(row[k]) === Number(d[k]);
     });
   });
-  h += '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>当前</th><th>目标</th>';
+  h += '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>' + curTh + '</th><th>目标</th>';
   prev3.forEach(r => {
     const mk = r._qc === "pending" ? "⏳" : (r._qc === "flagged" || r._qc === "rejected") ? "⚠️" : "";
     h += "<th>" + mk + histDate(r.date) + "</th>";
@@ -784,7 +791,8 @@ render();
       return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
         (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
     if (st === "approved" && !same)
-      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals +
+        (row.merged_at ? '（已复核，已并入当前数据）' : '（已复核，待流水线并入当前数据）') + '</div>';
     return "";
   }
   function supaBwhLatest(url, key) {

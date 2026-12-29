@@ -59,7 +59,7 @@
    2) 文件路径 = CFG.BASE + 节点 file，默认与本页同目录（""./""）。
  ============================================================ */
 var CFG = {
-  VERSION: "v1.4",
+  VERSION: "html-gen v3.24",
   BUILD: "20261217",
   STORAGE_KEY: "gather-view:v1.3",   /* localStorage 键；换版本号可让旧缓存自然失效 */
 
@@ -451,7 +451,7 @@ var EDGES = [
 <body>
 <div class="hdr">
   <h1>Shortcut 视图导航</h1>
-  <span class="ver" id="verTag">v1.4 · 20261217</span>
+  <span class="ver" id="verTag">html-gen v3.24</span>
   <span class="spacer"></span>
   <button class="btn icon" type="button" id="btnHdrHide" title="收起标题栏" aria-label="收起标题栏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 14l3-3 3 3"/></svg></button>
   <button class="btn icon" type="button" id="btnToggle" title="收起图谱" aria-label="收起图谱"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
@@ -1172,7 +1172,7 @@ var EDGES = [
      10. 初始化
      ============================================================ */
   function init() {
-    $("verTag").textContent = CFG.VERSION + " · " + CFG.BUILD;
+    $("verTag").textContent = CFG.VERSION;
 
     loadState();
     if (isMobile && typeof state.collapsed !== "boolean") state.collapsed = CFG.COLLAPSE_MOBILE;
@@ -1192,14 +1192,20 @@ var EDGES = [
       fitView();
     }
 
-    /* 恢复上次选中项：PC 直接回填预览；移动端只恢复选中态、不自动拉取（保首屏） */
-    if (state.sel && NODE_MAP[state.sel]) {
-      var n = NODE_MAP[state.sel];
-      if (isMobile) {
-        select(state.sel, false);
+    /* 恢复上次选中项：PC 直接回填预览；移动端只恢复选中态、不自动拉取（保首屏）
+       无保存状态时默认选中 Daily Report，移动端同样默认加载预览 */
+    var savedSel = (state.sel && NODE_MAP[state.sel]) ? state.sel : null;
+    var isDefaultSel = false;
+    if (!savedSel && NODE_MAP["sc-daily-report"]) {
+      savedSel = "sc-daily-report";
+      isDefaultSel = true;
+    }
+    if (savedSel) {
+      if (isMobile && !isDefaultSel) {
+        select(savedSel, false);
         showEmpty("点击拓扑节点加载对应 HTML 预览。");
       } else {
-        select(state.sel, true);
+        select(savedSel, true);
       }
     } else {
       showEmpty("从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML。");

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-29T00:00:00+08:00 sha256=561215f4906d2bea -->
+<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-29T00:00:00+08:00 sha256=ea2d82222a2801ba -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -314,6 +314,14 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
       title: '请输入密码解锁',
       defaultTheme: 'midnight-blue',
       themeSwitcher: { enabled: true },
+      verifyMode: 'cloud',
+      supabase: {
+        url: 'https://wbbjgpsxkhomvwxgjfov.supabase.co',
+        key: 'sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS', // gitleaks:allow
+        fn: 'verify_passcode',
+        app: 'daily-tracker',
+        timeoutMs: 8000
+      },
       onUnlock: function(){
         unlocked = true;
         /* 站点只过闸：解屏后清掉整页锁定定时器，避免 30min 后在其他 tab 上弹遮罩 */

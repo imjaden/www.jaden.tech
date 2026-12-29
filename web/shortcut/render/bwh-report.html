@@ -1379,6 +1379,8 @@ const BF_FIGURE = {
       tip: tip });
 
     setBadge(status, badgeText);
+    const curDateTxt = histMmdd(rec && (rec.date || rec.timestamp));
+    const curTh = "当前" + (curDateTxt ? "（" + curDateTxt + "）" : "");
     return '' +
       '<div class="stats4">' +
         '<div class="stat"><div class="k">腰围</div><div class="v">' + mv(cm(waist)) + '</div></div>' +
@@ -1387,7 +1389,7 @@ const BF_FIGURE = {
         '<div class="stat"><div class="k">腰臀比</div><div class="v">' + mv(whr.toFixed(2)) + '</div></div>' +
       '</div>' +
       secCard("当前数据",
-        '<table class="data-tb"><thead><tr><th>项目</th><th>当前</th><th>目标</th><th>差值</th></tr></thead><tbody>' +
+        '<table class="data-tb"><thead><tr><th>项目</th><th>' + curTh + '</th><th>目标</th><th>差值</th></tr></thead><tbody>' +
           '<tr><td>腰围</td><td>' + mv(cm(waist)) + '</td><td>' + cm(tg.Waist) + '</td><td>' + mv(d(waist, tg.Waist, true)) + '</td></tr>' +
           '<tr><td>臀围</td><td>' + mv(cm(hip)) + '</td><td>' + cm(tg.Hip) + '</td><td>' + mv(d(hip, tg.Hip, false)) + '</td></tr>' +
           '<tr><td>胸围</td><td>' + cm(chest) + '</td><td>' + cm(tg.Chest) + '</td><td>' + d(chest, tg.Chest, false) + '</td></tr>' +
@@ -1554,6 +1556,10 @@ const BF_FIGURE = {
     const m = String(ds).match(/^(\d{4})(\d{2})(\d{2})/);
     return m ? m[2] + "-" + m[3] : String(ds);
   }
+  function histMmdd(ds) {
+    const m = String(ds || "").match(/^(\d{4})[-/]?(\d{2})[-/]?(\d{2})/);
+    return m ? m[2] + "-" + m[3] : "";
+  }
   /* 历史取值：whr 由腰围 / 臀围推算，其余直取字段 */
   function histVal(rec, k) {
     if (k === "whr") {
@@ -1611,13 +1617,15 @@ const BF_FIGURE = {
       thigh: num(currentRecord && currentRecord.Thigh),
       calf: num(currentRecord && currentRecord.Calf)
     };
+    const curDateTxt = histMmdd((rows[0] && rows[0].date) || (currentRecord && (currentRecord.date || currentRecord.timestamp)));
+    const curTh = "当前" + (curDateTxt ? "（" + curDateTxt + "）" : "");
     const prev3 = rows.slice(1, 4);
 
     let body;
     if (!rows.length && !currentRecord) {
       body = '<div class="hist-scroll"><div class="hist-empty">暂无历史记录</div></div>';
     } else {
-      let h = '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>当前</th><th>目标</th>';
+      let h = '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>' + curTh + '</th><th>目标</th>';
       prev3.forEach(function (r) { h += "<th>" + histDate(r.date) + "</th>"; });
       h += "</tr></thead><tbody>";
       defs.forEach(function (d) {
@@ -1683,7 +1691,8 @@ const BF_FIGURE = {
       return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
         (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
     if (st === "approved" && !same)
-      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals +
+        (row.merged_at ? '（已复核，已并入当前数据）' : '（已复核，待流水线并入当前数据）') + '</div>';
     return "";
   }
   function supaBwhLatest(url, key) {

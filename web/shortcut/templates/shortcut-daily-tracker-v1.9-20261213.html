@@ -2374,7 +2374,8 @@ function lazyImgSrc(el, url) {
       return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
         (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
     if (st === "approved" && !same)
-      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals +
+        (row.merged_at ? '（已复核，已并入当前数据）' : '（已复核，待流水线并入当前数据）') + '</div>';
     return "";
   }
   function supaBwhLatest(url, key) {
@@ -2520,6 +2521,10 @@ function lazyImgSrc(el, url) {
     const m = String(ds).match(/^(\d{4})(\d{2})(\d{2})/);
     return m ? m[2] + "-" + m[3] : String(ds);
   }
+  function histMmdd(ds) {
+    const m = String(ds || "").match(/^(\d{4})[-/]?(\d{2})[-/]?(\d{2})/);
+    return m ? m[2] + "-" + m[3] : "";
+  }
   function histVal(rec, k) {
     if (k === "whr") {
       const w = parseFloat(rec.waist), h = parseFloat(rec.hip);
@@ -2545,7 +2550,9 @@ function lazyImgSrc(el, url) {
       { n: "大腿围", k: "thigh", t: CONFIG.bwhTarget.thigh, m: "thigh" },
       { n: "小腿围", k: "calf", t: CONFIG.bwhTarget.calf, m: "calf" }
     ];
-    let h = '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>当前</th><th>目标</th>';
+    const curDateTxt = histMmdd(state.data && state.data.bwhTs) || histMmdd(rows[0] && rows[0].date);
+    const curTh = "当前" + (curDateTxt ? "（" + curDateTxt + "）" : "");
+    let h = '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>' + curTh + '</th><th>目标</th>';
     prev3.forEach(r => { h += "<th>" + histDate(r.date) + "</th>"; });
     h += "</tr></thead><tbody>";
     defs.forEach(d => {
