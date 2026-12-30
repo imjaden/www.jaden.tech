@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  ============================================================
+  shortcut-child-height-record v1.0 · 20261207
+  儿童年龄身高对照卡（基于 2026 最新平均身高表）
+  功能：
+    1. 下拉切换儿童，编辑图标弹窗修改记录卡（名称 / 性别 / 出生年月 / 当前身高）
+    2. 自动按出生年月计算周岁，在对照表图片上圈出「当前年龄行」
+    3. 录入身高后，圈出与实测身高最接近的「平均身高行」
+    4. 默认 3 位男孩 + 1 位自定义临时记录；修改本地缓存，刷新保留
+  字段：name 名称 · sex 性别(男/女) · birth 出生年月(YYYY-MM-DD) · height 当前身高cm
+  ============================================================
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>儿童身高对照卡</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #f2f4f7; color: #1d2129;
+  }
+  .wrap { max-width: 720px; margin: 12px auto; background: #fff; border-radius: 16px; padding: 14px 5px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 10px; }
+  .title { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 12px; color: #86909c; margin-top: 2px; }
+
+  /* 选择行：下拉 + 编辑图标 */
+  .select-row { display: flex; align-items: center; gap: 10px; margin: 0 10px; }
+  .select-row select {
+    flex: 1; height: 42px; border: 1px solid #dde1e8; border-radius: 12px;
+    padding: 0 12px; font-size: 15px; font-family: inherit; background: #fafbfc; color: #1d2129;
+  }
+  .edit-btn {
+    width: 42px; height: 42px; border: 1px solid #dde1e8; border-radius: 12px; background: #fafbfc;
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .edit-btn:active { background: #eef0f4; }
+
+  /* 四格指标 */
+  .stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 10px; }
+  .stat { background: #f7f8fa; border-radius: 10px; padding: 9px 2px; text-align: center; }
+  .stat .k { font-size: 11px; color: #86909c; }
+  .stat .v { font-size: 15px; font-weight: 700; margin-top: 3px; }
+  .stat .v.small { font-size: 13px; }
+
+  /* 对照表图片 + 圈选框 */
+  .chart-card { margin: 0 10px; background: #f7f8fa; border-radius: 12px; padding: 10px; }
+  .chart-card h3 { font-size: 13px; font-weight: 600; color: #4e5969; margin-bottom: 8px; }
+  .chart-box { position: relative; width: 100%; }
+  .chart-box img { width: 100%; height: auto; display: block; border-radius: 8px; }
+  .ring { position: absolute; border-radius: 8px; pointer-events: none; display: none; }
+  .ring.age { border: 2.5px solid #2f7cf6; box-shadow: 0 0 0 4px rgba(47,124,246,.15); }
+  .ring.height { border: 2.5px solid #35c759; box-shadow: 0 0 0 4px rgba(53,199,89,.18); }
+  .ring .badge-tag {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+  }
+  .ring.age .badge-tag { background: #2f7cf6; }
+  .ring.height .badge-tag { background: #35c759; }
+
+  .note { font-size: 11px; color: #86909c; line-height: 1.6; margin: 0 10px; }
+
+  /* 弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal h3 { font-size: 16px; font-weight: 700; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; color: #4e5969; }
+  .field input, .field select {
+    height: 40px; border: 1px solid #dde1e8; border-radius: 10px; padding: 0 12px;
+    font-size: 14px; font-family: inherit; background: #fafbfc;
+  }
+  .sex-row { display: flex; gap: 10px; }
+  .sex-row .field { flex: 1; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .btn { flex: 1; height: 42px; border-radius: 12px; border: none; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .btn.cancel { background: #f2f3f5; color: #4e5969; }
+  .btn.save { background: #007aff; color: #fff; }
+
+  @media (max-width: 768px) {
+    .wrap { max-width: 95vw; padding: 12px 4px 14px; }
+    .stats4 { gap: 6px; }
+    .stat .v { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <div class="title" id="titleText">儿童身高对照卡</div>
+      <div class="sub" id="dateText"></div>
+    </div>
+  </div>
+
+  <!-- 选择行：下拉 + 编辑图标 -->
+  <div class="select-row">
+    <select id="childSelect" aria-label="选择儿童"></select>
+    <button class="edit-btn" id="editBtn" title="编辑记录卡">✏️</button>
+  </div>
+
+  <!-- 四格指标 -->
+  <div class="stats4">
+    <div class="stat"><div class="k">周岁</div><div class="v" id="ageVal">--</div></div>
+    <div class="stat"><div class="k">当前身高</div><div class="v" id="heightVal">--</div></div>
+    <div class="stat"><div class="k">同龄平均</div><div class="v small" id="avgVal">--</div></div>
+    <div class="stat"><div class="k">与均值差</div><div class="v small" id="diffVal">--</div></div>
+  </div>
+
+  <!-- 对照表图片 + 圈选 -->
+  <div class="chart-card">
+    <h3>2026 年最新平均身高表（蓝框＝当前年龄行 · 绿框＝身高对应行）</h3>
+    <div class="chart-box">
+      <img id="chartImg" alt="儿童年龄身高对照表" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CeF7bGQJzoI1sfxU8SbcXoOPn6y">
+      <div class="ring age" id="ageRing"><span class="badge-tag" id="ageTag">年龄</span></div>
+      <div class="ring height" id="heightRing"><span class="badge-tag" id="heightTag">身高</span></div>
+    </div>
+  </div>
+
+  <p class="note">
+    平均身高数据来自所附《2026 年最新平均身高表》图示；身高为手工测量录入，周岁按出生年月与今日计算。<br>
+    对照结果仅作成长记录参考，个体发育受遗传、营养、睡眠等多因素影响。
+  </p>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <h3>儿童记录卡</h3>
+    <div class="field">
+      <label>名称</label>
+      <input id="fName" type="text" placeholder="儿童姓名">
+    </div>
+    <div class="sex-row">
+      <div class="field">
+        <label>性别</label>
+        <select id="fSex">
+          <option value="男">男</option>
+          <option value="女">女</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>出生年月</label>
+        <input id="fBirth" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label>当前身高（cm）</label>
+      <input id="fHeight" type="number" inputmode="decimal" step="0.1" placeholder="如 128.5">
+    </div>
+    <div class="modal-actions">
+      <button class="btn cancel" id="cancelBtn">取消</button>
+      <button class="btn save" id="saveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 身高对照表数据（自图片识别） ===================== */
+const CHART = {
+  "男": [
+    { age: 1,  h: 76.7  }, { age: 2,  h: 88.2  }, { age: 3,  h: 97.5  },
+    { age: 4,  h: 104.9 }, { age: 5,  h: 110.4 }, { age: 6,  h: 118.5 },
+    { age: 7,  h: 125.48}, { age: 8, h: 130.72}, { age: 9,  h: 135.81},
+    { age:10,  h: 140.76}, { age:11, h: 146.01}, { age:12, h: 152.18},
+    { age:13,  h: 166.19}, { age:14, h: 165.63}, { age:15, h: 169.02}
+  ],
+  "女": [
+    { age: 1,  h: 75.2  }, { age: 2,  h: 87.0  }, { age: 3,  h: 96.2  },
+    { age: 4,  h: 103.7 }, { age: 5,  h: 110.8 }, { age: 6,  h: 117.5 },
+    { age: 7,  h: 124.13}, { age: 8, h: 129.34}, { age: 9,  h: 134.91},
+    { age:10,  h: 146.18}, { age:11, h: 147.36}, { age:12, h: 152.07},
+    { age:13,  h: 156.07}, { age:14, h: 157.57}, { age:15, h: 158.58}
+  ]
+};
+
+/* 图片原始尺寸（用于百分比定位圈选框） */
+const IMG_W = 1280, IMG_H = 1708;
+/* 15 行的纵向像素带 [top, bottom]，按图片实测 */
+const ROW_BANDS = [
+  [482, 550], [560, 632], [641, 711], [721, 793], [803, 873],
+  [882, 953], [963,1034], [1043,1115], [1123,1195], [1205,1274],
+  [1285,1355], [1365,1436], [1446,1516], [1525,1596], [1606,1674]
+];
+/* 两侧横向像素范围 [left, right] */
+const SIDE_X = {
+  "男": { left: 320, right: 600 },
+  "女": { left: 690, right: 965 }
+};
+
+/* ===================== 默认儿童记录 ===================== */
+const DEFAULTS = [
+  { id: "taotao",  name: "淘淘", sex: "男", birth: "2017-05-28", height: "" },
+  { id: "youyou",  name: "佑佑", sex: "男", birth: "2017-10-15", height: "" },
+  { id: "doudou",  name: "豆豆", sex: "男", birth: "2015-08-29", height: "" },
+  { id: "custom",  name: "自定义", sex: "女", birth: "",          height: "" }
+];
+
+/* ===================== 本地缓存 ===================== */
+const STATE_KEY = "childHeightRecordV10"; // gitleaks:allow
+function loadChildren() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); } catch (e) {}
+  return DEFAULTS.map(d => Object.assign({}, d, saved[d.id] || {}));
+}
+function saveChildren() {
+  const out = {};
+  children.forEach(c => { out[c.id] = c; });
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(out)); } catch (e) {}
+}
+
+let children = loadChildren();
+let currentId = children[0].id;
+
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0");
+}
+
+/* 计算周岁 */
+function calcAge(birth) {
+  if (!birth) return null;
+  const b = new Date(birth);
+  if (isNaN(b)) return null;
+  const now = new Date();
+  let age = now.getFullYear() - b.getFullYear();
+  const m = now.getMonth() - b.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+  return age;
+}
+
+/* 按身高找最接近的行索引（0-based） */
+function nearestHeightIdx(sex, height) {
+  const list = CHART[sex];
+  let best = 0, bestDist = Infinity;
+  list.forEach((r, i) => {
+    const d = Math.abs(r.h - height);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  return best;
+}
+
+/* 放置圈选框 */
+function placeRing(ring, idx, sex) {
+  const band = ROW_BANDS[idx];
+  const s = SIDE_X[sex];
+  ring.style.top = ((band[0] - 5) / IMG_H * 100) + "%";
+  ring.style.bottom = ((IMG_H - band[1] - 5) / IMG_H * 100) + "%";
+  ring.style.left = (s.left / IMG_W * 100) + "%";
+  ring.style.right = ((IMG_W - s.right) / IMG_W * 100) + "%";
+  ring.style.display = "block";
+}
+
+function render() {
+  const c = children.find(x => x.id === currentId) || children[0];
+  const age = calcAge(c.birth);
+  const height = num(c.height);
+  const list = CHART[c.sex];
+
+  /* 日期标题 */
+  $("dateText").innerText = "对照日期 · " + todayStr();
+
+  /* 指标 */
+  $("ageVal").innerText = age == null ? "--" : age + " 岁";
+  $("heightVal").innerText = height == null ? "--" : height.toFixed(1) + " cm";
+
+  /* 同龄平均 + 差值 */
+  let avgRow = null;
+  if (age != null && age >= 1 && age <= 15) avgRow = list[age - 1];
+  if (avgRow) {
+    $("avgVal").innerText = avgRow.h.toFixed(1);
+    if (height != null) {
+      const diff = height - avgRow.h;
+      const txt = (diff > 0.05 ? "+" : "") + diff.toFixed(1);
+      $("diffVal").innerText = txt;
+      $("diffVal").style.color = diff > 2 ? "#1e8e4a" : diff < -2 ? "#d0342b" : "#4e5969";
+    } else {
+      $("diffVal").innerText = "--";
+      $("diffVal").style.color = "#1d2129";
+    }
+  } else {
+    $("avgVal").innerText = "--";
+    $("diffVal").innerText = "--";
+    $("diffVal").style.color = "#1d2129";
+  }
+
+  /* 圈选框：年龄行 */
+  const ageRing = $("ageRing"), hRing = $("heightRing");
+  ageRing.style.display = "none";
+  hRing.style.display = "none";
+  if (age != null && age >= 1 && age <= 15) {
+    placeRing(ageRing, age - 1, c.sex);
+    $("ageTag").innerText = age + " 岁";
+  }
+  /* 圈选框：身高对应行 */
+  if (height != null) {
+    placeRing(hRing, nearestHeightIdx(c.sex, height), c.sex);
+    $("heightTag").innerText = height.toFixed(1) + " cm";
+  }
+}
+
+/* 下拉填充 */
+function fillSelect() {
+  const sel = $("childSelect");
+  sel.innerHTML = "";
+  children.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    opt.textContent = c.name + (c.sex === "男" ? " · 男" : " · 女");
+    sel.appendChild(opt);
+  });
+  sel.value = currentId;
+}
+
+/* ===================== 弹窗交互 ===================== */
+function openModal() {
+  const c = children.find(x => x.id === currentId) || children[0];
+  $("fName").value = c.name;
+  $("fSex").value = c.sex;
+  $("fBirth").value = c.birth || "";
+  $("fHeight").value = c.height == null ? "" : c.height;
+  $("modalMask").classList.add("show");
+}
+function closeModal() { $("modalMask").classList.remove("show"); }
+
+function saveModal() {
+  const c = children.find(x => x.id === currentId) || children[0];
+  c.name = $("fName").value.trim() || c.name;
+  c.sex = $("fSex").value;
+  c.birth = $("fBirth").value;
+  c.height = $("fHeight").value.trim();
+  saveChildren();
+  fillSelect();
+  closeModal();
+  render();
+}
+
+$("childSelect").addEventListener("change", e => { currentId = e.target.value; render(); });
+$("editBtn").addEventListener("click", openModal);
+$("cancelBtn").addEventListener("click", closeModal);
+$("saveBtn").addEventListener("click", saveModal);
+$("modalMask").addEventListener("click", e => { if (e.target === $("modalMask")) closeModal(); });
+
+/* 初始化 */
+fillSelect();
+render();
+</script>
+</body>
+</html>
