@@ -493,6 +493,22 @@ const BF_FIGURE = {
   .bwhqc.pending { background: #fff7e6; border-left-color: #f59e0b; color: #8a5a00; }
   .bwhqc.flagged { background: #fdecea; border-left-color: #d0342b; color: #8f1d14; }
   .bwhqc.approved { background: #eaf7ee; border-left-color: #27ae60; color: #1c6b3c; }
+  .bwhqc.flagged.has-acts { display: flex; align-items: flex-start; gap: 8px; }
+  .bwhqc-msg { flex: 1; min-width: 0; }
+  .bwhqc-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .bwhqc-btn { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid rgba(208,52,43,.28); background: rgba(255,255,255,.78); color: #8f1d14;
+    font-size: 11px; font-family: inherit; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+  .bwhqc-btn:hover { background: #fff; }
+  .bwhqc-btn:active { transform: scale(.97); }
+  @media (max-width: 480px) {
+    .bwhqc-btn { padding: 4px 7px; }
+    .bwhqc-btn span { display: none; }
+  }
+  .ai-prompt { margin: 0; padding: 10px 12px; border: 1px solid #e5e6eb; border-radius: 10px;
+    background: #f7f8fa; color: #1d2129; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+    max-height: 48vh; overflow: auto; -webkit-overflow-scrolling: touch; user-select: text; }
 </style>
 </head>
 <body>
@@ -1683,16 +1699,28 @@ const BF_FIGURE = {
       '<div class="sec-body' + (closed ? " closed" : "") + '">' + body + '</div></div>';
   }
 
-  function copyText(t) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); return true; }
-    } catch (e) {}
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function _copyFallback(t) {
     try {
       const ta = document.createElement("textarea");
-      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select(); document.execCommand("copy");
-      document.body.removeChild(ta); return true;
+      ta.value = String(t); ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta); return !!ok;
     } catch (e) { return false; }
+  }
+  function copyText(t) {
+    return new Promise(function (resolve) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(String(t)).then(function () { resolve(true); }, function () { resolve(_copyFallback(t)); });
+          return;
+        }
+      } catch (e) {}
+      resolve(_copyFallback(t));
+    });
   }
   let htoastTimer = null;
   /* CL104：BWH 待核实提示条（daily_bwh_records 最新一行；pending/flagged 必显，approved 且已并入则不显） */
@@ -1714,9 +1742,16 @@ const BF_FIGURE = {
     try { same = !!(isSame && isSame(row)); } catch (e) {}
     if (st === "pending")
       return '<div class="bwhqc pending"><b>⏳ 待核实</b> · ' + dtxt + ' 提交：' + vals + '（AI 复核中，核实前不并入当前数据）</div>';
-    if (st === "flagged" || st === "rejected")
-      return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
-        (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
+    if (st === "flagged")
+      return '<div class="bwhqc flagged has-acts"><span class="bwhqc-msg"><b>⚠️ 待人工核实</b> · ' + escHtml(dtxt + ' 提交：' + vals) +
+        (row.qc_note ? '（' + escHtml(row.qc_note) + '）' : '') + '</span>' +
+        '<span class="bwhqc-acts">' +
+        '<button type="button" class="bwhqc-btn" onclick="openBwhAi()" title="对话 AI · 核实此记录" aria-label="对话 AI">🤖<span>对话 AI</span></button>' +
+        '<button type="button" class="bwhqc-btn" onclick="editBwhPending()" title="编辑此记录" aria-label="编辑">✏️<span>编辑</span></button>' +
+        '</span></div>';
+    if (st === "rejected")
+      return '<div class="bwhqc flagged"><b>⛔ 已驳回</b> · ' + escHtml(dtxt + ' 提交：' + vals) +
+        (row.qc_note ? '（' + escHtml(row.qc_note) + '）' : '') + '</div>';
     if (st === "approved" && !same)
       return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals +
         (row.merged_at ? '（已复核，已并入当前数据）' : '（已复核，待流水线并入当前数据）') + '</div>';
@@ -1741,6 +1776,7 @@ const BF_FIGURE = {
 
   /* ---------- 录入抽屉：最近2笔（pending 可点回填）+ 实时 Δ（相对最近1笔已核实） ---------- */
   var BWH_RECENT = [];   /* daily_bwh_records 按 date desc 最近 2 笔（含 pending） */
+  var BWH_APPROVED = []; /* 最近 2 笔已核实（qc_status=approved，供 AI prompt 对照） */
   var BWH_BASE = null;   /* 最近 1 笔已核实（qc_status=approved） */
   var _HIST_DIMS = [
     { k: "waist",    id: "hfWaist",    d: "hfDWaist" },
@@ -1831,6 +1867,15 @@ const BF_FIGURE = {
     }
     updateHistDeltas();
   }
+  function fillHistForm(r) {
+    var d = String(r.date || "");
+    if (/^\d{8}$/.test(d) && $("hfDate")) $("hfDate").value = d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
+    _HIST_DIMS.forEach(function (dim) {
+      var elIn = $(dim.id);
+      if (elIn) elIn.value = (r[dim.k] == null) ? "" : Number(r[dim.k]).toFixed(1);
+    });
+    updateHistDeltas();
+  }
   window.histGridClick = function (ev) {
     var t = ev && ev.target;
     var el = (t && t.closest) ? t.closest("[data-slot]") : null;
@@ -1839,14 +1884,102 @@ const BF_FIGURE = {
     var rows = histRecentRows();
     var r = rows[slot - 1];
     if (!r || r.qc !== "pending") return;
-    var d = String(r.date || "");
-    if (/^\d{8}$/.test(d) && $("hfDate")) $("hfDate").value = d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
-    _HIST_DIMS.forEach(function (dim) {
-      var elIn = $(dim.id);
-      if (elIn) elIn.value = (r[dim.k] == null) ? "" : Number(r[dim.k]).toFixed(1);
+    fillHistForm(r);
+    htoast("已填入 " + (histMmdd(r.date) || "待核实") + " 记录（待核实），可修改后提交");
+  };
+  window.editBwhPending = function () {
+    var row = BWH_QC_LATEST;
+    if (!row) { htoast("暂无待人工核实记录"); return; }
+    var r = bwhNorm(row);
+    if (!r) { htoast("待人工核实记录解析失败"); return; }
+    window.openHist();
+    fillHistForm(r);
+    htoast("已预填 " + (histMmdd(r.date) || "待核实") + " 记录，可修改后提交");
+  };
+  /* ---------- 待人工核实：对话 AI prompt 抽屉 ---------- */
+  function _bwhPromptDims() {
+    return [["waist", "腰围"], ["chest", "胸围"], ["hip", "臀围"], ["armRelax", "臂围·放松"],
+      ["armFlex", "臂围·发力"], ["thigh", "大腿围"], ["calf", "小腿围"]];
+  }
+  function _bwhDateDash(d) {
+    var s = String(d || "").replace(/-/g, "");
+    return s.length === 8 ? s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6) : String(d || "");
+  }
+  function bwhApprovedRows() {
+    var seen = {}, out = [];
+    function add(r) {
+      if (!r || r.qc !== "approved" || !r.date || seen[r.date]) return;
+      seen[r.date] = 1; out.push(r);
+    }
+    (BWH_APPROVED || []).forEach(add);
+    add(histBaseRow());
+    if (out.length < 2) histRecentRows().forEach(add);
+    if (out.length < 2) histAll().forEach(function (r) { add(bwhNorm(r)); });
+    out.sort(function (a, b2) { return String(b2.date) > String(a.date) ? 1 : -1; });
+    return out.slice(0, 2);
+  }
+  function buildBwhVerifyPrompt() {
+    var raw = BWH_QC_LATEST;
+    if (!raw) return "";
+    var cur = bwhNorm(raw) || {};
+    var note = raw.qc_note || raw.qcNote || "";
+    var dims = _bwhPromptDims();
+    var appr = bwhApprovedRows();
+    var lines = [];
+    lines.push("请核实以下 BWH（人体围度）记录是否合理，并给出修正建议。");
+    lines.push("");
+    lines.push("【待人工核实记录】");
+    lines.push("日期：" + _bwhDateDash(cur.date));
+    dims.forEach(function (x) {
+      var v = cur[x[0]];
+      lines.push(x[1] + "：" + (v == null ? "—" : Number(v).toFixed(1)) + " cm");
     });
-    updateHistDeltas();
-    htoast("已填入 " + (histMmdd(d) || "待核实") + " 记录（待核实），可修改后提交");
+    lines.push("核实备注：" + (note || "无"));
+    lines.push("");
+    lines.push("【最近 2 笔已核实记录】");
+    if (appr.length) {
+      appr.forEach(function (r) {
+        lines.push(_bwhDateDash(r.date) + "：" + dims.map(function (x) {
+          var v = r[x[0]];
+          return x[1] + " " + (v == null ? "—" : Number(v).toFixed(1) + " cm");
+        }).join("｜"));
+      });
+      lines.push("");
+      lines.push("【与最近已核实值差异（" + _bwhDateDash(appr[0].date) + "）】");
+      lines.push(dims.map(function (x) {
+        var a = cur[x[0]], b = appr[0][x[0]];
+        if (a == null || b == null) return x[1] + " —";
+        var df = Number(a) - Number(b);
+        return x[1] + " " + (df > 0 ? "+" : (df < 0 ? "−" : "")) + Math.abs(df).toFixed(1) + " cm";
+      }).join("｜"));
+    } else {
+      lines.push("无");
+    }
+    lines.push("");
+    lines.push("请用中文回答：");
+    lines.push("1. 结论：通过 / 疑似异常（列出可疑项）");
+    lines.push("2. 逐项合理性分析（结合与上一笔的变化幅度、部位间比例与测量常识）");
+    lines.push("3. 若疑似异常，给出建议修正值（cm，保留 1 位小数；不确定时说明依据）");
+    return lines.join("\n");
+  }
+  window.openBwhAi = function () {
+    var row = BWH_QC_LATEST;
+    if (!row) { htoast("暂无待人工核实记录"); return; }
+    var box = $("aiPrompt");
+    if (box) box.textContent = buildBwhVerifyPrompt();
+    var meta = $("aiMeta");
+    var rr = bwhNorm(row);
+    if (meta) meta.textContent = rr && rr.date ? ("待人工核实 · " + _bwhDateDash(rr.date)) : "待人工核实";
+    $("aiMask").classList.add("show");
+  };
+  window.closeBwhAi = function () {
+    if ($("aiMask")) $("aiMask").classList.remove("show");
+  };
+  window.copyBwhAiPrompt = function () {
+    var box = $("aiPrompt");
+    var p = (box && box.textContent) || "";
+    if (!p) { htoast("暂无可拷贝内容"); return; }
+    copyText(p).then(function (ok) { htoast(ok ? "已拷贝 prompt 至剪贴板" : "拷贝失败，请长按选择文本拷贝"); });
   };
   function supaBwhRecent(url, key) {
     try {
@@ -1862,11 +1995,11 @@ const BF_FIGURE = {
       };
       return Promise.all([
         ask("order=date.desc&limit=2"),
-        ask("qc_status=eq.approved&order=date.desc&limit=1")
+        ask("qc_status=eq.approved&order=date.desc&limit=2")
       ]).then(function (res) {
         var rows = Array.isArray(res && res[0]) ? res[0] : [];
-        var base = (Array.isArray(res && res[1]) && res[1].length) ? res[1][0] : null;
-        return { rows: rows, base: base };
+        var approved = Array.isArray(res && res[1]) ? res[1] : [];
+        return { rows: rows, base: approved.length ? approved[0] : null, approved: approved };
       });
     } catch (e) { return null; }
   }
@@ -1876,6 +2009,7 @@ const BF_FIGURE = {
     qr.then(function (res) {
       if (!res) return;
       if (res.rows && res.rows.length) BWH_RECENT = res.rows.map(bwhNorm).filter(Boolean);
+      if (res.approved && res.approved.length) BWH_APPROVED = res.approved.map(bwhNorm).filter(Boolean);
       var nb = bwhNorm(res.base);
       if (nb) BWH_BASE = nb;
       renderHistRecent();
@@ -2220,6 +2354,16 @@ const BF_FIGURE = {
     <div class="hmodal-b">
       <button onclick="closeHist()">取消</button>
       <button class="primary" onclick="saveHist()">提交</button>
+    </div>
+  </div>
+</div>
+<div class="hmodal-mask" id="aiMask" onclick="closeBwhAi()">
+  <div class="hmodal" onclick="event.stopPropagation()">
+    <div class="hmodal-h">🤖 对话 AI · 核实 BWH 数据<span id="aiMeta"></span></div>
+    <pre class="ai-prompt" id="aiPrompt"></pre>
+    <div class="hmodal-b">
+      <button type="button" onclick="copyBwhAiPrompt()" title="拷贝 prompt 至剪贴板" aria-label="拷贝 prompt">📋 拷贝</button>
+      <button type="button" class="primary" onclick="closeBwhAi()">关闭</button>
     </div>
   </div>
 </div>
