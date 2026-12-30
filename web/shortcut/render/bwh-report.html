@@ -430,17 +430,44 @@ const BF_FIGURE = {
   .hmodal-mask.show { display: flex; }
   .hmodal {
     background: #fff; border-radius: 18px 18px 0 0; width: 100%; max-width: none;
-    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
     max-height: 88vh; overflow-y: auto; animation: sheetUp .22s ease;
   }
-  .hmodal-h { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
-  .hf-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
-  .hf-row label { font-size: 11.5px; color: #86909c; width: 62px; flex: 0 0 62px; }
+  .hmodal-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+  .hmodal-h span { font-size: 10.5px; font-weight: 400; color: #86909c; }
+  .hf-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .hf-row label { font-size: 11px; color: #86909c; width: 58px; flex: 0 0 58px; }
   .hf-row input {
-    flex: 1; min-width: 0; border: 1px solid #e5e6eb; border-radius: 8px; padding: 7px 9px;
-    font-size: 13px; font-family: inherit; color: #1d2129; background: #fbfbfc;
+    flex: 1; min-width: 0; border: 1px solid #e5e6eb; border-radius: 6px; padding: 4px 7px;
+    font-size: 12.5px; font-family: inherit; color: #1d2129; background: #fbfbfc;
   }
   .hf-row input:focus { outline: none; border-color: #4a90d9; background: #fff; }
+  /* 围度录入表：第1列维度名复用，录入 + Δ + 最近2笔（pending 列可点击回填） */
+  .hf-grid {
+    display: grid; grid-template-columns: 58px minmax(0,1fr) 40px 44px 44px;
+    gap: 4px 4px; align-items: center;
+  }
+  .hf-h { font-size: 10.5px; font-weight: 600; color: #86909c; text-align: center; padding-bottom: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hf-h:first-child { text-align: left; }
+  .hf-name { font-size: 11px; color: #4e5969; white-space: nowrap; }
+  .hf-in input {
+    width: 100%; min-width: 0; border: 1px solid #e5e6eb; border-radius: 6px; padding: 4px 6px;
+    font-size: 12.5px; font-family: inherit; color: #1d2129; background: #fbfbfc;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .hf-in input::-webkit-outer-spin-button, .hf-in input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .hf-in input:focus { outline: none; border-color: #4a90d9; background: #fff; }
+  .hf-delta { font-size: 10.5px; font-weight: 700; text-align: right; color: #86909c; white-space: nowrap; }
+  .hf-delta.up { color: #2563c9; }
+  .hf-delta.down { color: #e07b00; }
+  .hf-rec { font-size: 11px; color: #4e5969; text-align: center; padding: 4px 0; border-radius: 6px;
+    background: #f7f8fa; min-height: 26px; line-height: 18px; }
+  .hf-rec.na { color: #a9aeb8; }
+  .hf-rec.pending { background: #fff7e6; color: #8a5a00; font-weight: 700; cursor: pointer; }
+  .hf-rec.pending:active { transform: scale(.96); }
+  .hf-hrec.pending { color: #b45309; cursor: pointer; background: #fff7e6; border-radius: 6px; padding: 2px 0; }
   .hmodal-b { display: flex; gap: 8px; margin-top: 12px; }
   .hmodal-b button {
     flex: 1; padding: 9px; border-radius: 9px; border: none; font-size: 13px;
@@ -1712,6 +1739,149 @@ const BF_FIGURE = {
     } catch (e) { return null; }
   }
 
+  /* ---------- 录入抽屉：最近2笔（pending 可点回填）+ 实时 Δ（相对最近1笔已核实） ---------- */
+  var BWH_RECENT = [];   /* daily_bwh_records 按 date desc 最近 2 笔（含 pending） */
+  var BWH_BASE = null;   /* 最近 1 笔已核实（qc_status=approved） */
+  var _HIST_DIMS = [
+    { k: "waist",    id: "hfWaist",    d: "hfDWaist" },
+    { k: "chest",    id: "hfChest",    d: "hfDChest" },
+    { k: "hip",      id: "hfHip",      d: "hfDHip" },
+    { k: "armRelax", id: "hfArmRelax", d: "hfDArmRelax" },
+    { k: "armFlex",  id: "hfArmFlex",  d: "hfDArmFlex" },
+    { k: "thigh",    id: "hfThigh",    d: "hfDThigh" },
+    { k: "calf",     id: "hfCalf",     d: "hfDCalf" }
+  ];
+  function bwhPickNum(r, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = r[keys[i]];
+      if (v == null || v === "") continue;
+      var n = parseFloat(v);
+      if (isFinite(n)) return n;
+    }
+    return null;
+  }
+  function bwhNorm(r) {
+    if (!r || typeof r !== "object") return null;
+    return {
+      date: String(r.date || "").replace(/-/g, ""),
+      qc: String(r.qc_status || r.qc || "approved"),
+      waist: bwhPickNum(r, ["waist", "Waist"]),
+      chest: bwhPickNum(r, ["chest", "Chest"]),
+      hip: bwhPickNum(r, ["hip", "Hip"]),
+      armRelax: bwhPickNum(r, ["armRelax", "arm_relax", "ArmRelax"]),
+      armFlex: bwhPickNum(r, ["armFlex", "arm_flex", "ArmFlex"]),
+      thigh: bwhPickNum(r, ["thigh", "Thigh"]),
+      calf: bwhPickNum(r, ["calf", "Calf"])
+    };
+  }
+  function histRecentRows() {
+    if (BWH_RECENT && BWH_RECENT.length) return BWH_RECENT;
+    var out = [];
+    histAll().slice(0, 2).forEach(function (r) { var n = bwhNorm(r); if (n) out.push(n); });
+    if (!out.length && currentRecord) { var c = bwhNorm(currentRecord); if (c) out.push(c); }
+    return out;
+  }
+  function histBaseRow() {
+    if (BWH_BASE) return BWH_BASE;
+    var src = (typeof BWH_HISTORY !== "undefined" ? BWH_HISTORY : []).slice();
+    src.sort(function (a, b) { return String(b.date || "") > String(a.date || "") ? 1 : -1; });
+    for (var i = 0; i < src.length; i++) { var n = bwhNorm(src[i]); if (n) return n; }
+    return currentRecord ? bwhNorm(currentRecord) : null;
+  }
+  function updateHistDeltas() {
+    var base = histBaseRow();
+    _HIST_DIMS.forEach(function (dim) {
+      var el = $(dim.d);
+      if (!el) return;
+      var raw = ($(dim.id) && $(dim.id).value != null) ? String($(dim.id).value).trim() : "";
+      var v = parseFloat(raw);
+      var bv = base ? base[dim.k] : null;
+      el.className = "hf-delta";
+      if (raw === "" || isNaN(v) || bv == null) { el.textContent = "—"; return; }
+      var diff = v - bv;
+      if (Math.abs(diff) < 0.05) { el.textContent = "0"; return; }
+      el.textContent = (diff > 0 ? "+" : "−") + Math.abs(diff).toFixed(1);
+      el.className = "hf-delta " + (diff > 0 ? "up" : "down");
+      el.title = "相对 " + (histMmdd(base.date || "") || "已核实") + " 的 " + Number(bv).toFixed(1);
+    });
+  }
+  window.updateHistDeltas = updateHistDeltas;
+  function renderHistRecent() {
+    var rows = histRecentRows();
+    var base = histBaseRow();
+    var note = $("hfBaseNote");
+    if (note) note.textContent = base ? ("单位 cm · Δ 相对 " + (histMmdd(base.date || "") || "已核实") + " 核实值") : "单位 cm";
+    for (var s = 0; s < 2; s++) {
+      var r = rows[s] || null;
+      var pending = !!(r && r.qc === "pending");
+      var hd = $("hfRecH" + (s + 1));
+      if (hd) {
+        hd.textContent = r ? ((histMmdd(r.date) || "近") + (pending ? " ⏳" : "")) : ("近" + (s + 1));
+        hd.className = "hf-h hf-hrec" + (pending ? " pending" : "");
+        hd.title = pending ? "待核实记录，点击回填至输入框" : "";
+      }
+      var cells = document.querySelectorAll('#hfGrid .hf-rec[data-slot="' + (s + 1) + '"]');
+      for (var i = 0; i < cells.length; i++) {
+        var cell = cells[i];
+        var k = cell.getAttribute("data-k");
+        var v = r ? r[k] : null;
+        cell.textContent = (v == null) ? "—" : Number(v).toFixed(1);
+        cell.className = "hf-rec" + (v == null ? " na" : "") + (pending ? " pending" : "");
+      }
+    }
+    updateHistDeltas();
+  }
+  window.histGridClick = function (ev) {
+    var t = ev && ev.target;
+    var el = (t && t.closest) ? t.closest("[data-slot]") : null;
+    if (!el) return;
+    var slot = parseInt(el.getAttribute("data-slot"), 10);
+    var rows = histRecentRows();
+    var r = rows[slot - 1];
+    if (!r || r.qc !== "pending") return;
+    var d = String(r.date || "");
+    if (/^\d{8}$/.test(d) && $("hfDate")) $("hfDate").value = d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
+    _HIST_DIMS.forEach(function (dim) {
+      var elIn = $(dim.id);
+      if (elIn) elIn.value = (r[dim.k] == null) ? "" : Number(r[dim.k]).toFixed(1);
+    });
+    updateHistDeltas();
+    htoast("已填入 " + (histMmdd(d) || "待核实") + " 记录（待核实），可修改后提交");
+  };
+  function supaBwhRecent(url, key) {
+    try {
+      if (!url || !key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      var hdr = { apikey: key };
+      var ask = function (q) {
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+        return fetch(url + "/rest/v1/daily_bwh_records?select=*&" + q, { headers: hdr, signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) { if (timer) clearTimeout(timer); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .catch(function () { if (timer) clearTimeout(timer); return null; });
+      };
+      return Promise.all([
+        ask("order=date.desc&limit=2"),
+        ask("qc_status=eq.approved&order=date.desc&limit=1")
+      ]).then(function (res) {
+        var rows = Array.isArray(res && res[0]) ? res[0] : [];
+        var base = (Array.isArray(res && res[1]) && res[1].length) ? res[1][0] : null;
+        return { rows: rows, base: base };
+      });
+    } catch (e) { return null; }
+  }
+  function loadBwhRecent() {
+    var qr = (typeof SUPA_CFG !== "undefined" && SUPA_CFG && SUPA_CFG.url) ? supaBwhRecent(SUPA_CFG.url, SUPA_CFG.key) : null;
+    if (!qr || !qr.then) return;
+    qr.then(function (res) {
+      if (!res) return;
+      if (res.rows && res.rows.length) BWH_RECENT = res.rows.map(bwhNorm).filter(Boolean);
+      var nb = bwhNorm(res.base);
+      if (nb) BWH_BASE = nb;
+      renderHistRecent();
+    });
+  }
+
   function htoast(msg) {
     const el = $("histToast");
     if (!el) return;
@@ -1724,6 +1894,8 @@ const BF_FIGURE = {
     const t = new Date();
     $("hfDate").value = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
     ["hfWaist", "hfHip", "hfChest", "hfArmRelax", "hfArmFlex", "hfThigh", "hfCalf"].forEach(function (id) { $(id).value = ""; });
+    renderHistRecent();
+    loadBwhRecent();
     $("histMask").classList.add("show");
   };
   window.closeHist = function () { $("histMask").classList.remove("show"); };
@@ -1773,7 +1945,14 @@ const BF_FIGURE = {
         cache.push(rec);
         try { localStorage.setItem(HIST_KEY, JSON.stringify(cache)); } catch (e) {}
         window.closeHist();
-        if (res.row) BWH_QC_LATEST = res.row;   /* CL104：提交后立刻显示待核实条 */
+        if (res.row) {
+          BWH_QC_LATEST = res.row;   /* CL104：提交后立刻显示待核实条 */
+          var _nr = bwhNorm(res.row);
+          if (_nr) {
+            BWH_RECENT = [_nr].concat(histRecentRows().filter(function (x) { return x.date !== _nr.date; }))
+              .sort(function (a, b) { return String(b.date) > String(a.date) ? 1 : -1; }).slice(0, 2);
+          }
+        }
         render();
         const notes = res.notes || [];
         htoast(notes.length ? ("已提交（" + notes.join("；") + "），待 AI 复核") : "已提交，待 AI 复核");
@@ -1982,6 +2161,7 @@ const BF_FIGURE = {
     /* CL104d：BWH 提交状态串行取（不与主取数抢并发）；拿到后重渲补提示条 */
     var q = (typeof SUPA_CFG !== "undefined" && SUPA_CFG && SUPA_CFG.url) ? supaBwhLatest(SUPA_CFG.url, SUPA_CFG.key) : null;
     if (q) q.then(function (qc) { if (qc) { BWH_QC_LATEST = qc; render(); } });
+    loadBwhRecent();
     supaSyncView();
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") supaSyncView();
@@ -1993,15 +2173,50 @@ const BF_FIGURE = {
 </script>
 <div class="hmodal-mask" id="histMask" onclick="closeHist()">
   <div class="hmodal" onclick="event.stopPropagation()">
-    <div class="hmodal-h">添加围度记录</div>
+    <div class="hmodal-h">添加围度记录<span id="hfBaseNote">单位 cm</span></div>
     <div class="hf-row"><label>日期</label><input id="hfDate" type="date"></div>
-    <div class="hf-row"><label>腰围 cm</label><input id="hfWaist" type="number" step="0.1" inputmode="decimal" placeholder="80.5"></div>
-    <div class="hf-row"><label>臀围 cm</label><input id="hfHip" type="number" step="0.1" inputmode="decimal" placeholder="84.5"></div>
-    <div class="hf-row"><label>胸围 cm</label><input id="hfChest" type="number" step="0.1" inputmode="decimal" placeholder="91.5"></div>
-    <div class="hf-row"><label>臂围松 cm</label><input id="hfArmRelax" type="number" step="0.1" inputmode="decimal" placeholder="27.5"></div>
-    <div class="hf-row"><label>臂围紧 cm</label><input id="hfArmFlex" type="number" step="0.1" inputmode="decimal" placeholder="29.5"></div>
-    <div class="hf-row"><label>大腿围 cm</label><input id="hfThigh" type="number" step="0.1" inputmode="decimal" placeholder="51.0"></div>
-    <div class="hf-row"><label>小腿围 cm</label><input id="hfCalf" type="number" step="0.1" inputmode="decimal" placeholder="34.5"></div>
+    <div class="hf-grid" id="hfGrid" onclick="histGridClick(event)">
+      <div class="hf-h">维度</div>
+      <div class="hf-h">录入</div>
+      <div class="hf-h">Δ</div>
+      <div class="hf-h hf-hrec" data-slot="1" id="hfRecH1">近1</div>
+      <div class="hf-h hf-hrec" data-slot="2" id="hfRecH2">近2</div>
+      <div class="hf-name">腰围</div>
+      <div class="hf-in"><input id="hfWaist" type="number" step="0.1" inputmode="decimal" placeholder="—" oninput="updateHistDeltas()"></div>
+      <div class="hf-delta" id="hfDWaist">—</div>
+      <div class="hf-rec" data-slot="1" data-k="waist">—</div>
+      <div class="hf-rec" data-slot="2" data-k="waist">—</div>
+      <div class="hf-name">胸围</div>
+      <div class="hf-in"><input id="hfChest" type="number" step="0.1" inputmode="decimal" placeholder="—" oninput="updateHistDeltas()"></div>
+      <div class="hf-delta" id="hfDChest">—</div>
+      <div class="hf-rec" data-slot="1" data-k="chest">—</div>
+      <div class="hf-rec" data-slot="2" data-k="chest">—</div>
+      <div class="hf-name">臀围</div>
+      <div class="hf-in"><input id="hfHip" type="number" step="0.1" inputmode="decimal" placeholder="—" oninput="updateHistDeltas()"></div>
+      <div class="hf-delta" id="hfDHip">—</div>
+      <div class="hf-rec" data-slot="1" data-k="hip">—</div>
+      <div class="hf-rec" data-slot="2" data-k="hip">—</div>
+      <div class="hf-name">臂围·放松</div>
+      <div class="hf-in"><input id="hfArmRelax" type="number" step="0.1" inputmode="decimal" placeholder="—" oninput="updateHistDeltas()"></div>
+      <div class="hf-delta" id="hfDArmRelax">—</div>
+      <div class="hf-rec" data-slot="1" data-k="armRelax">—</div>
+      <div class="hf-rec" data-slot="2" data-k="armRelax">—</div>
+      <div class="hf-name">臂围·发力</div>
+      <div class="hf-in"><input id="hfArmFlex" type="number" step="0.1" inputmode="decimal" placeholder="—" oninput="updateHistDeltas()"></div>
+      <div class="hf-delta" id="hfDArmFlex">—</div>
+      <div class="hf-rec" data-slot="1" data-k="armFlex">—</div>
+      <div class="hf-rec" data-slot="2" data-k="armFlex">—</div>
+      <div class="hf-name">大腿围</div>
+      <div class="hf-in"><input id="hfThigh" type="number" step="0.1" inputmode="decimal" placeholder="—" oninput="updateHistDeltas()"></div>
+      <div class="hf-delta" id="hfDThigh">—</div>
+      <div class="hf-rec" data-slot="1" data-k="thigh">—</div>
+      <div class="hf-rec" data-slot="2" data-k="thigh">—</div>
+      <div class="hf-name">小腿围</div>
+      <div class="hf-in"><input id="hfCalf" type="number" step="0.1" inputmode="decimal" placeholder="—" oninput="updateHistDeltas()"></div>
+      <div class="hf-delta" id="hfDCalf">—</div>
+      <div class="hf-rec" data-slot="1" data-k="calf">—</div>
+      <div class="hf-rec" data-slot="2" data-k="calf">—</div>
+    </div>
     <div class="hmodal-b">
       <button onclick="closeHist()">取消</button>
       <button class="primary" onclick="saveHist()">提交</button>
