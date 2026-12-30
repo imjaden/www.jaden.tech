@@ -455,11 +455,11 @@ const BF_FIGURE = {
   .bwhqc.pending { background: #fff7e6; border-left-color: #f59e0b; color: #8a5a00; }
   .bwhqc.flagged { background: #fdecea; border-left-color: #d0342b; color: #8f1d14; }
   .bwhqc.approved { background: #eaf7ee; border-left-color: #27ae60; color: #1c6b3c; }
-  .bwhqc.flagged.has-acts { display: flex; align-items: flex-start; gap: 8px; }
+  .bwhqc.has-acts { display: flex; align-items: flex-start; gap: 8px; }
   .bwhqc-msg { flex: 1; min-width: 0; }
   .bwhqc-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
   .bwhqc-btn { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px;
-    border: 1px solid rgba(208,52,43,.28); background: rgba(255,255,255,.78); color: #8f1d14;
+    border: 1px solid rgba(0,0,0,.16); background: rgba(255,255,255,.78); color: inherit;
     font-size: 11px; font-family: inherit; line-height: 1.5; cursor: pointer; white-space: nowrap; }
   .bwhqc-btn:hover { background: #fff; }
   .bwhqc-btn:active { transform: scale(.97); }
@@ -1703,7 +1703,11 @@ const BF_FIGURE = {
     var same = false;
     try { same = !!(isSame && isSame(row)); } catch (e) {}
     if (st === "pending")
-      return '<div class="bwhqc pending"><b>⏳ 待核实</b> · ' + dtxt + ' 提交：' + vals + '（AI 复核中，核实前不并入当前数据）</div>';
+      return '<div class="bwhqc pending has-acts"><span class="bwhqc-msg"><b>⏳ 待核实</b> · ' + escHtml(dtxt + ' 提交：' + vals) + '（AI 复核中，核实前不并入当前数据）</span>' +
+        '<span class="bwhqc-acts">' +
+        '<button type="button" class="bwhqc-btn" onclick="openBwhAi()" title="对话 AI · 核实此记录" aria-label="对话 AI">🤖<span>对话 AI</span></button>' +
+        '<button type="button" class="bwhqc-btn" onclick="editBwhPending()" title="编辑此记录" aria-label="编辑">✏️<span>编辑</span></button>' +
+        '</span></div>';
     if (st === "flagged")
       return '<div class="bwhqc flagged has-acts"><span class="bwhqc-msg"><b>⚠️ 待人工核实</b> · ' + escHtml(dtxt + ' 提交：' + vals) +
         (row.qc_note ? '（' + escHtml(row.qc_note) + '）' : '') + '</span>' +
