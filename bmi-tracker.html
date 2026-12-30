@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-30T00:00:00+08:00 sha256=41511b80e6e2899c -->
+<!-- SYNC id=bmi-tracker producer=daily-tracker/scripts/daily-tracker-update.py v=1 generated=2026-12-30T00:00:00+08:00 sha256=a4303dc55cfa6b23 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -226,7 +226,6 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
   <div class="jt-nav-tabs" role="tablist">
   <button class="tab-btn active" role="tab" data-tab="today" onclick="switchTab('today')">📊 BMI/BWH</button>
   <button class="tab-btn" role="tab" data-tab="faq" onclick="switchTab('faq')">❓ FAQ</button>
-  <button class="tab-btn has-tag" role="tab" data-tab="shortcut" onclick="switchTab('shortcut')">🧭 Shortcut<span class="tab-tag">raw</span></button>
   <button class="tab-btn has-tag" role="tab" data-tab="shortcut-graph" onclick="switchTab('shortcut-graph')">🧭 Shortcut<span class="tab-tag">hg</span></button>
   </div>
 </nav>
@@ -302,7 +301,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 (function(){
   var PLUGIN_SRC = 'web/lockscreen/lock-screen-plugin@2.0.js';
   var loading = false, unlocked = false;
-  var pendingTab = 'shortcut';
+  var pendingTab = 'shortcut-graph';
 
   function armInstance(){
     /* 注意：`class LockScreen` 在经典脚本顶层是全局词法绑定，不是 window 属性 ⇒ 必须裸标识符 typeof（portal 同款） */
@@ -347,7 +346,7 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
   window.__dtShortcutGate = {
     openNow: function(){ return unlocked; },
     request: function(tab){
-      pendingTab = (tab === 'shortcut-graph') ? 'shortcut-graph' : 'shortcut';
+      pendingTab = 'shortcut-graph';
       if (unlocked) { try { window.switchTab(pendingTab); } catch (e) {} return; }
       loadPlugin();
     }
@@ -574,9 +573,6 @@ summary .badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px
 </div>
 
 <!-- ═══════ SHORTCUT TAB（portal 与站点 bmi-tracker.html 共享；站点仓 web/shortcut/ 由流水线 Step 6 同步）═══════ -->
-<div id="tab-shortcut" class="page">
-  <iframe class="shortcut-frame" src="web/shortcut/index.html" title="Shortcut · 依赖拓扑导航" loading="lazy"></iframe>
-</div>
 <div id="tab-shortcut-graph" class="page">
   <iframe class="shortcut-frame" src="web/shortcut/graph/index.html" title="Shortcut · hg graph 拓扑" loading="lazy"></iframe>
 </div>
