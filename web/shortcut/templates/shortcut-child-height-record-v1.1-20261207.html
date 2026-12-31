@@ -3,578 +3,546 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>淘淘的成长记录卡 · 2026/12/30</title>
+<title>淘淘成长记录卡 · 20261231</title>
+<link rel="icon" href="https://www.jaden.tech/static/img/favicon.png">
 <style>
   :root {
-    --bg: #f6fbff;
-    --card: #ffffff;
-    --soft: #f4f8ff;
-    --line: #e4edf8;
-    --text: #18304f;
+    --ink: #17304f;
     --muted: #66758f;
-    --blue: #3684f5;
-    --blue-dark: #1f63c6;
-    --green: #22b573;
-    --green-dark: #128552;
-    --green-soft: #e9fbf2;
-    --orange: #ff9f2e;
-    --orange-dark: #c96a00;
-    --orange-soft: #fff5e6;
-    --red: #f05b64;
-    --red-dark: #c93440;
-    --red-soft: #ffedef;
-    --purple: #8b6cff;
-    --purple-soft: #f1edff;
-    --yellow: #ffd84d;
-    --radius: 24px;
-    --shadow: 0 10px 30px rgba(45, 91, 150, .10);
+    --line: #dfe9f5;
+    --blue: #2f7fe8;
+    --blue-bg: #edf5ff;
+    --green: #159b61;
+    --green-bg: #e8f9f0;
+    --orange: #d97706;
+    --orange-bg: #fff3dd;
+    --red: #dc4b55;
+    --red-bg: #ffecef;
+    --purple-bg: #f1edff;
+    --purple: #7357d8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    min-height: 100%;
-    background:
-      radial-gradient(circle at 8% 0%, rgba(88, 175, 255, .18), transparent 30%),
-      radial-gradient(circle at 95% 8%, rgba(255, 216, 77, .20), transparent 28%),
-      var(--bg);
-    color: var(--text);
+    background: #eef4fb;
+    color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.6;
+    line-height: 1.42;
   }
-  .page { width: min(780px, 100%); margin: 0 auto; padding: 18px 14px 96px; }
+  button { font-family: inherit; }
 
+  .sheet {
+    width: min(210mm, 100%);
+    min-height: 297mm;
+    margin: 12px auto;
+    padding: 8mm 8mm 7mm;
+    background: #fff;
+    box-shadow: 0 12px 34px rgba(35, 70, 110, .14);
+    display: flex;
+    flex-direction: column;
+    gap: 2.8mm;
+  }
+
+  /* ===== Header ===== */
   .top {
-    background: linear-gradient(135deg, #4aa3ff, #6d7dff);
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 4mm;
+    padding: 4mm 4.5mm;
+    border-radius: 5mm;
     color: #fff;
-    border-radius: 30px;
-    padding: 24px 22px;
-    box-shadow: var(--shadow);
+    background: linear-gradient(125deg, #3b8ef4, #6977ef 70%, #8a72f2);
     position: relative;
     overflow: hidden;
   }
   .top::after {
     content: "🚀";
     position: absolute;
-    right: 18px;
-    bottom: -18px;
-    font-size: 92px;
-    opacity: .18;
-    transform: rotate(-12deg);
+    right: 31mm;
+    bottom: -7mm;
+    font-size: 24mm;
+    opacity: .13;
+    transform: rotate(-10deg);
+    pointer-events: none;
   }
-  .kicker { font-size: 12px; font-weight: 900; letter-spacing: .12em; opacity: .86; }
-  .top h1 { font-size: 27px; line-height: 1.25; margin: 6px 0 7px; letter-spacing: -.02em; }
-  .top p { font-size: 14px; opacity: .92; }
-  .top .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .top-left { min-width: 0; position: relative; z-index: 1; }
+  .kicker { font-size: 8pt; letter-spacing: .12em; font-weight: 900; opacity: .82; }
+  h1 { font-size: 20pt; line-height: 1.12; margin: 1mm 0 1.5mm; letter-spacing: -.02em; }
+  .subtitle { font-size: 9pt; opacity: .94; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.8mm; margin-top: 2.4mm; }
   .chip {
+    font-size: 8pt; font-weight: 850;
     border: 1px solid rgba(255,255,255,.30);
     background: rgba(255,255,255,.17);
     border-radius: 999px;
-    padding: 6px 11px;
-    font-size: 12px;
-    font-weight: 800;
+    padding: 1mm 2.4mm;
   }
 
-  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-  .hero-card {
-    border-radius: var(--radius);
-    padding: 18px;
-    border: 2px solid rgba(255,255,255,.8);
-    box-shadow: var(--shadow);
+  .gallery {
+    width: 25mm;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.4mm;
     position: relative;
+    z-index: 2;
+  }
+  .photo-frame {
+    width: 25mm; height: 33mm;
+    border-radius: 3.2mm;
     overflow: hidden;
+    border: 2px solid rgba(255,255,255,.72);
+    background: rgba(255,255,255,.2);
+    cursor: zoom-in;
+    position: relative;
+    box-shadow: 0 3mm 7mm rgba(20,40,80,.20);
   }
-  .hero-card.height { background: linear-gradient(160deg, #e9fbf2, #f7fffb); }
-  .hero-card.weight { background: linear-gradient(160deg, #fff3df, #fffaf2); }
-  .hero-icon {
-    width: 54px; height: 54px; border-radius: 18px;
-    display: grid; place-items: center; font-size: 30px;
-    background: #fff; box-shadow: 0 6px 16px rgba(30,70,110,.10);
-    margin-bottom: 10px;
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-zoom {
+    position: absolute; right: 1.2mm; bottom: 1.2mm;
+    width: 5mm; height: 5mm; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(0,0,0,.42); color: #fff; font-size: 8pt;
   }
-  .hero-label { font-size: 14px; font-weight: 900; color: var(--muted); }
-  .hero-value { font-size: 34px; line-height: 1.1; font-weight: 950; margin: 3px 0 2px; letter-spacing: -.03em; }
-  .hero-value small { font-size: 14px; font-weight: 800; color: var(--muted); margin-left: 2px; }
-  .hero-title { font-size: 19px; font-weight: 950; margin: 9px 0 5px; }
-  .height .hero-title { color: var(--green-dark); }
-  .weight .hero-title { color: var(--orange-dark); }
-  .hero-say { font-size: 13.5px; color: #43536d; }
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    margin-top: 11px; border-radius: 999px; padding: 6px 11px;
-    font-size: 12px; font-weight: 950;
+  .gallery-controls { display: flex; align-items: center; gap: 1.5mm; }
+  .gbtn {
+    width: 5.2mm; height: 5.2mm; border-radius: 50%;
+    border: 0; background: rgba(255,255,255,.24); color: #fff;
+    font-size: 9pt; line-height: 1; cursor: pointer;
   }
-  .height .hero-badge { background: #d6f6e6; color: var(--green-dark); }
-  .weight .hero-badge { background: #ffe1b3; color: #9a5200; }
+  .dots { display: flex; gap: 1.2mm; }
+  .dot { width: 1.8mm; height: 1.8mm; border-radius: 50%; background: rgba(255,255,255,.45); border: 0; padding: 0; cursor: pointer; }
+  .dot.active { background: #fff; transform: scale(1.25); }
 
-  .card {
-    background: var(--card);
+  /* ===== Conclusion cards ===== */
+  .conclusions { display: grid; grid-template-columns: 1fr 1fr; gap: 2.8mm; }
+  .conclusion {
+    border-radius: 4mm;
+    padding: 3.2mm 3.6mm;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 18px;
-    margin-top: 12px;
-    box-shadow: 0 5px 18px rgba(45,91,150,.06);
   }
-  .card h2 {
-    font-size: 18px;
-    line-height: 1.3;
-    font-weight: 950;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 13px;
+  .conclusion.height { background: linear-gradient(150deg, var(--green-bg), #fbfffd); border-color: #c8f0dd; }
+  .conclusion.weight { background: linear-gradient(150deg, var(--orange-bg), #fffdf8); border-color: #ffe0aa; }
+  .c-head { display: flex; align-items: center; gap: 2.2mm; margin-bottom: 1.4mm; }
+  .c-icon {
+    width: 8mm; height: 8mm; border-radius: 2.6mm; background: #fff;
+    display: grid; place-items: center; font-size: 15pt;
+    box-shadow: 0 1mm 2.5mm rgba(40,80,120,.08);
   }
-  .card h2 .emoji {
-    width: 34px; height: 34px; border-radius: 12px;
-    display: grid; place-items: center; font-size: 19px;
-    background: var(--soft); flex: none;
-  }
-  .kid-text { font-size: 14.5px; color: #33445f; }
-  .kid-text b { color: var(--text); }
+  .c-title { font-size: 11.5pt; font-weight: 950; }
+  .c-badge { margin-left: auto; font-size: 7.6pt; font-weight: 950; border-radius: 999px; padding: 1mm 2.2mm; white-space: nowrap; }
+  .height .c-badge { background: #cdf4e1; color: var(--green); }
+  .weight .c-badge { background: #ffe0ad; color: #9a5200; }
+  .conclusion p { font-size: 8.7pt; color: #3d4d66; }
+  .conclusion b { color: var(--ink); }
 
-  .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  /* ===== Metrics ===== */
+  .metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; }
   .metric {
-    background: var(--soft);
-    border: 1px solid #e9f0fa;
-    border-radius: 17px;
-    padding: 12px 8px;
-    text-align: center;
+    border: 1px solid #e7eef8; background: #f7faff;
+    border-radius: 3mm; padding: 2.4mm 1mm; text-align: center;
   }
-  .metric .k { font-size: 11.5px; color: var(--muted); font-weight: 800; }
-  .metric .v { font-size: 19px; font-weight: 950; margin-top: 3px; }
-  .metric .v small { font-size: 11px; color: var(--muted); }
-  .metric.warn { background: var(--orange-soft); border-color: #ffe0ad; }
-  .metric.warn .v { color: var(--orange-dark); }
-  .metric.good { background: var(--green-soft); border-color: #c9f2de; }
-  .metric.good .v { color: var(--green-dark); }
+  .metric .k { font-size: 7.8pt; color: var(--muted); font-weight: 800; }
+  .metric .v { font-size: 14pt; font-weight: 950; line-height: 1.1; margin-top: .8mm; }
+  .metric .v small { font-size: 7.5pt; color: var(--muted); font-weight: 800; }
+  .metric.warn { background: var(--orange-bg); border-color: #ffdfa8; }
+  .metric.warn .v { color: #b85f00; }
+  .metric.danger { background: var(--red-bg); border-color: #ffd0d5; }
+  .metric.danger .v { color: var(--red); }
+  .metric.good { background: var(--green-bg); border-color: #c9f0dd; }
+  .metric.good .v { color: var(--green); }
 
-  .meter { margin: 16px 2px 8px; }
-  .meter-bar { display: flex; height: 34px; border-radius: 999px; overflow: hidden; border: 3px solid #fff; box-shadow: inset 0 0 0 1px var(--line); }
-  .meter-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 950; white-space: nowrap; }
-  .seg-blue { background: #b9dcff; color: #24527e; }
-  .seg-yellow { background: #ffd66b; color: #6d4b00; }
-  .seg-red { background: #ff858c; color: #7a1d25; }
-  .marker-line { position: relative; height: 26px; margin-top: -34px; pointer-events: none; }
-  .marker-pin {
-    position: absolute; top: -8px; transform: translateX(-50%);
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--red); border: 4px solid #fff;
-    box-shadow: 0 4px 12px rgba(201,52,64,.4);
-  }
-  .marker-label {
-    position: absolute; top: 20px; transform: translateX(-50%);
-    background: var(--red-dark); color: #fff;
-    font-size: 11px; font-weight: 950; padding: 3px 8px; border-radius: 999px;
-    white-space: nowrap;
-  }
-  .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 25px; }
-
-  .analogy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .analogy {
-    border-radius: 18px;
-    padding: 14px;
-    background: var(--soft);
-    border: 1px dashed #c8d9f1;
-  }
-  .analogy .big { font-size: 28px; }
-  .analogy h3 { font-size: 14px; margin: 5px 0 4px; }
-  .analogy p { font-size: 12.5px; color: var(--muted); }
-
-  .missions { display: grid; gap: 10px; }
-  .mission {
-    display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center;
-    padding: 13px;
-    border-radius: 19px;
-    background: #fbfdff;
+  .main-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 2.8mm; }
+  .panel {
     border: 1px solid var(--line);
-  }
-  .mission .m-icon {
-    width: 48px; height: 48px; border-radius: 16px;
-    display: grid; place-items: center; font-size: 26px;
-    background: var(--purple-soft);
-  }
-  .mission h3 { font-size: 14.5px; font-weight: 950; }
-  .mission p { font-size: 12.5px; color: var(--muted); }
-  .mission .check {
-    width: 28px; height: 28px; border-radius: 50%;
-    border: 2.5px solid #b9c7da; background: #fff; flex: none;
-  }
-  .mission.food .m-icon { background: #e9fbf2; }
-  .mission.move .m-icon { background: #eaf2ff; }
-  .mission.sleep .m-icon { background: #f1edff; }
-  .mission.screen .m-icon { background: #fff2d8; }
-
-  .dont {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  }
-  .dont .box { border-radius: 18px; padding: 14px; font-size: 13px; }
-  .dont .no { background: var(--red-soft); color: #8f2630; }
-  .dont .yes { background: var(--green-soft); color: #176b45; }
-  .dont h3 { font-size: 14px; margin-bottom: 7px; }
-  .dont ul { padding-left: 18px; display: grid; gap: 4px; }
-
-  details.parent {
-    margin-top: 12px;
+    border-radius: 4mm;
+    padding: 3.2mm 3.6mm;
     background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 0 18px;
-    box-shadow: 0 5px 18px rgba(45,91,150,.05);
   }
-  details.parent summary {
-    cursor: pointer;
-    list-style: none;
-    padding: 17px 0;
-    font-size: 15px;
-    font-weight: 950;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .panel h2 {
+    font-size: 10.5pt; font-weight: 950; display: flex; align-items: center; gap: 1.8mm;
+    margin-bottom: 2.2mm;
   }
-  details.parent summary::-webkit-details-marker { display: none; }
-  details.parent[open] summary { border-bottom: 1px solid var(--line); }
-  .parent-body { padding: 15px 0 18px; }
-  .note {
-    border-radius: 15px;
-    padding: 12px 13px;
-    font-size: 12.5px;
-    margin-top: 10px;
+  .panel h2 .emoji {
+    width: 6mm; height: 6mm; border-radius: 2mm; background: var(--blue-bg);
+    display: inline-grid; place-items: center; font-size: 10pt;
   }
-  .note.blue { background: #eef5ff; color: #2c5288; border-left: 4px solid var(--blue); }
-  .note.orange { background: var(--orange-soft); color: #7b4a0b; border-left: 4px solid var(--orange); }
-  .note.green { background: var(--green-soft); color: #176b45; border-left: 4px solid var(--green); }
 
-  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
-  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
-  th, td { padding: 10px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid #edf2f8; }
-  th:first-child, td:first-child { text-align: left; }
-  thead th { background: #f6f9fe; color: var(--muted); font-size: 11.5px; }
+  /* BMI meter */
+  .meter { margin: 1mm 1mm 0; }
+  .meter-bar { display: flex; height: 8mm; border-radius: 999px; overflow: hidden; border: 1px solid #d7e3f1; }
+  .seg { display: flex; align-items: center; justify-content: center; font-size: 7.4pt; font-weight: 950; white-space: nowrap; }
+  .seg.normal { background: #b9dcff; color: #24527e; }
+  .seg.over { background: #ffd66b; color: #6d4b00; }
+  .seg.obese { background: #ff858c; color: #7a1d25; }
+  .marker-space { position: relative; height: 7mm; }
+  .pin {
+    position: absolute; top: -5.2mm; transform: translateX(-50%);
+    width: 4mm; height: 4mm; border-radius: 50%; background: var(--red);
+    border: 1.2mm solid #fff; box-shadow: 0 1mm 2.5mm rgba(180,35,45,.35);
+  }
+  .pin-label {
+    position: absolute; top: .2mm; transform: translateX(-50%);
+    background: var(--red); color: #fff; font-size: 7.2pt; font-weight: 950;
+    padding: .5mm 2mm; border-radius: 999px; white-space: nowrap;
+  }
+  .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 7.4pt; margin-top: .5mm; }
+
+  .missions { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm; margin-top: 2.4mm; }
+  .mission {
+    display: flex; gap: 2mm; align-items: flex-start;
+    border: 1px solid #e7eef8; background: #fbfdff;
+    border-radius: 2.8mm; padding: 2mm 2.3mm;
+  }
+  .mission .mi { font-size: 12pt; line-height: 1.1; }
+  .mission b { display: block; font-size: 8.4pt; line-height: 1.25; }
+  .mission span { display: block; font-size: 7.5pt; color: var(--muted); line-height: 1.3; margin-top: .4mm; }
+  .gentle {
+    margin-top: 2.2mm; border-radius: 2.8mm; padding: 2.1mm 2.5mm;
+    background: var(--green-bg); color: #176b45; font-size: 7.8pt;
+  }
+  .gentle b { font-weight: 950; }
+
+  .check-list { display: grid; gap: 1.8mm; }
+  .check-item { display: grid; grid-template-columns: 5mm 1fr; gap: 1.8mm; align-items: start; }
+  .check-num {
+    width: 5mm; height: 5mm; border-radius: 1.7mm; background: var(--purple-bg); color: var(--purple);
+    display: grid; place-items: center; font-size: 8pt; font-weight: 950;
+  }
+  .check-item p { font-size: 7.9pt; color: #3d4d66; }
+  .check-item b { color: var(--ink); }
+  .warn-box {
+    margin-top: 2.2mm; border-left: 1mm solid var(--orange); background: var(--orange-bg);
+    border-radius: 2mm; padding: 2mm 2.4mm; color: #7b4a0b; font-size: 7.7pt;
+  }
+  .medical {
+    margin-top: 2mm; border-left: 1mm solid var(--blue); background: var(--blue-bg);
+    border-radius: 2mm; padding: 2mm 2.4mm; color: #2c5288; font-size: 7.7pt;
+  }
+
+  /* ===== History ===== */
+  .history-panel { padding: 2.8mm 3.6mm 3mm; }
+  .history-head { display: flex; align-items: center; justify-content: space-between; gap: 3mm; margin-bottom: 1.8mm; }
+  .history-head h2 { margin: 0; }
+  .history-head .tip { font-size: 7.6pt; color: var(--orange-dark); font-weight: 850; }
+  .table-scroll { overflow: hidden; border: 1px solid var(--line); border-radius: 2.5mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.8pt; }
+  th, td { padding: 1.7mm 2.2mm; text-align: right; white-space: nowrap; border-bottom: 1px solid #edf2f8; }
+  th:first-child, td:first-child, th:last-child, td:last-child { text-align: left; }
+  thead th { background: #f6f9fe; color: var(--muted); font-size: 7.5pt; font-weight: 950; }
   tbody tr:last-child td { border-bottom: 0; }
-  td.current { font-weight: 950; background: #fff8ec; color: var(--orange-dark); }
+  td.current { background: #fff8ec; font-weight: 950; color: #9a5200; }
+  tr.future td { color: #a3afc2; }
+  .flag { color: var(--red); font-weight: 850; }
 
-  .source { font-size: 11.5px; color: var(--muted); }
-  .source li { margin: 6px 0 6px 18px; }
-  .source a { color: var(--blue-dark); word-break: break-all; text-decoration: none; }
+  .footer {
+    margin-top: auto;
+    display: flex; justify-content: space-between; gap: 4mm;
+    color: #7a869c; font-size: 6.9pt; line-height: 1.35;
+    border-top: 1px solid #edf2f8; padding-top: 1.8mm;
+  }
+  .footer a { color: #5577a8; text-decoration: none; }
 
   .print-btn {
-    position: fixed; right: 18px; bottom: max(18px, env(safe-area-inset-bottom));
-    border: 0; border-radius: 999px; padding: 13px 17px;
-    background: var(--text); color: #fff; font-weight: 950; font-size: 13px;
-    box-shadow: 0 10px 26px rgba(24,48,79,.28); cursor: pointer; z-index: 20;
+    position: fixed; right: 18px; bottom: 18px; z-index: 30;
+    border: 0; border-radius: 999px; padding: 12px 16px;
+    background: var(--ink); color: #fff; font-weight: 950; font-size: 13px;
+    box-shadow: 0 10px 26px rgba(24,48,79,.28); cursor: pointer;
   }
 
-  @media (max-width: 680px) {
-    .page { padding: 12px 10px 88px; }
-    .top { padding: 20px 17px; border-radius: 25px; }
-    .top h1 { font-size: 23px; }
-    .hero-grid, .analogy-grid, .dont { grid-template-columns: 1fr; }
-    .metric-row { grid-template-columns: repeat(2, 1fr); }
-    .mission { grid-template-columns: 44px 1fr; }
-    .mission .check { display: none; }
-    .hero-value { font-size: 31px; }
+  /* ===== Image preview modal ===== */
+  .modal {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(10,20,35,.82); padding: 24px;
   }
+  .modal.show { display: flex; }
+  .modal img { max-width: min(94vw, 900px); max-height: 92vh; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  .modal-close {
+    position: absolute; top: 18px; right: 22px; width: 42px; height: 42px;
+    border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff;
+    font-size: 24px; cursor: pointer;
+  }
+  .modal-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border-radius: 50%; border: 0;
+    background: rgba(255,255,255,.16); color: #fff; font-size: 24px; cursor: pointer;
+  }
+  .modal-prev { left: 18px; }
+  .modal-next { right: 18px; }
+
+  @media screen and (max-width: 760px) {
+    .sheet { margin: 0; padding: 14px 12px 80px; min-height: 100vh; }
+    .top { border-radius: 20px; }
+    h1 { font-size: 22px; }
+    .conclusions, .main-grid { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .missions { grid-template-columns: 1fr; }
+    .gallery { width: 82px; }
+    .photo-frame { width: 82px; height: 108px; }
+    .top::after { right: 90px; }
+    .footer { flex-direction: column; }
+  }
+
+  @page { size: A4; margin: 0; }
   @media print {
-    body { background: #fff; }
-    .page { width: 100%; padding: 0; }
-    .card, .hero-card, .top, details.parent { box-shadow: none; break-inside: avoid; }
-    .print-btn { display: none; }
-    details.parent { open: true; }
+    html, body { width: 210mm; height: 297mm; background: #fff; }
+    .sheet {
+      width: 210mm; height: 297mm; min-height: 297mm; margin: 0;
+      padding: 8mm 8mm 7mm; gap: 3.1mm;
+      box-shadow: none; border-radius: 0; overflow: hidden;
+    }
+    .top { padding: 4mm 4.5mm; border-radius: 4.5mm; }
+    h1 { font-size: 20pt; }
+    .subtitle, .chip { font-size: 8.2pt; }
+    .chips { margin-top: 2.4mm; gap: 1.8mm; }
+    .gallery, .photo-frame { width: 25mm; }
+    .photo-frame { height: 33mm; }
+    .conclusions { gap: 2.8mm; }
+    .conclusion { padding: 3.3mm 3.6mm; border-radius: 3.8mm; }
+    .c-title { font-size: 11.5pt; }
+    .conclusion p { font-size: 8.8pt; line-height: 1.48; }
+    .c-icon { width: 8mm; height: 8mm; font-size: 15pt; }
+    .c-badge { font-size: 7.8pt; padding: 1mm 2.2mm; }
+    .metrics { gap: 2.2mm; }
+    .metric { padding: 2.8mm 1mm; border-radius: 3mm; }
+    .metric .k { font-size: 8pt; }
+    .metric .v { font-size: 15pt; }
+    .metric .v small { font-size: 8pt; }
+    .main-grid { gap: 2.8mm; }
+    .panel { padding: 3.4mm 3.8mm; border-radius: 3.8mm; }
+    .panel h2 { font-size: 11pt; margin-bottom: 2.4mm; }
+    .meter-bar { height: 8mm; }
+    .seg { font-size: 8pt; }
+    .marker-space { height: 7mm; }
+    .pin { top: -5.2mm; width: 4mm; height: 4mm; border-width: 1.2mm; }
+    .pin-label { font-size: 7.6pt; }
+    .scale { font-size: 7.6pt; }
+    .missions { gap: 2mm; margin-top: 2.6mm; }
+    .mission { padding: 2.3mm 2.5mm; border-radius: 2.8mm; gap: 2mm; }
+    .mission .mi { font-size: 13pt; }
+    .mission b { font-size: 8.8pt; }
+    .mission span { font-size: 7.8pt; line-height: 1.38; }
+    .gentle { margin-top: 2.4mm; padding: 2.3mm 2.6mm; font-size: 8pt; line-height: 1.45; }
+    .check-list { gap: 2.1mm; }
+    .check-item { grid-template-columns: 5.2mm 1fr; gap: 2mm; }
+    .check-num { width: 5.2mm; height: 5.2mm; font-size: 8pt; }
+    .check-item p, .warn-box, .medical { font-size: 8pt; line-height: 1.48; }
+    .warn-box, .medical { margin-top: 2.2mm; padding: 2.2mm 2.5mm; }
+    .history-panel { flex: 1; padding: 3mm 3.8mm 3.2mm; display: flex; flex-direction: column; }
+    .history-panel .table-scroll { flex: 1; }
+    .history-panel table { height: 100%; }
+    .history-head { margin-bottom: 2mm; }
+    .history-head .tip { font-size: 7.8pt; }
+    th, td { padding: 2.25mm 2.4mm; font-size: 8pt; }
+    #segObese { color: transparent; }
+    .footer { padding-top: 2mm; font-size: 7pt; line-height: 1.4; }
+    .print-btn, .gallery-controls, .photo-zoom { display: none !important; }
+    .photo-frame { cursor: default; }
+    .modal { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
 <body>
-<div class="page">
+<main class="sheet">
 
   <header class="top">
-    <div class="kicker">TaoTao Growth Card</div>
-    <h1 id="title">淘淘的成长记录卡</h1>
-    <p id="subtitle">2026年12月30日 · 9岁7个月 · 男生</p>
-    <div class="chips">
-      <span class="chip">🌱 身高记录</span>
-      <span class="chip">⚖️ 体重与 BMI</span>
-      <span class="chip">🏃 一起完成小任务</span>
+    <div class="top-left">
+      <div class="kicker">TAOTAO GROWTH RECORD</div>
+      <h1>淘淘成长记录卡</h1>
+      <div class="subtitle">2026/12/31 · 9岁7个月 · 男生 · 手写数据待标准化复测</div>
+      <div class="chips">
+        <span class="chip">🌱 身高偏高</span>
+        <span class="chip">⚖️ BMI 23.8</span>
+        <span class="chip">📏 腰围需关注</span>
+        <span class="chip">🎯 长个子 · 稳体重</span>
+      </div>
+    </div>
+
+    <div class="gallery" aria-label="记录图片切换">
+      <button class="photo-frame" type="button" id="photoOpen" title="点击放大">
+        <img id="galleryImg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EAiDbV07LoZDGhxhd9RcAYNunHf" alt="淘淘身高记录照片">
+        <span class="photo-zoom">⤢</span>
+      </button>
+      <div class="gallery-controls">
+        <button class="gbtn" type="button" id="prevImg" aria-label="上一张">‹</button>
+        <div class="dots" id="dots"></div>
+        <button class="gbtn" type="button" id="nextImg" aria-label="下一张">›</button>
+      </div>
     </div>
   </header>
 
-  <!-- 小朋友最先看到的两个结论 -->
-  <section class="hero-grid">
-    <article class="hero-card height">
-      <div class="hero-icon">🌱</div>
-      <div class="hero-label">身高</div>
-      <div class="hero-value">143.0<small>cm</small></div>
-      <div class="hero-title">小树苗长得不错</div>
-      <p class="hero-say">
-        目前看<b>不是矮个子</b>，在同龄男孩中属于正常范围里偏好的位置。
-        能不能继续长高，要看未来的身高曲线、睡眠、运动和发育情况。
-      </p>
-      <span class="hero-badge">✅ 身高：正常偏好，继续观察</span>
+  <section class="conclusions">
+    <article class="conclusion height">
+      <div class="c-head">
+        <span class="c-icon">🌱</span>
+        <span class="c-title">身高结论</span>
+        <span class="c-badge">中上等 · 待复测</span>
+      </div>
+      <p>本次记录 <b>146cm</b>。按 9岁7个月在 9–10岁标准间粗略估算，位于 <b>+1SD～+2SD</b>，属于偏高范围；但与前一日 143cm 差异较大，需用同一尺具、同一站姿和测量时间复测。</p>
     </article>
 
-    <article class="hero-card weight">
-      <div class="hero-icon">⚖️</div>
-      <div class="hero-label">体重 / BMI</div>
-      <div class="hero-value">48.5<small>kg</small></div>
-      <div class="hero-title">能量罐有点满啦</div>
-      <p class="hero-say">
-        BMI 是 <b>23.7</b>。按国家学龄儿童筛查标准，已经进入<b>肥胖筛查区间</b>。
-        这不是说淘淘“不好”，而是提醒我们要一起调整饮食和运动习惯。
-      </p>
-      <span class="hero-badge">⚠️ 体重：需要重点关注</span>
+    <article class="conclusion weight">
+      <div class="c-head">
+        <span class="c-icon">⚖️</span>
+        <span class="c-title">体重结论</span>
+        <span class="c-badge">肥胖筛查区间</span>
+      </div>
+      <p>BMI 为 <b>23.8</b>，高于 9.5岁男生肥胖界值 <b>21.4</b>；腰围 <b>86cm</b> 也明显偏高。重点不是快速节食，而是全家一起调整饮食、运动和睡眠，并安排医生评估。</p>
     </article>
   </section>
 
-  <!-- 基础数字 -->
-  <section class="card">
-    <h2><span class="emoji">🔢</span>今天的成长数字</h2>
-    <div class="metric-row">
-      <div class="metric good">
-        <div class="k">年龄</div>
-        <div class="v">9<small>岁7月</small></div>
+  <section class="metrics">
+    <div class="metric good"><div class="k">身高</div><div class="v">146<small>cm</small></div></div>
+    <div class="metric warn"><div class="k">体重</div><div class="v">50.75<small>kg</small></div></div>
+    <div class="metric danger"><div class="k">BMI</div><div class="v">23.8</div></div>
+    <div class="metric danger"><div class="k">腰围</div><div class="v">86<small>cm</small></div></div>
+    <div class="metric"><div class="k">胸围</div><div class="v">84.5<small>cm</small></div></div>
+  </section>
+
+  <section class="main-grid">
+    <div class="panel">
+      <h2><span class="emoji">🎮</span>BMI 平衡秤与每日小任务</h2>
+      <div class="meter">
+        <div class="meter-bar">
+          <div class="seg normal" id="segNormal">未达超重线</div>
+          <div class="seg over" id="segOver">超重</div>
+          <div class="seg obese" id="segObese">肥胖</div>
+        </div>
+        <div class="marker-space">
+          <div class="pin" id="bmiPin"></div>
+          <div class="pin-label" id="bmiLabel">23.8</div>
+        </div>
+        <div class="scale"><span>14.0</span><span id="overLine">18.9</span><span id="obeseLine">21.4</span><span>26.0</span></div>
       </div>
-      <div class="metric good">
-        <div class="k">身高</div>
-        <div class="v">143.0<small>cm</small></div>
+
+      <div class="missions">
+        <div class="mission"><span class="mi">💧</span><div><b>甜饮料降级</b><span>可乐、奶茶、果汁换成水或纯牛奶。</span></div></div>
+        <div class="mission"><span class="mi">🥦</span><div><b>彩虹餐盘</b><span>蔬菜、优质蛋白和杂粮主食搭配，不砍主食。</span></div></div>
+        <div class="mission"><span class="mi">🏀</span><div><b>每天动够 60 分钟</b><span>跳绳、球类、跑步、骑行等中高强度活动。</span></div></div>
+        <div class="mission"><span class="mi">📱</span><div><b>屏幕换户外</b><span>减少久坐和娱乐屏幕，增加户外活动。</span></div></div>
+        <div class="mission"><span class="mi">😴</span><div><b>睡够 9–12 小时</b><span>固定作息，睡眠有助于身高和食欲调节。</span></div></div>
+        <div class="mission"><span class="mi">👨‍👩‍👦</span><div><b>全家一起做</b><span>不贴标签、不嘲笑，表扬坚持的行为。</span></div></div>
       </div>
-      <div class="metric warn">
-        <div class="k">体重</div>
-        <div class="v">48.5<small>kg</small></div>
-      </div>
-      <div class="metric warn">
-        <div class="k">BMI</div>
-        <div class="v">23.7</div>
-      </div>
+      <div class="gentle"><b>不建议：</b>不吃晚饭、极端节食、自行使用减肥药/代餐，或每天反复称体重。目标是身高继续长、体重增速慢下来。</div>
     </div>
 
-    <div class="meter" aria-label="BMI 区间图">
-      <div class="meter-bar">
-        <div class="meter-seg seg-blue" id="segNormal">未达超重线</div>
-        <div class="meter-seg seg-yellow" id="segOver">超重</div>
-        <div class="meter-seg seg-red" id="segObese">肥胖</div>
+    <div class="panel">
+      <h2><span class="emoji">📋</span>家长核对与就医建议</h2>
+      <div class="check-list">
+        <div class="check-item"><span class="check-num">1</span><p><b>腰围明显偏高：</b>WS/T 611—2018 中，9岁男生腰围 P90 为 70.0cm；86cm 需规范复测并就医评估腹型肥胖。</p></div>
+        <div class="check-item"><span class="check-num">2</span><p><b>同身高换算：</b>按 146cm 计算，肥胖 BMI 线约对应 45.6kg；当前静态高约 5.1kg，但这不是直接减重目标。</p></div>
+        <div class="check-item"><span class="check-num">3</span><p><b>标准化复测：</b>晨起空腹、同一秤、轻薄衣物；身高足跟/背/头贴尺、双眼平视；腰围取肋弓下缘与髂嵴连线中点水平。</p></div>
+        <div class="check-item"><span class="check-num">4</span><p><b>建议门诊：</b>儿童保健科、儿科营养或儿童内分泌科，结合生长曲线、腰围、血压及血糖、血脂、肝功能、发育情况评估。</p></div>
       </div>
-      <div class="marker-line">
-        <div class="marker-pin" id="bmiPin"></div>
-        <div class="marker-label" id="bmiLabel">23.7 在这里</div>
-      </div>
-      <div class="scale">
-        <span>14.0</span><span id="scaleOver">18.9</span><span id="scaleObese">21.4</span><span>26.0</span>
-      </div>
-    </div>
-
-    <div class="note orange">
-      <b>给淘淘的解释：</b>BMI 就像“身高和体重的平衡秤”。同样的体重，如果个子更高，秤上的数字会更友好。
-      现在这台秤提示身体能量储备偏多，但小朋友还在长个子，所以目标不是快速饿瘦，而是<b>让身高继续长、体重慢慢稳住</b>。
+      <div class="warn-box">⚠️ 12/30 与 12/31 数据一日变化较大，可能来自测量时间、衣着、站姿、尺具或秤具差异，暂不视为真实增长。</div>
+      <div class="medical">若出现体重短期快速增加、颈腋皮肤发黑、严重打鼾憋气、关节痛、明显自卑或暴食，应尽早就诊。</div>
     </div>
   </section>
 
-  <!-- 两个比喻 -->
-  <section class="card">
-    <h2><span class="emoji">🧠</span>为什么会这样？</h2>
-    <div class="analogy-grid">
-      <div class="analogy">
-        <div class="big">⛽</div>
-        <h3>身体像一辆小车</h3>
-        <p>食物给身体提供能量，运动、走路、学习和长个子都会消耗能量。经常“加油多、消耗少”，多余能量就会存起来。</p>
-      </div>
-      <div class="analogy">
-        <div class="big">📈</div>
-        <h3>看趋势比看一次更重要</h3>
-        <p>一次数字不能决定未来。如果接下来身高慢慢往上长，体重涨得慢一点，BMI 就会逐渐回到更健康的位置。</p>
-      </div>
+  <section class="panel history-panel">
+    <div class="history-head">
+      <h2>📈 测量记录</h2>
+      <span class="tip">建议每 1–3 个月记录体重，每 3 个月记录身高，并绘制生长曲线</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>日期</th><th>身高 cm</th><th>体重 kg</th><th>BMI</th><th>腰围 cm</th><th>胸围 cm</th><th>状态/备注</th></tr>
+        </thead>
+        <tbody>
+          <tr class="current">
+            <td>2026/12/31</td><td>146.0</td><td>50.75</td><td>23.8</td><td>86.0</td><td>84.5</td>
+            <td class="flag">手写记录，建议复测</td>
+          </tr>
+          <tr>
+            <td>2026/12/30</td><td>143.0</td><td>48.50</td><td>23.7</td><td>—</td><td>—</td>
+            <td>BMI 肥胖筛查区间</td>
+          </tr>
+          <tr class="future"><td>____/__/__</td><td></td><td></td><td></td><td></td><td></td><td>复测记录</td></tr>
+          <tr class="future"><td>____/__/__</td><td></td><td></td><td></td><td></td><td></td><td>复测记录</td></tr>
+          <tr class="future"><td>____/__/__</td><td></td><td></td><td></td><td></td><td></td><td>复测记录</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <!-- 小朋友任务 -->
-  <section class="card">
-    <h2><span class="emoji">🏅</span>淘淘可以一起完成的 5 个小任务</h2>
-    <div class="missions">
-      <div class="mission food">
-        <div class="m-icon">💧</div>
-        <div>
-          <h3>甜饮料降级</h3>
-          <p>可乐、奶茶、果汁换成水、纯牛奶或无糖饮品；不把含糖饮料当日常奖励。</p>
-        </div>
-        <div class="check"></div>
-      </div>
-      <div class="mission food">
-        <div class="m-icon">🥦</div>
-        <div>
-          <h3>彩虹餐盘</h3>
-          <p>每餐有蔬菜、鸡蛋/瘦肉/鱼虾/豆腐，主食可以掺玉米、红薯、杂粮，但不吃太少。</p>
-        </div>
-        <div class="check"></div>
-      </div>
-      <div class="mission move">
-        <div class="m-icon">🏀</div>
-        <div>
-          <h3>每天出汗玩 60 分钟</h3>
-          <p>跳绳、篮球、跑步、骑行、羽毛球都可以；每周再安排几次力量和跳跃类活动。</p>
-        </div>
-        <div class="check"></div>
-      </div>
-      <div class="mission screen">
-        <div class="m-icon">📱</div>
-        <div>
-          <h3>屏幕时间换户外时间</h3>
-          <p>久坐、刷视频和玩游戏的时间逐步减少，用户外运动或亲子活动替代。</p>
-        </div>
-        <div class="check"></div>
-      </div>
-      <div class="mission sleep">
-        <div class="m-icon">😴</div>
-        <div>
-          <h3>睡够再长高</h3>
-          <p>9岁儿童通常建议规律睡眠约 9–12 小时；尽量固定睡觉和起床时间。</p>
-        </div>
-        <div class="check"></div>
-      </div>
-    </div>
-
-    <div class="dont" style="margin-top:12px;">
-      <div class="box no">
-        <h3>❌ 不建议这样做</h3>
-        <ul>
-          <li>不吃晚饭或极端节食</li>
-          <li>自行使用减肥药、代餐</li>
-          <li>嘲笑孩子“胖”“贪吃”</li>
-          <li>每天反复称体重制造焦虑</li>
-        </ul>
-      </div>
-      <div class="box yes">
-        <h3>✅ 更推荐这样做</h3>
-        <ul>
-          <li>全家一起吃健康餐、一起运动</li>
-          <li>表扬坚持运动和早睡的行为</li>
-          <li>每 1–3 个月记录一次体重</li>
-          <li>每 3 个月记录一次身高并看曲线</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 家长详情 -->
-  <details class="parent" open>
-    <summary>👨‍👩‍👦 家长查看：标准、换算与就医建议</summary>
-    <div class="parent-body">
-      <div class="metric-row">
-        <div class="metric">
-          <div class="k">筛查年龄组</div>
-          <div class="v" style="font-size:16px;">9.5～&lt;10岁</div>
-        </div>
-        <div class="metric warn">
-          <div class="k">男生超重线</div>
-          <div class="v">18.9</div>
-        </div>
-        <div class="metric warn">
-          <div class="k">男生肥胖线</div>
-          <div class="v">21.4</div>
-        </div>
-        <div class="metric warn">
-          <div class="k">当前 BMI</div>
-          <div class="v">23.7</div>
-        </div>
-      </div>
-
-      <div class="note orange">
-        按身高 143cm 静态换算：BMI 18.9 约对应 <b>38.6kg</b>，BMI 21.4 约对应 <b>43.8kg</b>。
-        当前体重比“同身高肥胖界值换算体重”高约 <b>4.7kg</b>。但 <b>43.8kg 不是现实减重目标</b>，因为孩子仍在长高；目标应由儿科或儿童保健医生结合生长曲线、腰围、发育阶段和代谢指标制定。
-      </div>
-
-      <div class="note green">
-        <b>身高说明：</b>WS/T 612—2018 中，9岁男生身高中位数为 135.81cm、+1SD 为 142.35cm；10岁男生分别为 140.76cm、147.75cm。
-        淘淘测量时为 9岁7个月，在两组数值间粗略线性估算，143cm 位于中位数与 +1SD 之间，更稳妥的表述是“正常范围、中等偏上”。精确百分位仍建议使用月龄生长曲线或儿科评估。
-      </div>
-
-      <div class="table-scroll" style="margin-top:12px;">
-        <table>
-          <thead>
-            <tr><th>日期</th><th>年龄</th><th>身高</th><th>体重</th><th>BMI</th><th>BMI筛查</th></tr>
-          </thead>
-          <tbody id="historyBody"></tbody>
-        </table>
-      </div>
-
-      <div class="note blue">
-        建议到儿童保健科、儿科营养门诊或儿童内分泌门诊评估。若出现体重短期内快速增加、颈部/腋下皮肤发黑、严重打鼾憋气、关节疼痛、明显自卑或暴食等情况，应尽早就诊。本卡用于家庭记录，不能替代医生诊断。
-      </div>
-
-      <ul class="source" style="margin-top:12px;">
-        <li>BMI 界值：国家卫生健康委员会《学龄儿童青少年超重与肥胖筛查》WS/T 586—2018。</li>
-        <li>身高等级：国家卫生健康委员会《7岁～18岁儿童青少年身高发育等级评价》WS/T 612—2018。</li>
-      </ul>
-    </div>
-  </details>
-
-</div>
+  <footer class="footer">
+    <span>BMI = 体重kg ÷ (身高m)²；BMI 按 WS/T 586—2018 性别年龄别界值判断，腰围参考 WS/T 611—2018，身高等级参考 WS/T 612—2018。</span>
+    <span>家庭记录不能替代医生诊断。资料：nhc.gov.cn / ndcpa.gov.cn</span>
+  </footer>
+</main>
 
 <button class="print-btn" type="button" onclick="window.print()">打印 / 存PDF</button>
 
+<div class="modal" id="imgModal" role="dialog" aria-modal="true">
+  <button class="modal-close" type="button" id="modalClose" aria-label="关闭">×</button>
+  <button class="modal-nav modal-prev" type="button" id="modalPrev" aria-label="上一张">‹</button>
+  <img id="modalImg" src="" alt="放大预览">
+  <button class="modal-nav modal-next" type="button" id="modalNext" aria-label="下一张">›</button>
+</div>
+
 <script>
-const CONFIG = {
-  name: "淘淘",
-  sex: "男",
-  birthDate: "2017/05/28",
-  recordDate: "2026/12/30",
-  heightCm: 143.0,
-  weightKg: 48.5,
-  history: [{ date: "2026/12/30", heightCm: 143.0, weightKg: 48.5 }]
-};
+const IMAGES = [
+  { url: "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EAiDbV07LoZDGhxhd9RcAYNunHf", alt: "淘淘身高记录照片" },
+  { url: "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vzqnbj4rgom5ZgxNxhqc1VwCnKg", alt: "淘淘手写身体记录" }
+];
+let imgIndex = 0;
+const galleryImg = document.getElementById("galleryImg");
+const dots = document.getElementById("dots");
+const modal = document.getElementById("imgModal");
+const modalImg = document.getElementById("modalImg");
 
-const BMI_TABLE = {
-  boy: [
-    [6.0,16.4,17.7],[6.5,16.7,18.1],[7.0,17.0,18.7],[7.5,17.4,19.2],
-    [8.0,17.8,19.7],[8.5,18.1,20.3],[9.0,18.5,20.8],[9.5,18.9,21.4],
-    [10.0,19.2,21.9],[10.5,19.6,22.5],[11.0,19.9,23.0],[11.5,20.3,23.6],
-    [12.0,20.7,24.1],[12.5,21.0,24.7],[13.0,21.4,25.2],[13.5,21.9,25.7],
-    [14.0,22.3,26.1],[14.5,22.6,26.4],[15.0,22.9,26.6],[15.5,23.1,26.9],
-    [16.0,23.3,27.1],[16.5,23.5,27.4],[17.0,23.7,27.6],[17.5,23.8,27.8],
-    [18.0,24.0,28.0]
-  ]
-};
+IMAGES.forEach((_, i) => {
+  const b = document.createElement("button");
+  b.className = "dot" + (i === 0 ? " active" : "");
+  b.type = "button";
+  b.setAttribute("aria-label", "第" + (i + 1) + "张");
+  b.addEventListener("click", () => setImage(i));
+  dots.appendChild(b);
+});
 
-const $ = id => document.getElementById(id);
-function parseDate(s) {
-  const p = String(s).split(/[\/\-.]/).map(Number);
-  return new Date(p[0], p[1] - 1, p[2]);
+function setImage(i) {
+  imgIndex = (i + IMAGES.length) % IMAGES.length;
+  galleryImg.src = IMAGES[imgIndex].url;
+  galleryImg.alt = IMAGES[imgIndex].alt;
+  [...dots.children].forEach((d, j) => d.classList.toggle("active", j === imgIndex));
+  if (modal.classList.contains("show")) modalImg.src = IMAGES[imgIndex].url;
 }
-function ageMonths(birth, at) {
-  let m = (at.getFullYear() - birth.getFullYear()) * 12 + at.getMonth() - birth.getMonth();
-  if (at.getDate() < birth.getDate()) m--;
-  return Math.max(0, m);
-}
-function fmt1(n) { return Number(n).toFixed(1); }
+function nextImage() { setImage(imgIndex + 1); }
+function prevImage() { setImage(imgIndex - 1); }
 
-function render() {
-  const birth = parseDate(CONFIG.birthDate);
-  const at = parseDate(CONFIG.recordDate);
-  const months = ageMonths(birth, at);
-  const halfAge = Math.floor(months / 6) * 0.5;
-  const h = CONFIG.heightCm / 100;
-  const bmi = Math.round(CONFIG.weightKg / (h * h) * 10) / 10;
+document.getElementById("nextImg").addEventListener("click", nextImage);
+document.getElementById("prevImg").addEventListener("click", prevImage);
+document.getElementById("photoOpen").addEventListener("click", () => {
+  modalImg.src = IMAGES[imgIndex].url;
+  modal.classList.add("show");
+});
+document.getElementById("modalNext").addEventListener("click", e => { e.stopPropagation(); nextImage(); });
+document.getElementById("modalPrev").addEventListener("click", e => { e.stopPropagation(); prevImage(); });
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+document.addEventListener("keydown", e => {
+  if (!modal.classList.contains("show")) return;
+  if (e.key === "Escape") closeModal();
+  if (e.key === "ArrowRight") nextImage();
+  if (e.key === "ArrowLeft") prevImage();
+});
+function closeModal() { modal.classList.remove("show"); }
 
-  const row = BMI_TABLE.boy.find(r => r[0] === halfAge) || BMI_TABLE.boy[0];
-  const over = row[1], obese = row[2];
-
-  const lo = 14, hi = 26;
+/* BMI 标尺：9.5岁男生 18.9 / 21.4，当前 23.8 */
+(function () {
+  const bmi = 23.8, lo = 14, hi = 26, over = 18.9, obese = 21.4;
   const pct = v => Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100));
-  $("segNormal").style.width = (pct(over) - pct(lo)) + "%";
-  $("segOver").style.width = (pct(obese) - pct(over)) + "%";
-  $("segObese").style.width = (pct(hi) - pct(obese)) + "%";
-  $("bmiPin").style.left = pct(bmi) + "%";
-  $("bmiLabel").style.left = pct(bmi) + "%";
-  $("scaleOver").textContent = fmt1(over);
-  $("scaleObese").textContent = fmt1(obese);
-
-  $("historyBody").innerHTML = CONFIG.history.slice().reverse().map(r => {
-    const rh = r.heightCm / 100;
-    const rb = Math.round(r.weightKg / (rh * rh) * 10) / 10;
-    const rm = ageMonths(birth, parseDate(r.date));
-    const ra = Math.floor(rm / 6) * 0.5;
-    const t = BMI_TABLE.boy.find(x => x[0] === ra) || BMI_TABLE.boy[0];
-    const status = rb >= t[2] ? "肥胖筛查" : rb >= t[1] ? "超重筛查" : "未达超重线";
-    return '<tr class="current"><td>' + r.date + '</td><td>' + Math.floor(rm/12) + '岁' + (rm%12) + '月</td>' +
-      '<td>' + fmt1(r.heightCm) + '</td><td>' + fmt1(r.weightKg) + '</td><td>' + fmt1(rb) + '</td><td>' + status + '</td></tr>';
-  }).join("");
-}
-render();
+  document.getElementById("segNormal").style.width = (pct(over) - pct(lo)) + "%";
+  document.getElementById("segOver").style.width = (pct(obese) - pct(over)) + "%";
+  document.getElementById("segObese").style.width = (pct(hi) - pct(obese)) + "%";
+  document.getElementById("bmiPin").style.left = pct(bmi) + "%";
+  document.getElementById("bmiLabel").style.left = pct(bmi) + "%";
+})();
 </script>
 <div data-html-page-server-download-watermark="true" aria-label="Doubao AI" style="position:fixed!important;right:12px!important;bottom:12px!important;z-index:2147483647!important;pointer-events:none!important;user-select:none!important;display:block!important;margin:0!important;padding:0!important;line-height:0!important;"><svg width="60" height="14" viewBox="0 0 60 14" fill="none" xmlns="http://www.w3.org/2000/svg">
 <mask id="path-1-outside-1_266_2481" maskUnits="userSpaceOnUse" x="-0.700195" y="-0.630371" width="61" height="15" fill="black">
