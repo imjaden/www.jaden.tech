@@ -1683,7 +1683,7 @@ const BF_FIGURE = {
       return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
         (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
     if (st === "approved" && !same)
-      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入数据层）</div>';
     return "";
   }
   function supaBwhLatest(url, key) {
@@ -1916,7 +1916,7 @@ const BF_FIGURE = {
     Object.keys(SUPA_CFG_BY_VIEW).forEach(function (k) { supaApplyDomain(k, row, applied); });
   }
   function supaFetchDomainLatest(base, hdr, col) {
-    return supaFetchRows(base + "?select=*&order=date.desc&limit=1&" + col + "=not.is.null", hdr).then(function (rows) {
+    return supaFetchRows(base + "?select=*&order=" + col + ".desc&limit=1&" + col + "=not.is.null", hdr).then(function (rows) {
       return (Array.isArray(rows) && rows.length) ? rows[0] : null;
     });
   }

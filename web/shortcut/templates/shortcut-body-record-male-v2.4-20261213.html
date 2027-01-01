@@ -797,7 +797,7 @@ render();
         (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
     if (st === "approved" && !same)
       return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals +
-        (row.merged_at ? '（已复核，已并入当前数据）' : '（已复核，待流水线并入当前数据）') + '</div>';
+        (row.merged_at ? '（已复核，已并入数据层 records.json）' : '（已复核，待流水线并入数据层）') + '</div>';
     return "";
   }
   function supaBwhLatest(url, key) {
