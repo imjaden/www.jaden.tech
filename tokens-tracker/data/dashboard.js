@@ -1,8 +1,8 @@
-/* SYNC id=tokens-live producer=hermes-manager/dashboard-gen v=1 generated=2027-01-01T10:50:20+08:00 sha256=8c00b8f2fd769d52 */
+/* SYNC id=tokens-live producer=hermes-manager/dashboard-gen v=1 generated=2027-01-02T00:00:01+08:00 sha256=019ef51ecb8dad7a */
 window.WEB_DATA_META = {
-  "generated_at": "2027-01-01T10:50:20+08:00",
+  "generated_at": "2027-01-02T00:00:01+08:00",
   "generator": "hub-build",
-  "generator_version": "e024308f",
+  "generator_version": "9d4c29cb",
   "max_age_ms": 86400000,
   "pages": [
     "dashboard"
@@ -19,7 +19,7 @@ window.DASHBOARD = {
       "ledger_total": 20,
       "pending": 16,
       "pickup": 0,
-      "prompt": "【任务】llm-radar · LLM-RADAR-CL039\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 7.88 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】llm-radar · LLM-RADAR-CL041\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 7.88 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】llm-radar · LLM-RADAR-CL042\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 7.88 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】llm-radar · LLM-RADAR-CL043\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 7.88 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态",
+      "prompt": "【任务】llm-radar · LLM-RADAR-CL039\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 8.43 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】llm-radar · LLM-RADAR-CL041\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 8.43 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】llm-radar · LLM-RADAR-CL042\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 8.43 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态\n\n【任务】llm-radar · LLM-RADAR-CL043\n【现状】台账状态=pending；进度=-；最近更新=2026-12-24（已搁置 8.43 天）\n【异常】长时间搁置 —— 「待执行」条目长期未更新\n【期望】决定开工或关闭该条：能做的拆出第一步，不能做的写明搁置原因并关掉\n【验收】`（本地命令）` 不再包含该条（或状态前进）\n【刷新】本条处置完无需手动刷：看板数据每 10 分钟由 cron 重算（:09/:19/…/:59），页面 30 分钟自刷；F5 立即取最新\n【边界】先只读定位再动手；不要改其他仓的代码；不要直接改 closed-loop 记录来「修」状态",
       "prompt_count": 4,
       "skipped": 3,
       "timeout": 0,
@@ -229,7 +229,7 @@ window.DASHBOARD = {
       "level": "ok",
       "action_label": "",
       "value": "红 0 · 瞬态 0",
-      "note": "red = 同一 job 反复失败（0 个）；瞬态 = 单次失败（0 个） —— 分开列，别把瞬态当真断链；总执行 833，失败 1",
+      "note": "red = 同一 job 反复失败（0 个）；瞬态 = 单次失败（0 个） —— 分开列，别把瞬态当真断链；总执行 455，失败 4",
       "copy_cmd": "（本地命令）",
       "prompt": ""
     },
@@ -306,7 +306,7 @@ window.DASHBOARD = {
               "label": "归因占比（对全 profile 真值）",
               "value": "2.8%",
               "raw": 2.82,
-              "note": "真值（同 400 天扫描窗）¥26,130.39 ≈ $3,670.00（@7.12）；占比 = 归因合计 / 真值"
+              "note": "真值（同 400 天扫描窗）¥26,130.94 ≈ $3,670.08（@7.12）；占比 = 归因合计 / 真值"
             }
           ],
           "analysis": [
@@ -519,33 +519,33 @@ window.DASHBOARD = {
           "key": "session",
           "label": "Session",
           "window": "近 30 天 · 会话 started_at 滚动窗（本地会话库 sessions 真源; Session 页展示窗 = 近 14 天 / 每 profile ≤60 条）",
-          "headline": "2651 个会话花了 ¥554.5，cache 命中 97.2% —— 钱主要花在上下文复用，不是新读",
+          "headline": "2561 个会话花了 ¥546.6，cache 命中 97.2% —— 钱主要花在上下文复用，不是新读",
           "href": "",
           "unavailable": null,
           "stats": [
             {
               "label": "会话数（未结束）",
-              "value": "2,651（3）",
-              "raw": 2651,
+              "value": "2,561（3）",
+              "raw": 2561,
               "note": "未结束 = ended_at 缺失，耗时/成本仍在增长"
             },
             {
               "label": "成本合计",
-              "value": "¥554.5",
-              "raw": 77.877742,
-              "note": "本地会话库 sessions 真源；原值 $77.8777"
+              "value": "¥546.6",
+              "raw": 76.765388,
+              "note": "本地会话库 sessions 真源；原值 $76.7654"
             },
             {
               "label": "tokens(in+out+reasoning)",
-              "value": "210,181,608",
-              "raw": 210181608,
+              "value": "206,474,778",
+              "raw": 206474778,
               "note": "cache_read 单列，不计入"
             },
             {
               "label": "cache_read tokens（占全部 tokens）",
-              "value": "97.2% ≈ 7,320,397,378 / 7,530,578,986",
-              "raw": 97.21,
-              "note": "会话级不重复计数；其中 4 / 40 个到点会话在本窗内，占 9.2%"
+              "value": "97.2% ≈ 7,257,423,554 / 7,463,898,332",
+              "raw": 97.23,
+              "note": "会话级不重复计数；其中 4 / 40 个到点会话在本窗内，占 9.3%"
             }
           ],
           "analysis": [
@@ -555,13 +555,13 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "deepseek-v4-flash",
-                  "value": "2,315",
-                  "raw": 2315
+                  "value": "2,222",
+                  "raw": 2222
                 },
                 {
                   "label": "mimo-v2.6-pro",
-                  "value": "242",
-                  "raw": 242
+                  "value": "243",
+                  "raw": 243
                 },
                 {
                   "label": "deepseek-v4-pro",
@@ -575,8 +575,8 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "deepseek-flash",
-                  "value": "16",
-                  "raw": 16
+                  "value": "18",
+                  "raw": 18
                 }
               ]
             },
@@ -586,23 +586,23 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ops",
-                  "value": "¥359.6",
-                  "raw": 50.51034
+                  "value": "¥357.7",
+                  "raw": 50.244794
                 },
                 {
                   "label": "review",
-                  "value": "¥127.8",
-                  "raw": 17.949253
+                  "value": "¥122.2",
+                  "raw": 17.158131
                 },
                 {
                   "label": "personal",
                   "value": "¥42.5",
-                  "raw": 5.975178
+                  "raw": 5.963607
                 },
                 {
                   "label": "dev",
-                  "value": "¥21.3",
-                  "raw": 2.99345
+                  "value": "¥20.9",
+                  "raw": 2.942187
                 },
                 {
                   "label": "summarizer",
@@ -611,8 +611,8 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "default",
-                  "value": "¥0.7",
-                  "raw": 0.100774
+                  "value": "¥0.8",
+                  "raw": 0.107921
                 },
                 {
                   "label": "personal-private",
@@ -714,7 +714,7 @@ window.DASHBOARD = {
           "key": "cron",
           "label": "Cron Job",
           "window": "状态快照（不受时间范围影响）",
-          "headline": "72 条定时任务（66 在跑），5 条连续失败 —— 无人值守链路有断点",
+          "headline": "72 条定时任务（66 在跑），8 条连续失败 —— 无人值守链路有断点",
           "href": "",
           "unavailable": null,
           "stats": [
@@ -726,9 +726,9 @@ window.DASHBOARD = {
             },
             {
               "label": "连续失败 >0",
-              "value": "5",
-              "raw": 5,
-              "note": "failure_streak；另有 5 条 last_error 非空（原文见 Cron 页详情）"
+              "value": "8",
+              "raw": 8,
+              "note": "failure_streak；另有 8 条 last_error 非空（原文见 Cron 页详情）"
             }
           ],
           "analysis": [
@@ -738,13 +738,13 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ok",
-                  "value": "67",
-                  "raw": 67
+                  "value": "64",
+                  "raw": 64
                 },
                 {
                   "label": "error",
-                  "value": "5",
-                  "raw": 5
+                  "value": "8",
+                  "raw": 8
                 }
               ]
             },
@@ -763,17 +763,17 @@ window.DASHBOARD = {
                   "raw": 3
                 },
                 {
-                  "label": "ops hm-cl852-s7-review-20261226",
-                  "value": "1",
-                  "raw": 1
-                },
-                {
-                  "label": "personal llm-radar-host-health",
-                  "value": "1",
-                  "raw": 1
-                },
-                {
                   "label": "review daily-tracker-review",
+                  "value": "2",
+                  "raw": 2
+                },
+                {
+                  "label": "ops 控制台-orchestrator",
+                  "value": "1",
+                  "raw": 1
+                },
+                {
+                  "label": "ops tokens-tracker-mirror",
                   "value": "1",
                   "raw": 1
                 }
@@ -872,6 +872,21 @@ window.DASHBOARD = {
               "note": "red 与瞬态在卡片上分列；此处按 job 列失败次数",
               "rows": [
                 {
+                  "label": "b50a871b2fc7",
+                  "value": "1 次",
+                  "raw": 1
+                },
+                {
+                  "label": "9b4bfd327b19",
+                  "value": "1 次",
+                  "raw": 1
+                },
+                {
+                  "label": "75a3a04902f5",
+                  "value": "1 次",
+                  "raw": 1
+                },
+                {
                   "label": "02a2cdc5db20",
                   "value": "1 次",
                   "raw": 1
@@ -944,7 +959,7 @@ window.DASHBOARD = {
               "label": "归因占比（对全 profile 真值）",
               "value": "2.8%",
               "raw": 2.82,
-              "note": "真值（同 400 天扫描窗）¥26,130.39 ≈ $3,670.00（@7.12）；占比 = 归因合计 / 真值"
+              "note": "真值（同 400 天扫描窗）¥26,130.94 ≈ $3,670.08（@7.12）；占比 = 归因合计 / 真值"
             }
           ],
           "analysis": [
@@ -1141,32 +1156,32 @@ window.DASHBOARD = {
           "key": "session",
           "label": "Session",
           "window": "近 7 天 · 会话 started_at 滚动窗（本地会话库 sessions 真源; Session 页展示窗 = 近 14 天 / 每 profile ≤60 条）",
-          "headline": "430 个会话花了 ¥56.7，cache 命中 90.3% —— 钱主要花在上下文复用，不是新读",
+          "headline": "380 个会话花了 ¥53.6，cache 命中 90.3% —— 钱主要花在上下文复用，不是新读",
           "href": "",
           "unavailable": null,
           "stats": [
             {
               "label": "会话数（未结束）",
-              "value": "430（0）",
-              "raw": 430,
+              "value": "380（0）",
+              "raw": 380,
               "note": "未结束 = ended_at 缺失，耗时/成本仍在增长"
             },
             {
               "label": "成本合计",
-              "value": "¥56.7",
-              "raw": 7.967054,
-              "note": "本地会话库 sessions 真源；原值 $7.9671"
+              "value": "¥53.6",
+              "raw": 7.52874,
+              "note": "本地会话库 sessions 真源；原值 $7.5287"
             },
             {
               "label": "tokens(in+out+reasoning)",
-              "value": "20,370,688",
-              "raw": 20370688,
+              "value": "18,187,024",
+              "raw": 18187024,
               "note": "cache_read 单列，不计入"
             },
             {
               "label": "cache_read tokens（占全部 tokens）",
-              "value": "90.3% ≈ 190,043,444 / 210,414,132",
-              "raw": 90.32,
+              "value": "90.3% ≈ 169,311,735 / 187,498,759",
+              "raw": 90.3,
               "note": "会话级不重复计数；其中 0 / 40 个到点会话在本窗内，占 0.0%"
             }
           ],
@@ -1182,23 +1197,23 @@ window.DASHBOARD = {
                 },
                 {
                   "label": "deepseek-v4-flash",
-                  "value": "148",
-                  "raw": 148
-                },
-                {
-                  "label": "mimo-v2.6-flash",
-                  "value": "23",
-                  "raw": 23
+                  "value": "107",
+                  "raw": 107
                 },
                 {
                   "label": "deepseek-flash",
-                  "value": "16",
-                  "raw": 16
+                  "value": "18",
+                  "raw": 18
+                },
+                {
+                  "label": "mimo-v2.6-flash",
+                  "value": "14",
+                  "raw": 14
                 },
                 {
                   "label": "deepseek-v4-pro",
-                  "value": "5",
-                  "raw": 5
+                  "value": "3",
+                  "raw": 3
                 }
               ]
             },
@@ -1208,28 +1223,23 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ops",
-                  "value": "¥53.3",
-                  "raw": 7.490855
+                  "value": "¥50.3",
+                  "raw": 7.068723
                 },
                 {
                   "label": "review",
-                  "value": "¥2.0",
-                  "raw": 0.281284
+                  "value": "¥1.9",
+                  "raw": 0.261676
                 },
                 {
                   "label": "dev",
-                  "value": "¥1.1",
-                  "raw": 0.148709
+                  "value": "¥1.0",
+                  "raw": 0.144954
                 },
                 {
                   "label": "default",
-                  "value": "¥0.3",
-                  "raw": 0.046206
-                },
-                {
-                  "label": "summarizer",
-                  "value": "¥0.0",
-                  "raw": 0.0
+                  "value": "¥0.4",
+                  "raw": 0.053387
                 }
               ]
             }
@@ -1326,7 +1336,7 @@ window.DASHBOARD = {
           "key": "cron",
           "label": "Cron Job",
           "window": "状态快照（不受时间范围影响）",
-          "headline": "72 条定时任务（66 在跑），5 条连续失败 —— 无人值守链路有断点",
+          "headline": "72 条定时任务（66 在跑），8 条连续失败 —— 无人值守链路有断点",
           "href": "",
           "unavailable": null,
           "stats": [
@@ -1338,9 +1348,9 @@ window.DASHBOARD = {
             },
             {
               "label": "连续失败 >0",
-              "value": "5",
-              "raw": 5,
-              "note": "failure_streak；另有 5 条 last_error 非空（原文见 Cron 页详情）"
+              "value": "8",
+              "raw": 8,
+              "note": "failure_streak；另有 8 条 last_error 非空（原文见 Cron 页详情）"
             }
           ],
           "analysis": [
@@ -1350,13 +1360,13 @@ window.DASHBOARD = {
               "rows": [
                 {
                   "label": "ok",
-                  "value": "67",
-                  "raw": 67
+                  "value": "64",
+                  "raw": 64
                 },
                 {
                   "label": "error",
-                  "value": "5",
-                  "raw": 5
+                  "value": "8",
+                  "raw": 8
                 }
               ]
             },
@@ -1375,17 +1385,17 @@ window.DASHBOARD = {
                   "raw": 3
                 },
                 {
-                  "label": "ops hm-cl852-s7-review-20261226",
-                  "value": "1",
-                  "raw": 1
-                },
-                {
-                  "label": "personal llm-radar-host-health",
-                  "value": "1",
-                  "raw": 1
-                },
-                {
                   "label": "review daily-tracker-review",
+                  "value": "2",
+                  "raw": 2
+                },
+                {
+                  "label": "ops 控制台-orchestrator",
+                  "value": "1",
+                  "raw": 1
+                },
+                {
+                  "label": "ops tokens-tracker-mirror",
                   "value": "1",
                   "raw": 1
                 }
@@ -1483,6 +1493,21 @@ window.DASHBOARD = {
               "title": "自动化 · 失败 job 明细",
               "note": "red 与瞬态在卡片上分列；此处按 job 列失败次数",
               "rows": [
+                {
+                  "label": "b50a871b2fc7",
+                  "value": "1 次",
+                  "raw": 1
+                },
+                {
+                  "label": "9b4bfd327b19",
+                  "value": "1 次",
+                  "raw": 1
+                },
+                {
+                  "label": "75a3a04902f5",
+                  "value": "1 次",
+                  "raw": 1
+                },
                 {
                   "label": "02a2cdc5db20",
                   "value": "1 次",
