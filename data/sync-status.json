@@ -1,7 +1,7 @@
 {
  "rc": 0,
  "verdict": "全部正常",
- "checked_at": "2027-01-01T14:07:20+00:00",
+ "checked_at": "2027-01-02T14:17:52+00:00",
  "artifacts": [
   {
    "id": "bmi-tracker",
@@ -16,7 +16,7 @@
     "sha256": "e1592f9355845697"
    },
    "generated": "2027-01-01T00:00:00+08:00",
-   "age_h": 22.1
+   "age_h": 46.3
   },
   {
    "id": "tokens-board",
@@ -27,11 +27,11 @@
     "id": "tokens-board",
     "producer": "hermes-manager/dashboard-gen",
     "v": "1",
-    "generated": "2027-01-01T10:50:20+08:00",
+    "generated": "2027-01-02T00:00:01+08:00",
     "sha256": "5378718cd969d483"
    },
-   "generated": "2027-01-01T10:50:20+08:00",
-   "age_h": 11.3
+   "generated": "2027-01-02T00:00:01+08:00",
+   "age_h": 22.3
   },
   {
    "id": "daily-poetry",
@@ -46,7 +46,7 @@
     "sha256": "5a8da50826d22c78"
    },
    "generated": "2026-12-22T14:38:18+08:00",
-   "age_h": 247.5
+   "age_h": 271.7
   },
   {
    "id": "poetry-titles",
@@ -61,7 +61,7 @@
     "sha256": "ef1cb98e57028a6c"
    },
    "generated": "2026-09-09T16:34:17+08:00",
-   "age_h": 2741.6
+   "age_h": 2765.7
   },
   {
    "id": "tokens-live",
@@ -72,11 +72,11 @@
     "id": "tokens-live",
     "producer": "hermes-manager/dashboard-gen",
     "v": "1",
-    "generated": "2027-01-01T10:50:20+08:00",
-    "sha256": "8c00b8f2fd769d52"
+    "generated": "2027-01-02T00:00:01+08:00",
+    "sha256": "019ef51ecb8dad7a"
    },
-   "generated": "2027-01-01T10:50:20+08:00",
-   "age_h": 11.3
+   "generated": "2027-01-02T00:00:01+08:00",
+   "age_h": 22.3
   }
  ],
  "gates": {
@@ -84,7 +84,7 @@
   "perf": "PASS",
   "sync": "28/28"
  },
- "days_recorded": 47,
+ "days_recorded": 48,
  "version": 1,
  "service": {
   "name": "www.jaden.tech sync surface",
@@ -98,7 +98,7 @@
    "group": "page",
    "status": "ok",
    "stamped_at": "2027-01-01T00:00:00+08:00",
-   "age_h": 22.1,
+   "age_h": 46.3,
    "visible": true
   },
   {
@@ -106,8 +106,8 @@
    "name": "tokens-tracker/index.html",
    "group": "data",
    "status": "ok",
-   "stamped_at": "2027-01-01T10:50:20+08:00",
-   "age_h": 11.3,
+   "stamped_at": "2027-01-02T00:00:01+08:00",
+   "age_h": 22.3,
    "visible": true
   },
   {
@@ -116,7 +116,7 @@
    "group": "page",
    "status": "ok",
    "stamped_at": "2026-12-22T14:38:18+08:00",
-   "age_h": 247.5,
+   "age_h": 271.7,
    "visible": true
   },
   {
@@ -125,7 +125,7 @@
    "group": "asset",
    "status": "ok",
    "stamped_at": "2026-09-09T16:34:17+08:00",
-   "age_h": 2741.6,
+   "age_h": 2765.7,
    "visible": false
   },
   {
@@ -133,8 +133,8 @@
    "name": "tokens-tracker/data/dashboard.js",
    "group": "data",
    "status": "ok",
-   "stamped_at": "2027-01-01T10:50:20+08:00",
-   "age_h": 11.3,
+   "stamped_at": "2027-01-02T00:00:01+08:00",
+   "age_h": 22.3,
    "visible": false
   }
  ],
@@ -174,13 +174,13 @@
    "postmortem_url": null
   }
  ],
- "updated_at": "2027-01-01T14:07:20+00:00",
+ "updated_at": "2027-01-02T14:17:52+00:00",
  "schema_version": "1.1",
  "meta": {
   "slots": [
    "21:45"
   ],
-  "next_run": "2027-01-02T21:45:00+08:00",
+  "next_run": "2027-01-03T21:45:00+08:00",
   "timezone": "CST",
   "page_version": "1.3",
   "generated_by": "scripts/sync-status-gen.py"
